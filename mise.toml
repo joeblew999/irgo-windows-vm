@@ -5,6 +5,7 @@
 
 [tools]
 go = "1.27.1"
+gh = "2.103.0"  # tasks call gh; it came from the global mise config
 golangci-lint = "2.14.0"
 goreleaser = "2.18.2"
 # The Cloudflare Worker in worker/ (docs/worker.md, "The Cloudflare

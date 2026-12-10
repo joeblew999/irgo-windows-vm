@@ -4,7 +4,7 @@
 # reasons behind the ones below are in docs/contributing.md under "mise tasks".
 
 [tools]
-go = "1.27.1"
+go = "latest"
 gh = "2.103.0"  # tasks call gh; it came from the global mise config
 golangci-lint = "2.14.0"
 goreleaser = "2.18.2"
@@ -16,8 +16,8 @@ goreleaser = "2.18.2"
 tinygo = "0.42.0"
 # wasm-opt, which tinygo runs on every -target wasm build and fails without.
 "aqua:WebAssembly/binaryen" = "133"
-node = "24.19.0"
-"npm:wrangler" = "4.143.0"
+node = "latest"
+"npm:wrangler" = "latest"
 # charter writes and checks docs/ the way every repo of the owner's keeps it
 # (docs/writing.md, written by it). Not in CI: install_args leaves it out.
 # 0.9.0, as claude-rig pins it: 0.9.1's writing guide drops the Concepts and

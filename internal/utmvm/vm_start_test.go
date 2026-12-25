@@ -82,7 +82,7 @@ func stopped(names ...string) []Entry {
 // AppleEvent text. Releasing the lock before the second start (`release()` in
 // place of `defer release()`) fails the order check.
 func TestStartRestartsAUTMThatDoesNotAnswer(t *testing.T) {
-	f := &fakeUTM{starts: []string{sayTimedOut, ""}, entries: stopped("irgo-golden", "a1")}
+	f := &fakeUTM{starts: []string{sayTimedOut, ""}, entries: stopped("windows-golden", "a1")}
 	if err := f.starter().startWithDisplay("a1", f.say); err != nil {
 		t.Fatalf("a UTM that did not answer, with no VM running, was not recovered: %v", err)
 	}

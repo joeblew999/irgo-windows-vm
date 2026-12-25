@@ -23,6 +23,7 @@ type goldenImporter struct {
 	exists   func() (bool, error) // is GoldenVMName registered with UTM
 	pull     func(context.Context, GoldenPullOptions, func(string, ...any)) (GoldenPullResult, error)
 	name     func(bundle string) (string, error) // the VM name in a bundle's config.plist
+	rename   func(bundle, name string) error     // set that name, before UTM imports the bundle
 	register func(bundle, name string) error     // UTM imports bundle, which stays where it is
 	dir      string                              // where the pull goes; empty is GoldenPullDir
 }
@@ -36,6 +37,7 @@ var importer = goldenImporter{
 	},
 	pull:     GoldenPull,
 	name:     bundleVMName,
+	rename:   renameBundle,
 	register: importBundle,
 }
 
@@ -89,6 +91,14 @@ func (g goldenImporter) pullGolden(ctx context.Context, r R2Config, say func(str
 	if err != nil {
 		return fmt.Errorf("reading the VM name in %s: %w", Home(res.Bundle), err)
 	}
+	if got == oldGoldenVMName {
+		if err := g.rename(res.Bundle, GoldenVMName); err != nil {
+			return fmt.Errorf("renaming the pulled image from %s to %s: %w", got, GoldenVMName, err)
+		}
+		if got, err = g.name(res.Bundle); err != nil {
+			return fmt.Errorf("reading the VM name in %s: %w", Home(res.Bundle), err)
+		}
+	}
 	if got != GoldenVMName {
 		return fmt.Errorf("the pulled image is a VM named %q, not %s; push the export of %s.\n"+
 			"  vm-golden-pull -delete -force removes the pull", got, GoldenVMName, GoldenVMName)
@@ -112,6 +122,17 @@ func (g goldenImporter) pullGolden(ctx context.Context, r R2Config, say func(str
 		}
 	}
 	say("          imported; every vm-create from now on clones %s", GoldenVMName)
+	return nil
+}
+
+// renameBundle sets the VM's name in the config.plist of a bundle UTM has not
+// imported yet. An imported one is UTM's, and is renamed through UTM.
+func renameBundle(bundle, name string) error {
+	out, err := exec.Command("plutil", "-replace", "Information.Name", "-string", name,
+		filepath.Join(bundle, "config.plist")).CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("plutil: %w: %s", err, strings.TrimSpace(string(out)))
+	}
 	return nil
 }
 

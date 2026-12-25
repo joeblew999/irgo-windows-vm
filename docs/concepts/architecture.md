@@ -53,7 +53,7 @@ installer) and no app stage after it yet: it is reached over SSH
 guest agent, locks, records and capacity guard as a Windows VM, and differs
 only in [the guest description](#the-guest-description) and in
 `internal/utmvm/linux_vm.go`, which fetches and converts the image and builds
-the seed. It has its own golden image, `irgo-golden-linux`, made and cloned
+the seed. It has its own golden image, `linux-golden`, made and cloned
 by the same code as Windows' ([below](#the-golden-image-sealing-and-cloning)).
 Not built: `app-create` for a Linux binary, `vm-check` on Linux, a private
 cache of the Linux image, and remote jobs; the plan and its phases are
@@ -78,7 +78,7 @@ description of the VM it is given and keeps one body:
 | the guest's own addresses | `ipconfig` | `ip -4 -o addr show scope global`, after a header line |
 | the script that turns SSH on | `vm-ssh.ps1`, as SYSTEM | `vm-ssh.sh`, as root |
 | the machine: system disk, display, TPM, clock, memory | NVMe, `virtio-ramfb-gl`, TPM, local time, 8 GiB | VirtIO, `virtio-ramfb`, no TPM, UTC, 2 GiB |
-| the golden image, its manifest, a clone's memory | `irgo-golden`, `golden.json`, 4 GiB | `irgo-golden-linux`, `golden-linux.json`, 2 GiB |
+| the golden image, its manifest, a clone's memory | `windows-golden`, `golden.json`, 4 GiB | `linux-golden`, `golden-linux.json`, 2 GiB |
 | the seal, and the shutdown from inside after it | `vm-golden-seal.ps1` as SYSTEM; `shutdown /s /t 5` | `vm-golden-seal.sh` as root; `systemd-run --on-active=5 systemctl poweroff` |
 
 `appExecSteps`, `VMSSHCreate`, `VMSSHDelete`, `EnsureReady` and the plist
@@ -394,7 +394,7 @@ and Linux and Windows hosts' power source.
 ## The capacity model
 
 What a VM costs the Mac, and how many are allowed, is one model in
-`internal/utmvm/capacity_model.go`: the memory of `irgo-win11` and installs
+`internal/utmvm/capacity_model.go`: the memory of `windows-test` and installs
 (8 GiB), of clones (4 GiB, which `cloneVM` sets in UTM's configuration and
 reads back) and of Linux VMs (2 GiB), the memory and disk kept
 for macOS, the reserve each clone may grow into, the install reserve, and the

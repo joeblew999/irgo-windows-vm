@@ -11,7 +11,7 @@ import (
 	"strings"
 )
 
-// ErrNoRecord is a VM this tool has no record of: irgo-win11, a golden image,
+// ErrNoRecord is a VM this tool has no record of: windows-test, a golden image,
 // or anything made before records. Marking one keep-running would write a
 // record that claims it.
 var ErrNoRecord = errors.New("no record of this VM")

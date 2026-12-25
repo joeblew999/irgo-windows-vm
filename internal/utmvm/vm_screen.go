@@ -141,7 +141,7 @@ var notAStage = map[string]bool{
 //
 // Runtime shots are timestamped, which is right for a record of every run and
 // useless for documentation: nothing can reference
-// irgo-win11-20260813-201225-booting-1.png, because the next boot writes a
+// windows-test-20260813-201225-booting-1.png, because the next boot writes a
 // different name. So the pictures in the README were being copied across by
 // hand, which is a manual step nobody will remember and which quietly goes
 // stale the moment the tool's behaviour changes.

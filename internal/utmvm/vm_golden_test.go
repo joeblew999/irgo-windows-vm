@@ -141,7 +141,7 @@ func TestGoldenNamesSayTheirSystem(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	for name, want := range map[string]string{
 		GoldenVMName: GuestWindows, GoldenVMName + "-verify": GuestWindows,
-		GoldenLinuxVMName: GuestLinux, "IRGO-GOLDEN-LINUX-verify": GuestLinux,
+		GoldenLinuxVMName: GuestLinux, "LINUX-GOLDEN-verify": GuestLinux,
 	} {
 		g, err := guestOf(name)
 		if err != nil || g.name != want {
@@ -151,7 +151,7 @@ func TestGoldenNamesSayTheirSystem(t *testing.T) {
 			t.Errorf("%s is not protected from vm-reap", name)
 		}
 	}
-	if !IsGoldenImage("irgo-golden-LINUX") || IsGoldenImage(GoldenLinuxVMName+"-verify") {
+	if !IsGoldenImage("LINUX-golden") || IsGoldenImage(GoldenLinuxVMName+"-verify") {
 		t.Error("IsGoldenImage is wrong about the Linux image or its verification clone")
 	}
 }

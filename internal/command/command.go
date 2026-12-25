@@ -123,7 +123,7 @@ var All = []Command{
 	{Name: "vm-golden-delete", Summary: "remove a golden image (-os: which)", IsUndo: true, Locks: LockMachine, Destructive: true, MacOnly: true, OverMCP: true},
 	// Not an undo of one command: it removes whatever clones callers left
 	// behind. Dry run unless -force, like every destructive command.
-	{Name: "vm-reap", Summary: "remove clones idle past their lease; never irgo-win11 or the golden image", Locks: LockEachVM, Destructive: true, MacOnly: true, OverMCP: true},
+	{Name: "vm-reap", Summary: "remove clones idle past their lease; never windows-test or the golden image", Locks: LockEachVM, Destructive: true, MacOnly: true, OverMCP: true},
 	// Takes the lock of each thing it removes, without waiting, as vm-reap
 	// does; a busy one is kept. vm-create runs it on its way in.
 	{Name: "prune", Summary: "remove screenshots, logs and staged binaries past their age or size bounds", Locks: LockEachVM, Destructive: true, OverMCP: true},

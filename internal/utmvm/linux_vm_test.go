@@ -282,14 +282,14 @@ func TestPlistPerGuest(t *testing.T) {
 }
 
 // A Linux VM is counted at its own memory, 2 GiB, not a clone's 4 or an
-// install's 8: it fits beside irgo-win11, or beside irgo-win11 stopped and a
+// install's 8: it fits beside windows-test, or beside windows-test stopped and a
 // clone, and not beside both running.
 //
 // Negative control, run by hand 2 Oct 2026: with diskForLinux counted at
-// vmMemoryMiB, "beside irgo-win11" says no.
+// vmMemoryMiB, "beside windows-test" says no.
 func TestDecideCapacityForLinux(t *testing.T) {
 	const gib = 1 << 30
-	win := vmMemory{Name: "irgo-win11", Status: "started", MiB: 8192}
+	win := vmMemory{Name: "windows-test", Status: "started", MiB: 8192}
 	clone := vmMemory{Name: "a2", Status: "started", MiB: 4096}
 	plan := CapacityPlan{VM: "l1", Disk: diskForLinux}
 	for _, c := range []struct {
@@ -297,9 +297,9 @@ func TestDecideCapacityForLinux(t *testing.T) {
 		f    capacityFacts
 		want Answer
 	}{
-		{"beside irgo-win11", capacityFacts{plan: plan, host: 16 * gib, vms: []vmMemory{win}, free: 100 * gib}, AnswerYes},
+		{"beside windows-test", capacityFacts{plan: plan, host: 16 * gib, vms: []vmMemory{win}, free: 100 * gib}, AnswerYes},
 		{"beside a clone", capacityFacts{plan: plan, host: 16 * gib, vms: []vmMemory{clone}, free: 100 * gib}, AnswerYes},
-		{"beside irgo-win11 and a clone", capacityFacts{plan: plan, host: 16 * gib, vms: []vmMemory{win, clone}, free: 100 * gib}, AnswerNo},
+		{"beside windows-test and a clone", capacityFacts{plan: plan, host: 16 * gib, vms: []vmMemory{win, clone}, free: 100 * gib}, AnswerNo},
 		{"disk short of the image and its reserve", capacityFacts{plan: plan, host: 16 * gib, free: 17 * gib}, AnswerNo},
 		{"disk enough", capacityFacts{plan: plan, host: 16 * gib, free: 18 * gib}, AnswerYes},
 		// A clone of the Linux golden image needs a clone's reserve, at a
@@ -307,7 +307,7 @@ func TestDecideCapacityForLinux(t *testing.T) {
 		// diskForLinuxClone's bytes at linuxReserveBytes the first case says
 		// no; with its memory at a Windows clone's, the second does.
 		{"a Linux clone, disk for a clone", capacityFacts{plan: CapacityPlan{VM: "l2", Disk: diskForLinuxClone}, host: 16 * gib, free: 14 * gib}, AnswerYes},
-		{"a Linux clone beside irgo-win11 and a 2 GiB VM", capacityFacts{plan: CapacityPlan{VM: "l2", Disk: diskForLinuxClone}, host: 16 * gib,
+		{"a Linux clone beside windows-test and a 2 GiB VM", capacityFacts{plan: CapacityPlan{VM: "l2", Disk: diskForLinuxClone}, host: 16 * gib,
 			vms: []vmMemory{win, {Name: "l1", Status: "started", MiB: 2048}}, free: 100 * gib}, AnswerYes},
 	} {
 		if got, why := decideCapacity(c.f); got != c.want {

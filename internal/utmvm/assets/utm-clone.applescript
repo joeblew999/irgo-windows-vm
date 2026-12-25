@@ -25,7 +25,7 @@
 --    on VirtIO too, second; UTM reports it, like the disk, as not removable,
 --    and its scripting has no disk-or-CD property (measured 3 Oct 2026).
 --  * `memory` is set in the same properties: a test clone is made with 4 GiB
---    where the image has 8, so one fits beside irgo-win11 on a 16 GiB Mac
+--    where the image has 8, so one fits beside windows-test on a 16 GiB Mac
 --    (capacity_model.go). Read back, because a property UTM ignores is not an
 --    error.
 --  * All of it is done by UTM, which can read its own container. This process

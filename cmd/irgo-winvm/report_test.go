@@ -59,7 +59,7 @@ func TestReportNeverPrintsAPlantedSecret(t *testing.T) {
 		`time=2026-10-01T09:00:03.000+07:00 level=INFO msg="key ` + plantedAWSKey + ` secret ` + plantedFileSecret + `" cmd=vm-golden-pull`,
 		`time=2026-10-01T09:00:04.000+07:00 level=INFO msg="GET https://bucket.example/x?X-Amz-Signature=` + plantedSigned + `&a=1" cmd=vm-golden-pull`,
 		`time=2026-10-01T09:00:05.000+07:00 level=INFO msg="pushed by ` + plantedEmail + ` using ` + plantedLogOnly + ` and ` + plantedGitHub + `" cmd=vm-golden-pull`,
-		`time=2026-10-01T09:00:06.000+07:00 level=INFO msg="bundle: ` + home + `/Library/irgo-golden.utm, from /Users/someoneelse/x" cmd=vm-golden-pull`,
+		`time=2026-10-01T09:00:06.000+07:00 level=INFO msg="bundle: ` + home + `/Library/windows-golden.utm, from /Users/someoneelse/x" cmd=vm-golden-pull`,
 		`time=2026-10-01T09:00:07.000+07:00 level=ERROR msg=exit cmd=vm-golden-pull code=1 outcome=failed args=-parallel=4 err="chunk 3: sha256 mismatch"`,
 	}
 	writeFile(t, utmvm.LogPath(), strings.Join(logLines, "\n")+"\n")
@@ -81,7 +81,7 @@ func TestReportNeverPrintsAPlantedSecret(t *testing.T) {
 	// And it is still a report: the redaction did not eat what triage needs.
 	for _, want := range []string{
 		reportMarker,
-		"~/Library/irgo-golden.utm",
+		"~/Library/windows-golden.utm",
 		"[redacted:IRGO_GOLDEN_TOKEN]",
 		"[redacted:IRGO_R2_SECRET_ACCESS_KEY]",
 		"[redacted:IRGO_GOLDEN_URL]",
@@ -109,7 +109,7 @@ func TestRedactLeavesWhatTriageNeeds(t *testing.T) {
 	for _, s := range []string{
 		"pulled 6817f1b6b87aa2037c2daac597cae690b1bff71a01a4b8ea296f13275112bd2d: 64.0 GB of files",
 		"native was v0.1.15 and is now github.com/joeblew999/native@v0.1.16-0.20261001015633-2fbbf2d09e65",
-		"golden: irgo-golden (/Users/Shared/irgo-golden.utm)",
+		"golden: windows-golden (/Users/Shared/windows-golden.utm)",
 		"error: usage: irgo-winvm vm-golden-create -vm <installed disposable VM>",
 		"https://github.com/utmapp/UTM/releases/tag/v4.7.5",
 		"keyboard layout en-US; monkey=1",

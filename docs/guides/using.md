@@ -162,9 +162,9 @@ records *why* these particular numbers were chosen, only that they are fixed.
 
 | | value | |
 |---|---|---|
-| name | `irgo-win11` | `utmvm.DefaultVMName`, the machine owner's; `-vm` overrides, and every other caller must pass it ([Sharing one Mac](#sharing-one-mac)) |
+| name | `windows-test` | `utmvm.DefaultVMName`, the machine owner's; `-vm` overrides, and every other caller must pass it ([Sharing one Mac](#sharing-one-mac)) |
 | disk | **64 GiB, sparse** | costs kilobytes until the guest writes; see [what it costs](#what-it-costs) |
-| RAM | **8192 MiB**; a clone of the golden image **4096 MiB** | `vmMemoryMiB` and `cloneMemoryMiB`; committed as the guest runs, which is why a 16 GiB Mac holds `irgo-win11` and one clone ([Is there room?](#is-there-room)) |
+| RAM | **8192 MiB**; a clone of the golden image **4096 MiB** | `vmMemoryMiB` and `cloneMemoryMiB`; committed as the guest runs, which is why a 16 GiB Mac holds `windows-test` and one clone ([Is there room?](#is-there-room)) |
 | CPUs | **4** | `CPU` is `host` — the guest sees the Mac's cores |
 
 The guest logs itself in as **`dev`**, an administrator, with the password
@@ -203,7 +203,7 @@ when that has finished and been checked.
   (`status` and `capacity` show it), and every other command reads it from
   there, so none of them has an `-os` flag. On a VM that exists, an `-os` that
   disagrees is exit 2. A VM made before this, or with no record, is Windows.
-- **`-vm` is required**: `irgo-win11` is the Windows VM and there is no default
+- **`-vm` is required**: `windows-test` is the Windows VM and there is no default
   Linux one. With a [Linux golden image](#the-golden-image) on the Mac,
   `vm-create -os linux -vm <name>` clones it: about 30 s, no network needed,
   no `-install`. Without one, `-install` makes the VM from the cloud image;
@@ -365,8 +365,8 @@ A golden image is an installed system, sealed once, that every new VM of
 that system is cloned from instead of installed. It turns "a Windows VM of my
 own" from about 45 minutes into a clone and a boot, and it lets several
 developers or agents on one Mac each have a VM without stopping anybody
-else's. There is one per system: `irgo-golden` for Windows and
-`irgo-golden-linux` for Linux, each with its own manifest.
+else's. There is one per system: `windows-golden` for Windows and
+`linux-golden` for Linux, each with its own manifest.
 
 | command | what it does | undo |
 |---|---|---|
@@ -395,7 +395,7 @@ answers in about 18 s, and nothing is downloaded
 There is no private cache of a Linux image: making one is a minute and a
 half.
 
-`vm-golden-create` refuses `irgo-win11` without `-force`, refuses a golden
+`vm-golden-create` refuses `windows-test` without `-force`, refuses a golden
 image as its source, and refuses when it cannot find out which VM it was
 given or which system is in it. The source is left sealed and stopped,
 an ordinary VM that `vm-delete` removes. A clone is refused while the golden
@@ -416,7 +416,7 @@ What `vm-create` does depends on the [private cache](#the-private-r2-cache)
 | cache (`GoldenCacheFromEnv`) | `vm-create` | `vm-create -install` |
 |---|---|---|
 | none of its variables set | writes the bundle; says the install is next | installs from the ISO, and says how to make the next VM a clone |
-| configured (`IRGO_GOLDEN_URL` + `IRGO_GOLDEN_TOKEN`, or the S3 five) | stops and says `-install` pulls it, writing no bundle | pulls the image, has UTM import it as `irgo-golden`, clones it |
+| configured (`IRGO_GOLDEN_URL` + `IRGO_GOLDEN_TOKEN`, or the S3 five) | stops and says `-install` pulls it, writing no bundle | pulls the image, has UTM import it as `windows-golden`, clones it |
 | some set, not all | exit 2 naming what is missing, and `-golden=false` | the same |
 
 - **Only with `-install`**, because a pull is minutes (4 min 37 s for 8.4 GB,
@@ -563,11 +563,11 @@ process with no client.
 
 **The owner's VM is not anyone else's default.** Only the person at the
 terminal — no `-owner`, no `IRGO_WINVM_OWNER`, not over MCP — gets
-`irgo-win11` by leaving `-vm` out, so `irgo-winvm app-create x.exe` keeps
+`windows-test` by leaving `-vm` out, so `irgo-winvm app-create x.exe` keeps
 working. Anyone else who leaves it out is refused with exit 2 before any lock
 is taken, and told to make a VM of their own:
 `irgo-winvm vm-create -vm <name>`, about 23 s from the golden image. Passing
-`-vm irgo-win11` explicitly is allowed; that is a choice, not a default.
+`-vm windows-test` explicitly is allowed; that is a choice, not a default.
 `glaze-check` without `-windows` touches no VM and is not affected.
 
 **Every VM `vm-create` makes has a record** in `vms/<name>.json`: owner, where
@@ -576,14 +576,14 @@ still making it. It is written before the clone or install starts, so a create
 that is killed still leaves an owner, and removed again if no VM came of it.
 `app-create`, `app-delete`, `vm-repair`, `vm-screen`, `vm-ssh-create`,
 `vm-ssh-delete` and `glaze-check -windows` move "last used"; `vm-delete` removes the record. A VM without a record —
-`irgo-win11`, the golden image, anything made before records — has no known
+`windows-test`, the golden image, anything made before records — has no known
 owner and is never reaped. `status` lists every VM UTM knows with its owner,
 last use and idle time, and any record whose VM is gone; `doctor` counts the
 records.
 
 **`vm-reap`** removes clones nobody is using (`internal/utmvm/vm_lease.go`).
 A VM goes only when all of these hold: it has a record; it is not
-`irgo-win11`, a golden image (`irgo-golden`, `irgo-golden-linux`) or a golden
+`windows-test`, a golden image (`windows-golden`, `linux-golden`) or a golden
 image's verification clone (decided
 without even taking their locks, so the owner's commands are never refused for
 it); its creator is not alive; its lock is free (taken without waiting and held
@@ -620,12 +620,12 @@ refuse with exit 7, the numbers, and the running VMs by name.
   on 1 Oct 2026 `irgo-win11` (8192 MiB) had a footprint of 8327 MB, 8051 MB of
   it dirty, with 6.3 GB of the Mac's 7 GB swap in use. **A clone of the golden
   image is made with 4 GiB** (`cloneMemoryMiB`, set in UTM's configuration as
-  it is cloned and read back); `irgo-win11` and installs keep 8 GiB; **a Linux
-  VM is made with 2 GiB** (`linuxMemoryMiB`), so one fits beside `irgo-win11`
+  it is cloned and read back); `windows-test` and installs keep 8 GiB; **a Linux
+  VM is made with 2 GiB** (`linuxMemoryMiB`), so one fits beside `windows-test`
   or beside a clone, and not beside both running (16 − 8 − 4 − 2 = 2). So a
-  16 GiB Mac runs `irgo-win11` and one clone (16 − 8 − 4 = 4 left) and refuses
-  a second; 32 GiB runs `irgo-win11` and four. A 4 GiB clone beside
-  `irgo-win11` passed `glaze-check -windows` and `vm-check`
+  16 GiB Mac runs `windows-test` and one clone (16 − 8 − 4 = 4 left) and refuses
+  a second; 32 GiB runs `windows-test` and four. A 4 GiB clone beside
+  `windows-test` passed `glaze-check -windows` and `vm-check`
   ([Findings](../findings.md#vm-capacity-what-a-clone-really-costs--measured-1-oct-2026)).
   `-overcommit` skips the memory half for a person who accepts swapping.
 - **Disk:** free space on the volume holding UTM's VMs (`statfs`, which works
@@ -651,7 +651,7 @@ refuse with exit 7, the numbers, and the running VMs by name.
   8 GiB and can each grow by 4 more. `IRGO_WINVM_QUOTA_VMS` and
   `IRGO_WINVM_QUOTA_GIB` change it for everyone on the machine (0 is no limit,
   anything else that does not parse refuses). VMs without a record
-  (`irgo-win11`, the golden images) belong to nobody's quota.
+  (`windows-test`, the golden images) belong to nobody's quota.
 
 Before it asks, `vm-create` runs `prune -force`: only what is already past its
 bounds goes (see below). When the answer is no and `IRGO_WINVM_AUTO_REAP` is set
@@ -681,7 +681,7 @@ On 1 Oct 2026 on the owner's Mac: 38.2 GiB free of 460 GiB; `irgo-win11`
 20.6 GiB of its own; the golden image 10.1 GiB, all of it shared with
 `golden-export`, a copy made by hand, which therefore holds nothing of its own;
 media 9.1 GiB; room by disk for 7 more clones and by memory for one 4 GiB
-clone beside `irgo-win11`. `doctor` ends with the same answer in one line.
+clone beside `windows-test`. `doctor` ends with the same answer in one line.
 
 Bytes are APFS's own accounting, not `du`: `du` counts a clone and its source in
 full each, so the golden image and `golden-export` read 20 GB to it and hold

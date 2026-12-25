@@ -142,7 +142,10 @@ func TestRemoteResultAdminReadsAnotherCallersJob(t *testing.T) {
 	if b, rErr := os.ReadFile(filepath.Join(dir, id, "stdout.txt")); rErr != nil || string(b) != "hi\n" {
 		t.Fatalf("stdout.txt: %q %v", b, rErr)
 	}
-	_, _ = utmvm.Capture(func() error { err = run([]string{"remote-result", "-admin", "-o", dir, strings.Repeat("cd", 16)}); return nil })
+	_, _ = utmvm.Capture(func() error {
+		err = run([]string{"remote-result", "-admin", "-o", dir, strings.Repeat("cd", 16)})
+		return nil
+	})
 	if got := exitCode(err); got != command.CodeUsage || !errors.Is(err, remote.ErrNotFound) {
 		t.Fatalf("a job not in the list: exit %d (%v), want %d and not found", got, err, command.CodeUsage)
 	}

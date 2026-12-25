@@ -73,7 +73,7 @@ func TestCheckVMChoice(t *testing.T) {
 		{"an agent, no -vm", agent, DefaultVMName, false, true},
 		{"IRGO_WINVM_OWNER set, no -vm", named, DefaultVMName, false, true},
 		{"an agent naming the owner's VM", agent, DefaultVMName, true, false},
-		{"an agent naming the owner's VM in capitals", agent, "IRGO-WIN11", true, false},
+		{"an agent naming the owner's VM in capitals", agent, "WINDOWS-TEST", true, false},
 		{"an agent naming its own VM", agent, "z1", true, false},
 	}
 	for _, c := range cases {

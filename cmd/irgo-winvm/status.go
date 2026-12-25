@@ -65,7 +65,7 @@ func reportJob(say func(string, ...any), s job.State) {
 
 // reportVMs lists every VM UTM knows, with its owner and last use from its
 // record, and every record whose VM is gone. A VM with no record has no known
-// owner: irgo-win11 is the machine owner's, the golden image is shared, and
+// owner: windows-test is the machine owner's, the golden image is shared, and
 // anything else was made before records existed.
 func reportVMs(say func(string, ...any)) {
 	entries, lErr := utmvm.List()

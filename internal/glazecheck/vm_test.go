@@ -148,7 +148,7 @@ func vmSection(vm string, results ...Result) Section {
 	return s
 }
 
-// TestVMRecordKeepsEveryVM: one section per VM, irgo-win11 first (a
+// TestVMRecordKeepsEveryVM: one section per VM, windows-test first (a
 // placeholder until it is checked) and the others in name order; a run
 // replaces only its own VM's section; glaze's file takes no such target.
 //
@@ -162,8 +162,8 @@ func TestVMRecordKeepsEveryVM(t *testing.T) {
 	vc1 := vmSection("vc1", Result{Name: "TestHibernationOff", Outcome: Fail, Detail: "C:\\hiberfil.sys is there"})
 	vc1.Facts = []Fact{{"windows", "26100.4349 (24H2)"}}
 	for _, s := range []Section{
+		vmSection("windows-golden-verify", Result{Name: "TestHibernationOff", Outcome: Pass}),
 		vc1,
-		vmSection("irgo-golden-verify", Result{Name: "TestHibernationOff", Outcome: Pass}),
 	} {
 		if _, err := Record(root, s); err != nil {
 			t.Fatal(err)
@@ -172,29 +172,29 @@ func TestVMRecordKeepsEveryVM(t *testing.T) {
 	body := read(t, filepath.Join(root, VMStatusFile))
 	for _, want := range []string{
 		"# VM status",
-		"## irgo-win11 — not recorded yet",
-		"Run `irgo-winvm vm-check -vm irgo-win11`.",
+		"## windows-test — not recorded yet",
+		"Run `irgo-winvm vm-check -vm windows-test`.",
 		"## vc1 — NO: failed: TestHibernationOff",
 		"- windows: 26100.4349 (24H2)",
-		"## irgo-golden-verify — YES: 1 passed, 0 skipped",
+		"## windows-golden-verify — YES: 1 passed, 0 skipped",
 		"<!-- vm-status:vc1 commit=0123456789abcdef0123456789abcdef01234567 source-dirty=false when=2026-09-30T17:30:00Z -->",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("VM status file lacks %q:\n%s", want, body)
 		}
 	}
-	iWin, iVerify, iVC1 := strings.Index(body, "## irgo-win11"), strings.Index(body, "## irgo-golden-verify"), strings.Index(body, "## vc1")
-	if iWin > iVerify || iVerify > iVC1 {
+	iWin, iVerify, iVC1 := strings.Index(body, "## windows-test"), strings.Index(body, "## windows-golden-verify"), strings.Index(body, "## vc1")
+	if iWin > iVC1 || iVC1 > iVerify {
 		t.Errorf("sections out of order:\n%s", body)
 	}
 
-	// vc1 again, now passing: irgo-golden-verify's section is untouched.
+	// vc1 again, now passing: windows-golden-verify's section is untouched.
 	if _, err := Record(root, vmSection("vc1", Result{Name: "TestHibernationOff", Outcome: Pass})); err != nil {
 		t.Fatal(err)
 	}
 	body = read(t, filepath.Join(root, VMStatusFile))
 	if strings.Count(body, "<!-- vm-status:vc1 ") != 1 || !strings.Contains(body, "## vc1 — YES") ||
-		!strings.Contains(body, "## irgo-golden-verify — YES") {
+		!strings.Contains(body, "## windows-golden-verify — YES") {
 		t.Errorf("re-recording vc1 did not replace only vc1:\n%s", body)
 	}
 	if _, err := os.Stat(filepath.Join(root, StatusFile)); err == nil {
@@ -256,7 +256,7 @@ func TestVMShotFromTheHost(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(root, "docs"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	for _, vm := range []string{"vc1", "irgo-win11"} {
+	for _, vm := range []string{"vc1", "windows-test"} {
 		s := vmSection(vm, Result{Name: "TestA", Outcome: Pass}, Result{Name: "Host/DesktopScreenshot", Outcome: Pass, Shot: "vm/Host_DesktopScreenshot.png"})
 		if err := collectShots(root, &s, func(string) ([]byte, error) { return fakePNG, nil }, func(string, ...any) {}); err != nil {
 			t.Fatal(err)
@@ -270,7 +270,7 @@ func TestVMShotFromTheHost(t *testing.T) {
 	}
 	body := read(t, filepath.Join(root, VMStatusFile))
 	for _, want := range []string{
-		"| test | irgo-win11 | vc1 |\n|---|---|---|\n",
+		"| test | windows-test | vc1 |\n|---|---|---|\n",
 		`<img src="screens/vm-conformance/vc1/Host_DesktopScreenshot.png" width="280" alt="Host/DesktopScreenshot on vc1">`,
 		"- screenshots: 1 of 1 taken",
 	} {

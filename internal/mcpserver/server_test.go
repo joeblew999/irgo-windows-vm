@@ -143,7 +143,7 @@ func TestCallPassesTheArgumentsThrough(t *testing.T) {
 
 	res, err := cs.CallTool(context.Background(), &mcp.CallToolParams{
 		Name:      "app-create",
-		Arguments: map[string]any{"args": []string{"-vm", "irgo-win11", "prog.exe"}},
+		Arguments: map[string]any{"args": []string{"-vm", "windows-test", "prog.exe"}},
 	})
 	if err != nil {
 		t.Fatalf("calling: %v", err)
@@ -154,7 +154,7 @@ func TestCallPassesTheArgumentsThrough(t *testing.T) {
 	if gotName != "app-create" {
 		t.Errorf("runner got name %q", gotName)
 	}
-	if strings.Join(gotArgs, " ") != "-vm irgo-win11 prog.exe" {
+	if strings.Join(gotArgs, " ") != "-vm windows-test prog.exe" {
 		t.Errorf("runner got args %q", gotArgs)
 	}
 	if !strings.Contains(text(res), "it ran") {
@@ -177,7 +177,7 @@ func TestCallPassesTheArgumentsThrough(t *testing.T) {
 // wrapping it in a result, and CallTool returns a non-nil error here.
 func TestAFailingCommandIsAResultNotAProtocolError(t *testing.T) {
 	cs := connect(t, func(context.Context, string, []string) (string, error) {
-		return "looked for the VM\n", errors.New("no such VM: irgo-win11")
+		return "looked for the VM\n", errors.New("no such VM: windows-test")
 	})
 
 	res, err := cs.CallTool(context.Background(), &mcp.CallToolParams{
@@ -518,7 +518,7 @@ func TestALongCallStartsAJobInsteadOfBlocking(t *testing.T) {
 // this fails on the order.
 func TestTypedFlagsBecomeACommandLine(t *testing.T) {
 	fs := flag.NewFlagSet("app-create", flag.ContinueOnError)
-	fs.String("vm", "irgo-win11", "VM name")
+	fs.String("vm", "windows-test", "VM name")
 	fs.Bool("gui", false, "windowed")
 	fs.Duration("timeout", 10*time.Minute, "limit")
 

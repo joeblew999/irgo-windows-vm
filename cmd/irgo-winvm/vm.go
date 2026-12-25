@@ -205,7 +205,7 @@ func vmReapFlags() *flag.FlagSet {
 }
 
 // runVMReap removes the clones callers made and left: every VM with an owner
-// record whose lease has run out and that no command is using. irgo-win11,
+// record whose lease has run out and that no command is using. windows-test,
 // the golden image and any VM without a record are never touched. Without
 // -force it lists what would go and refuses, like every destructive command.
 func runVMReap(v values, _ []string) error {

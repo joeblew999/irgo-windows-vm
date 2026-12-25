@@ -7,21 +7,21 @@ import (
 )
 
 // TestDecideCapacity: yes, no and cannot tell, on the machine this was written
-// on (16 GiB; irgo-win11 and installs 8 GiB, clones 4) and a larger one.
+// on (16 GiB; windows-test and installs 8 GiB, clones 4) and a larger one.
 // Every case that cannot be answered must come out as cannot tell, never yes.
 //
 // Negative controls, run by hand: skip VMs whose MiB is 0 instead of
 // returning cannot tell, and "a running VM UTM will not size" says yes;
-// compare left with 0 instead of hostMemoryReserveBytes, and "irgo-win11 and
+// compare left with 0 instead of hostMemoryReserveBytes, and "windows-test and
 // a clone running" says yes; count a new clone at vmMemoryMiB, and "one 4 GiB
 // clone fits" says no; ignore freeErr and "disk unreadable" says yes.
 func TestDecideCapacity(t *testing.T) {
 	const gib = 1 << 30
-	running := vmMemory{Name: "irgo-win11", Status: "started", MiB: 8192}
+	running := vmMemory{Name: "windows-test", Status: "started", MiB: 8192}
 	paused := vmMemory{Name: "a1", Status: "paused", MiB: 4096}
 	clone := vmMemory{Name: "a2", Status: "started", MiB: 4096}
 	install := CapacityPlan{VM: "z1", Disk: diskForInstall}
-	stopped := vmMemory{Name: "irgo-golden", Status: "stopped", MiB: 8192}
+	stopped := vmMemory{Name: "windows-golden", Status: "stopped", MiB: 8192}
 	newClone := CapacityPlan{VM: "z1", Disk: diskForClone}
 	plenty := int64(100 * gib)
 
@@ -31,11 +31,11 @@ func TestDecideCapacity(t *testing.T) {
 		want Answer
 	}{
 		{"16 GiB, nothing running", capacityFacts{plan: newClone, host: 16 * gib, vms: []vmMemory{stopped}, free: plenty}, AnswerYes},
-		{"16 GiB, irgo-win11 running: one 4 GiB clone fits", capacityFacts{plan: newClone, host: 16 * gib, vms: []vmMemory{running, stopped}, free: plenty}, AnswerYes},
-		{"16 GiB, irgo-win11 and a clone running", capacityFacts{plan: newClone, host: 16 * gib, vms: []vmMemory{running, clone}, free: plenty}, AnswerNo},
-		{"16 GiB, irgo-win11 running and a clone paused (UTM keeps its memory)", capacityFacts{plan: newClone, host: 16 * gib, vms: []vmMemory{running, paused}, free: plenty}, AnswerNo},
-		{"16 GiB, irgo-win11 running, an install wants 8", capacityFacts{plan: install, host: 16 * gib, vms: []vmMemory{running}, free: plenty}, AnswerNo},
-		{"16 GiB, irgo-win11 running and another vm-create making one", capacityFacts{plan: newClone, host: 16 * gib, vms: []vmMemory{running}, pending: []string{"z0"}, free: plenty}, AnswerNo},
+		{"16 GiB, windows-test running: one 4 GiB clone fits", capacityFacts{plan: newClone, host: 16 * gib, vms: []vmMemory{running, stopped}, free: plenty}, AnswerYes},
+		{"16 GiB, windows-test and a clone running", capacityFacts{plan: newClone, host: 16 * gib, vms: []vmMemory{running, clone}, free: plenty}, AnswerNo},
+		{"16 GiB, windows-test running and a clone paused (UTM keeps its memory)", capacityFacts{plan: newClone, host: 16 * gib, vms: []vmMemory{running, paused}, free: plenty}, AnswerNo},
+		{"16 GiB, windows-test running, an install wants 8", capacityFacts{plan: install, host: 16 * gib, vms: []vmMemory{running}, free: plenty}, AnswerNo},
+		{"16 GiB, windows-test running and another vm-create making one", capacityFacts{plan: newClone, host: 16 * gib, vms: []vmMemory{running}, pending: []string{"z0"}, free: plenty}, AnswerNo},
 		{"32 GiB, one running", capacityFacts{plan: newClone, host: 32 * gib, vms: []vmMemory{running}, free: plenty}, AnswerYes},
 		{"32 GiB, 8 + 8 + 8 + 4 running", capacityFacts{plan: newClone, host: 32 * gib, vms: []vmMemory{running, clone, {Name: "b", Status: "started", MiB: 8192}, {Name: "c", Status: "started", MiB: 8192}}, free: plenty}, AnswerNo},
 		{"memory unreadable", capacityFacts{plan: newClone, hostErr: errors.New("sysctl"), free: plenty}, AnswerCannotTell},
@@ -145,15 +145,15 @@ func TestGatherDiskFacts(t *testing.T) {
 		}
 	}
 	disks := map[string]vmDisk{
-		"irgo-win11":  {Private: 20 * gib},    // past its reserve: nothing promised
-		"irgo-golden": {Private: 0},           // never grows
-		"a1":          {Private: 1 * gib},     // 3 GiB of its 4 still promised
-		"b1":          {Private: gib / 2},     // 3.5 promised
-		"z9":          {Err: errors.New("x")}, // the VM being made is never measured
+		"windows-test":   {Private: 20 * gib},    // past its reserve: nothing promised
+		"windows-golden": {Private: 0},           // never grows
+		"a1":             {Private: 1 * gib},     // 3 GiB of its 4 still promised
+		"b1":             {Private: gib / 2},     // 3.5 promised
+		"z9":             {Err: errors.New("x")}, // the VM being made is never measured
 	}
 	measure := func(n string) vmDisk { return disks[n] }
 	f := capacityFacts{plan: CapacityPlan{VM: "z9", Disk: diskForClone, Owner: "AGENT-A"},
-		vms:     []vmMemory{{Name: "irgo-win11"}, {Name: "irgo-golden"}, {Name: "a1"}, {Name: "b1"}, {Name: "z9"}},
+		vms:     []vmMemory{{Name: "windows-test"}, {Name: "windows-golden"}, {Name: "a1"}, {Name: "b1"}, {Name: "z9"}},
 		pending: []string{"c1"}}
 	gatherDiskFacts(&f, measure)
 	if f.promisedErr != nil || f.ownerErr != nil || f.quotaErr != nil {
@@ -179,9 +179,9 @@ func TestGatherDiskFacts(t *testing.T) {
 func TestTheRefusalNamesWhoIsRunning(t *testing.T) {
 	_, why := decideCapacity(capacityFacts{
 		plan: CapacityPlan{VM: "z1", Disk: diskForClone}, host: 16 << 30,
-		vms: []vmMemory{{Name: "irgo-win11", Status: "started", MiB: 8192}, {Name: "a2", Status: "started", MiB: 4096}}, free: 100 << 30,
+		vms: []vmMemory{{Name: "windows-test", Status: "started", MiB: 8192}, {Name: "a2", Status: "started", MiB: 4096}}, free: 100 << 30,
 	})
-	if !strings.Contains(why, "irgo-win11") {
+	if !strings.Contains(why, "windows-test") {
 		t.Fatalf("the refusal does not name the running VM: %s", why)
 	}
 }
@@ -192,7 +192,7 @@ func TestTheRefusalNamesWhoIsRunning(t *testing.T) {
 // Negative control, run by hand: `continue` on a short line instead of
 // returning an error, and the malformed case passes.
 func TestParseMemoryTable(t *testing.T) {
-	out := "38791348-ED91-41A4-810C-DD08C04FD65C\tstarted\t8192\tirgo-win11\n" +
+	out := "38791348-ED91-41A4-810C-DD08C04FD65C\tstarted\t8192\twindows-test\n" +
 		"ACAE56D7-C174-4107-B126-EBBFF633A5F9\tstopped\t?\tirgo golden copy\n"
 	vms, err := parseMemoryTable(out)
 	if err != nil {

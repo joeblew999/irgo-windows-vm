@@ -56,10 +56,10 @@ func TestSetKeepRunning(t *testing.T) {
 	if r, _, _ := readRecord("a1"); r.KeepRunning {
 		t.Fatal("still marked after clearing")
 	}
-	if _, err := SetKeepRunning("irgo-win11", true); !errors.Is(err, ErrNoRecord) {
+	if _, err := SetKeepRunning("windows-test", true); !errors.Is(err, ErrNoRecord) {
 		t.Fatalf("a VM with no record: %v, want ErrNoRecord", err)
 	}
-	if _, err := SetKeepRunning("irgo-win11", false); err != nil {
+	if _, err := SetKeepRunning("windows-test", false); err != nil {
 		t.Fatalf("clearing a VM with no record: %v, want success", err)
 	}
 	if _, err := SetKeepRunning(GoldenVMName, true); err == nil {

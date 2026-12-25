@@ -7,7 +7,7 @@ package utmvm
 //
 // Memory is what UTM says each VM is configured with, not what it is using
 // now: the guest commits it. Measured 1 Oct 2026 on a 16 GiB Mac with
-// irgo-win11 running (8192 MiB configured): QEMULauncher's footprint was
+// windows-test running (8192 MiB configured): QEMULauncher's footprint was
 // 8327 MB, 8051 MB of it dirty, and 6.3 GB of the 7 GB swap was in use. So a
 // second 8 GiB VM on that Mac is a machine swapping to a halt, not a squeeze.
 
@@ -28,11 +28,11 @@ import (
 type diskNeed int
 
 const (
-	diskNone       diskNeed = iota // the VM exists: booting it writes little
-	diskForClone                   // cloneReserveBytes
-	diskForInstall                 // installReserveBytes
-	diskForLinux                   // linuxReserveBytes
-	diskForLinuxClone              // cloneReserveBytes, with a Linux VM's memory
+	diskNone          diskNeed = iota // the VM exists: booting it writes little
+	diskForClone                      // cloneReserveBytes
+	diskForInstall                    // installReserveBytes
+	diskForLinux                      // linuxReserveBytes
+	diskForLinuxClone                 // cloneReserveBytes, with a Linux VM's memory
 )
 
 func (d diskNeed) bytes() int64 {

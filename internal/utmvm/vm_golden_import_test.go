@@ -221,6 +221,42 @@ func TestGoldenCacheFromEnv(t *testing.T) {
 
 // bundleVMName reads the name UTM will register, from the plist this package
 // writes. plutil is macOS's.
+func TestRenameBundleSetsTheName(t *testing.T) {
+	if _, err := exec.LookPath("plutil"); err != nil {
+		t.Skip("plutil is macOS's")
+	}
+	b := t.TempDir()
+	plist := `<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict><key>Information</key><dict><key>Name</key><string>irgo-golden</string></dict></dict></plist>`
+	if err := os.WriteFile(filepath.Join(b, "config.plist"), []byte(plist), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := renameBundle(b, GoldenVMName); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := bundleVMName(b); err != nil || got != GoldenVMName {
+		t.Fatalf("after renaming: %q, %v; want %s", got, err, GoldenVMName)
+	}
+}
+
+// An image pushed before the rename carries the old name: it is renamed, then
+// registered under the new one. Without the rename the pull is refused.
+func TestPullGoldenRenamesAnOldImage(t *testing.T) {
+	f := &fakeImport{}
+	g := f.importerFor(t, t.TempDir())
+	name := oldGoldenVMName
+	g.name = func(string) (string, error) { return name, nil }
+	g.rename = func(_, to string) error { name = to; return nil }
+	registered := ""
+	g.register = func(_, as string) error { registered = as; return nil }
+	if err := g.pullGolden(t.Context(), R2Config{}, say(t)); err != nil {
+		t.Fatal(err)
+	}
+	if name != GoldenVMName || registered != GoldenVMName {
+		t.Fatalf("named %q, registered as %q; want %s for both", name, registered, GoldenVMName)
+	}
+}
+
 func TestBundleVMNameReadsTheConfig(t *testing.T) {
 	if runtime.GOOS != "darwin" {
 		t.Skip("plutil is macOS's")
@@ -235,7 +271,7 @@ func TestBundleVMNameReadsTheConfig(t *testing.T) {
 	plist := `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>Information</key><dict><key>Name</key><string>irgo-golden</string></dict>
+  <key>Information</key><dict><key>Name</key><string>windows-golden</string></dict>
 </dict></plist>`
 	if err := os.WriteFile(filepath.Join(b, "config.plist"), []byte(plist), 0o644); err != nil {
 		t.Fatal(err)

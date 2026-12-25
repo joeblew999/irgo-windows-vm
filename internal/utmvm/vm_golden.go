@@ -32,8 +32,13 @@ import (
 // for each system, fixed: a second image of one system is a second answer to
 // "what does vm-create clone".
 const (
-	GoldenVMName      = "irgo-golden"
-	GoldenLinuxVMName = "irgo-golden-linux"
+	GoldenVMName      = "windows-golden"
+	GoldenLinuxVMName = "linux-golden"
+
+	// oldGoldenVMName is what the Windows image was called until 25 Dec 2026.
+	// An image pushed to a private cache before then still carries it, so a
+	// pull renames it (pullGolden) instead of refusing it.
+	oldGoldenVMName = "irgo-golden"
 )
 
 // goldenOf is the description of the system os names, for the golden image
@@ -77,18 +82,18 @@ var sealScript string
 // GoldenManifest is what is known about the golden image, recorded when it is
 // made. doctor reports it.
 type GoldenManifest struct {
-	Source      string    `json:"source"`       // the VM it was sealed from
-	OS          string    `json:"os,omitempty"` // the system; empty is Windows, as in a VM record
-	Created     time.Time `json:"created"`      // when sealing finished
-	ToolVersion string    `json:"tool_version"` // the irgo-winvm that sealed it
-	Windows     string    `json:"windows"`      // CurrentBuild.UBR
-	WebView2    string    `json:"webview2"`     // the runtime's version, or "none"
+	Source      string    `json:"source"`           // the VM it was sealed from
+	OS          string    `json:"os,omitempty"`     // the system; empty is Windows, as in a VM record
+	Created     time.Time `json:"created"`          // when sealing finished
+	ToolVersion string    `json:"tool_version"`     // the irgo-winvm that sealed it
+	Windows     string    `json:"windows"`          // CurrentBuild.UBR
+	WebView2    string    `json:"webview2"`         // the runtime's version, or "none"
 	System      string    `json:"system,omitempty"` // a Linux image's PRETTY_NAME and kernel
-	Allocated   int64     `json:"allocated"`    // disk.img blocks in use, bytes
-	Apparent    int64     `json:"apparent"`     // disk.img length, bytes
-	SealSeconds int       `json:"seal_seconds"` // how long sealing took
-	BootSeconds int       `json:"boot_seconds"` // how long its verification clone took to answer
-	VMCheck     string    `json:"vm_check"`     // the VM suite's verdict on that clone, or why it was not run
+	Allocated   int64     `json:"allocated"`        // disk.img blocks in use, bytes
+	Apparent    int64     `json:"apparent"`         // disk.img length, bytes
+	SealSeconds int       `json:"seal_seconds"`     // how long sealing took
+	BootSeconds int       `json:"boot_seconds"`     // how long its verification clone took to answer
+	VMCheck     string    `json:"vm_check"`         // the VM suite's verdict on that clone, or why it was not run
 }
 
 // GoldenManifestPath is where the manifest of the system os names lives,

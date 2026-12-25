@@ -9,7 +9,7 @@ package utmvm
 // behind on a machine others share.
 //
 // A record is ours, not UTM's: the bundle is in UTM's container, which this
-// process cannot write. A VM with no record (irgo-win11, the golden image, or
+// process cannot write. A VM with no record (windows-test, the golden image, or
 // anything made before records existed) has no known owner and is never
 // reaped.
 

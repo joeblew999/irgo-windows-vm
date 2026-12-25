@@ -419,7 +419,7 @@ const testChunk = 1 << 20
 // last region, plus two small files.
 func makeBundle(t *testing.T, root string) string {
 	t.Helper()
-	b := filepath.Join(root, "irgo-golden.utm")
+	b := filepath.Join(root, "windows-golden.utm")
 	data := filepath.Join(b, "Data")
 	if err := os.MkdirAll(data, 0o755); err != nil {
 		t.Fatal(err)
@@ -647,7 +647,7 @@ func TestGoldenPullRejectsACorruptChunk(t *testing.T) {
 		if n := fake.gets[victim]; n != 2 {
 			t.Errorf("the corrupt chunk was fetched %d times, want 2 (once more before giving up)", n)
 		}
-		if _, sErr := os.Stat(filepath.Join(dir, "irgo-golden.utm")); !errors.Is(sErr, os.ErrNotExist) {
+		if _, sErr := os.Stat(filepath.Join(dir, "windows-golden.utm")); !errors.Is(sErr, os.ErrNotExist) {
 			t.Error("a bundle was put in place from a corrupt chunk")
 		}
 		if strings.Contains(err.Error(), "X-Amz-Signature") || strings.Contains(err.Error(), fakeReadToken) {
@@ -910,4 +910,3 @@ func TestGoldenManifestValidate(t *testing.T) {
 		}
 	}
 }
-

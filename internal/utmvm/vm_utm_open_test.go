@@ -55,9 +55,9 @@ func (f *fakeApp) app() utmApp {
 			f.events = append(f.events, "list")
 			if f.lists > 0 {
 				f.lists--
-				return stopped("irgo-golden"), nil
+				return stopped("windows-golden"), nil
 			}
-			return stopped("irgo-golden", "a1"), nil
+			return stopped("windows-golden", "a1"), nil
 		},
 		lock: func() (func(), error) {
 			if f.lockErr != nil {

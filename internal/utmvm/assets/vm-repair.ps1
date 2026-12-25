@@ -100,7 +100,7 @@ if (-not $reg) {
 }
 
 # 8. Device Encryption. Windows 11 24H2 turns it on by itself on VMs installed
-#    before autounattend set PreventDeviceEncryption (irgo-win11: 100 %
+#    before autounattend set PreventDeviceEncryption (windows-test: 100 %
 #    encrypted, found by vm-check 1 Oct 2026). Prevent it, and start decrypting
 #    C: if it is encrypted. Not waited for: decryption runs in the background
 #    and vm-check's TestDeviceEncryptionOff/volume_decrypted reports when done.

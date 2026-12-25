@@ -131,7 +131,7 @@ registration and both read it; no test has to compare two lists.
 - 8 commands, 18 flags hoisted.
 - `reference.md` was byte-identical before and after, checked after the first
   command and again after the remaining seven.
-- Verified against the real VM with a client passing `{"vm":"irgo-win11"}` as a
+- Verified against the real VM with a client passing `{"vm":"windows-test"}` as a
   typed property.
 
 ### The documentation resource — `c155a99`

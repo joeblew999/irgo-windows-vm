@@ -297,7 +297,7 @@ func autoReapLease() (time.Duration, error) {
 
 // beginCreateReaping is utmvm.BeginCreate, and when it finds no room and
 // IRGO_WINVM_AUTO_REAP is set, vm-reap -force with that lease (oldest-idle
-// clones that nobody is using, never irgo-win11 or the golden image), then
+// clones that nobody is using, never windows-test or the golden image), then
 // one more try.
 func beginCreateReaping(begin func() (func(), error), say func(string, ...any)) (func(), error) {
 	finish, err := begin()

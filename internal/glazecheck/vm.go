@@ -11,7 +11,7 @@ import (
 // VM is the VM conformance suite, examples/vmconformance: every property of
 // the Windows guest this project relies on, checked inside the guest, as
 // SYSTEM and in dev's desktop session. Recorded in docs/VM-STATUS.md with a
-// section per VM checked — irgo-win11 always, then any other (the golden
+// section per VM checked — windows-test always, then any other (the golden
 // image's verification clone, a disposable clone) once it has been.
 var VM = Suite{
 	Name:         "vm",

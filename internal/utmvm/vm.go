@@ -18,13 +18,13 @@ import (
 //
 // Declared here because the vm stage owns what a VM is called. It was written
 // out six times — three flag defaults, the library's own fallback, and every
-// app task in mise.toml carrying `${VM:-irgo-win11}` because the app commands
+// app task in mise.toml carrying `${VM:-windows-test}` because the app commands
 // were the two that had no default and refused to run without -vm.
 //
 // So the same name meant two different things depending on which command you
-// typed: vm-create with no -vm made irgo-win11, and app-create with no -vm was
+// typed: vm-create with no -vm made windows-test, and app-create with no -vm was
 // an error. -vm still overrides, for a disposable VM to test against.
-const DefaultVMName = "irgo-win11"
+const DefaultVMName = "windows-test"
 
 // The two failures a caller can do something different about.
 //

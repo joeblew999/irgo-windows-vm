@@ -16,18 +16,18 @@ func TestVerifyGolden(t *testing.T) {
 	quiet := func(string, ...any) {}
 	var m GoldenManifest
 	if err := verifyGolden(func(vm string) (string, error) {
-		if vm != "irgo-golden-verify" {
+		if vm != "windows-golden-verify" {
 			t.Errorf("verified %q", vm)
 		}
 		return "YES: 30 passed, 0 skipped", nil
-	}, "irgo-golden-verify", &m, quiet); err != nil || m.VMCheck != "YES: 30 passed, 0 skipped" {
+	}, "windows-golden-verify", &m, quiet); err != nil || m.VMCheck != "YES: 30 passed, 0 skipped" {
 		t.Errorf("passing: err %v, recorded %q", err, m.VMCheck)
 	}
 
 	m = GoldenManifest{}
 	err := verifyGolden(func(string) (string, error) {
 		return "NO: failed: TestHibernationOff", errors.New("glaze check failed")
-	}, "irgo-golden-verify", &m, quiet)
+	}, "windows-golden-verify", &m, quiet)
 	if !errors.Is(err, ErrGoldenUnverified) || !strings.Contains(err.Error(), "TestHibernationOff") {
 		t.Errorf("failing: err %v", err)
 	}

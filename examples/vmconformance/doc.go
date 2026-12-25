@@ -14,7 +14,7 @@
 // enough free disk, and the Windows build.
 //
 // The checks only read. None changes the VM, so the suite can be pointed at
-// irgo-win11, the shared VM, as safely as at a disposable clone.
+// windows-test, the shared VM, as safely as at a disposable clone.
 //
 // It runs twice, because Windows splits what can be seen:
 //

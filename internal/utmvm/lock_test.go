@@ -69,7 +69,7 @@ func TestTwoVMsDoNotShareALock(t *testing.T) {
 // TestVMLockNamesCannotCollide: two different names must never share a file,
 // and no name can reach the machine or stage lock.
 func TestVMLockNamesCannotCollide(t *testing.T) {
-	names := []string{"a/b", "a_b", "a b", "stage", "mutation", "irgo-win11", "IRGO-WIN11", "../x", ""}
+	names := []string{"a/b", "a_b", "a b", "stage", "mutation", "windows-test", "WINDOWS-TEST", "../x", ""}
 	seen := map[Lock]string{}
 	for _, n := range names {
 		l := VMLock(n)
@@ -84,7 +84,7 @@ func TestVMLockNamesCannotCollide(t *testing.T) {
 		}
 		seen[l] = n
 	}
-	if VMLock("irgo-win11") != VMLock("IRGO-WIN11") {
+	if VMLock("windows-test") != VMLock("WINDOWS-TEST") {
 		t.Error("UTM matches names without case, so the lock must too")
 	}
 }

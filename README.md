@@ -2,30 +2,35 @@
 
 <https://github.com/joeblew999/irgo-windows-vm> · [Docs site](https://joeblew999.github.io/irgo-windows-vm/)
 
-Build a Go desktop program on your Mac and find out whether it really works on Windows.
+**A standard Windows 11 on your Mac, for testing anything.**
 
-`irgo-winvm` creates a real Windows 11 ARM64 virtual machine on Apple Silicon,
-runs your program in it, and brings back the output. The install is unattended:
-you don't click anything, and you never open the VM's window.
+It is plain Windows 11 Pro (ARM64), downloaded from Microsoft and run in
+[UTM](https://mac.getutm.app). Nothing in it is specific to Irgo: "irgo" is in
+the name only because the tool was first written to test
+[Irgo](https://github.com/stukennedy/irgo) desktop apps.
 
-`irgo-winvm mcp` offers the same commands to an AI agent, so an agent building
-a desktop app on a Mac can test it on real Windows too. It also makes Ubuntu
-Linux VMs to SSH into (`vm-create -os linux`), which
-[claude-rig](https://github.com/joeblew999/claude-rig) tests on.
+The command is `irgo-winvm`. It installs Windows with nobody at the keyboard,
+makes a fresh copy in under a minute, and can run your program inside it and
+bring back the output. It also makes Ubuntu Linux VMs to SSH into
+(`vm-create -os linux`), and `irgo-winvm mcp` offers the same commands to an AI
+agent.
 
-## What it is for
+Each running Windows VM needs its own Windows 11 Pro licence, and the image must
+not be shared.
 
-This is the Windows test rig for **[Irgo](https://github.com/stukennedy/irgo)**,
-a Go + Datastar framework for iOS, Android, **desktop** and the web.
+## The two VMs you see in UTM
 
-Irgo's desktop support is built on [glaze](https://github.com/crgimenes/glaze)
-(the webview) and [native](https://github.com/crgimenes/native) (the OS
-integration around it). Passing on a Mac tells you nothing about Windows, and
-you can't find Windows bugs by reading the code. So this runs the program on a
-real Windows and reports what actually happened.
+| In UTM | What it is |
+|---|---|
+| **`windows-test`** | Your Windows 11. Open it, or let the commands use it. Safe to delete: a new one takes under a minute. |
+| **`windows-golden`** | The master copy that `windows-test` is cloned from. Leave it stopped. |
 
-When it is dependable, it moves into Irgo, so every desktop build is checked on
-every platform.
+To start again with a clean Windows:
+
+```sh
+irgo-winvm vm-delete -vm windows-test -force
+irgo-winvm vm-create -vm windows-test
+```
 
 ## Install
 

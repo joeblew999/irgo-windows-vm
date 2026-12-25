@@ -41,7 +41,7 @@ func fakeVMs(t *testing.T, vms map[string]string) {
 // Negative controls, run by hand 2 Oct 2026: without the osGiven test the
 // existing Linux VM with no -os is refused (the flag's default is windows);
 // without the loop over the reserved names "-os linux, no -vm" returns linux
-// for irgo-win11.
+// for windows-test.
 func TestCreateOS(t *testing.T) {
 	fakeVMs(t, map[string]string{"l1": utmvm.GuestLinux, "w1": utmvm.GuestWindows, "q1": "?"})
 	c, _ := find("vm-create")
@@ -55,7 +55,7 @@ func TestCreateOS(t *testing.T) {
 		{"the default VM, no -os", nil, utmvm.GuestWindows, false},
 		{"a new Linux VM", []string{"-os", "linux", "-vm", "n1"}, utmvm.GuestLinux, false},
 		{"-os linux, no -vm", []string{"-os", "linux"}, "", true},
-		{"-os linux under the default VM's name", []string{"-os", "linux", "-vm", "IRGO-WIN11"}, "", true},
+		{"-os linux under the default VM's name", []string{"-os", "linux", "-vm", "WINDOWS-TEST"}, "", true},
 		{"-os linux under the golden image's name", []string{"-os", "linux", "-vm", utmvm.GoldenVMName}, "", true},
 		{"a system that does not exist", []string{"-os", "plan9", "-vm", "n1"}, "", true},
 		{"an existing Linux VM, no -os", []string{"-vm", "l1"}, utmvm.GuestLinux, false},

@@ -52,7 +52,7 @@ func TestGuestOfReadsTheRecord(t *testing.T) {
 	for _, c := range []struct {
 		name, vm, want string // want "" is ErrGuestOS
 	}{
-		{"no record", "irgo-win11", "windows"},
+		{"no record", "windows-test", "windows"},
 		{"a record from before the field", "old", "windows"},
 		{"a record that says windows", "WIN", "windows"},
 		{"an unknown system", "other", ""},

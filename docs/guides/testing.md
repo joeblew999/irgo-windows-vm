@@ -285,7 +285,7 @@ the same verdicts (`YES`, `KNOWN ISSUES ONLY`, `NO`, `CANNOT TELL`,
 log and test2json events in the log directory, the same pictures.
 
 **The checks only read.** Nothing in the suite or around it changes the VM
-beyond pushing and running the test binary, so it is safe on `irgo-win11`.
+beyond pushing and running the test binary, so it is safe on `windows-test`.
 The desktop is checked, not reset: `desktop-reset.ps1 -CheckOnly` is the
 reset's own detection, closing nothing, failing on anything but the shell.
 

@@ -173,7 +173,7 @@ func TestGoldenWorkerRefusesTheWrongToken(t *testing.T) {
 		if _, err := GoldenPull(ctx, GoldenPullOptions{R2: bad, Dir: dir, Parallel: 1}, testSay(t)); err == nil || !strings.Contains(err.Error(), "401") {
 			t.Errorf("pull with read token %q: %v, want a 401", tok, err)
 		}
-		if _, sErr := os.Stat(filepath.Join(dir, "irgo-golden.utm")); !errors.Is(sErr, os.ErrNotExist) {
+		if _, sErr := os.Stat(filepath.Join(dir, "windows-golden.utm")); !errors.Is(sErr, os.ErrNotExist) {
 			t.Error("a refused pull left a bundle")
 		}
 	}

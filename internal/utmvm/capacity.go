@@ -55,7 +55,7 @@ type CapacityReport struct {
 // CapacityPolicy is the model's numbers, so a reader of the JSON knows what
 // the answers were worked out with.
 type CapacityPolicy struct {
-	VMMemory         int64  `json:"vm_memory_bytes"`    // irgo-win11 and installs
+	VMMemory         int64  `json:"vm_memory_bytes"`    // windows-test and installs
 	CloneMemory      int64  `json:"clone_memory_bytes"` // clones of the golden image
 	LinuxMemory      int64  `json:"linux_memory_bytes"` // Linux VMs
 	MemoryReserve    int64  `json:"memory_reserve_bytes"`
@@ -71,7 +71,7 @@ type CapacityPolicy struct {
 type VMUsage struct {
 	Name      string `json:"name"`
 	Status    string `json:"status"`
-	Kind      string `json:"kind"`  // owner (irgo-win11), golden, or vm
+	Kind      string `json:"kind"`  // owner (windows-test), golden, or vm
 	OS        string `json:"os"`    // windows or linux, from its record; windows when it has none
 	Owner     string `json:"owner"` // from its record; "" when it has none
 	MemoryMiB int    `json:"memory_mib"`

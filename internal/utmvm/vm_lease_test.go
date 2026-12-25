@@ -12,7 +12,7 @@ import (
 // lease has run out, that UTM lists, that nothing is using.
 //
 // Negative controls, run by hand: move the protectedVM case below the lease
-// check and irgo-win11 is deleted; drop the lockBusy case and a VM in use is
+// check and windows-test is deleted; drop the lockBusy case and a VM in use is
 // deleted; treat findErr like "not found" and a VM UTM could not be asked
 // about is forgotten.
 func TestDecideReap(t *testing.T) {
@@ -39,13 +39,13 @@ func TestDecideReap(t *testing.T) {
 		{"expired but UTM cannot be asked", old, reapFacts{findErr: errors.New("utmctl: exit 1")}, ReapKeep},
 		{"expired and still being made", making, reapFacts{exists: true, creatorUp: true}, ReapKeep},
 		{"UTM has no such VM", old, reapFacts{}, ReapForget},
-		{"the owner's VM, whatever its record says", VMRecord{Name: "IRGO-WIN11", Created: old.Created}, exists, ReapKeep},
+		{"the owner's VM, whatever its record says", VMRecord{Name: "WINDOWS-TEST", Created: old.Created}, exists, ReapKeep},
 		{"the golden image", VMRecord{Name: GoldenVMName, Created: old.Created}, exists, ReapKeep},
 		{"the golden image's verification clone", VMRecord{Name: windowsGuest.goldenVerify(), Created: old.Created}, exists, ReapKeep},
-		{"the Linux golden image", VMRecord{Name: "IRGO-GOLDEN-LINUX", Created: old.Created}, exists, ReapKeep},
+		{"the Linux golden image", VMRecord{Name: "LINUX-GOLDEN", Created: old.Created}, exists, ReapKeep},
 		{"the Linux golden image's verification clone", VMRecord{Name: linuxGuest.goldenVerify(), Created: old.Created}, exists, ReapKeep},
 		{"expired, but marked keep-running", VMRecord{Name: "z4", Created: old.Created, KeepRunning: true}, exists, ReapKeep},
-		{"a name that only starts like a golden image", VMRecord{Name: "irgo-golden-linux2", Created: old.Created}, exists, ReapDelete},
+		{"a name that only starts like a golden image", VMRecord{Name: "linux-golden2", Created: old.Created}, exists, ReapDelete},
 	}
 	for _, c := range cases {
 		d := decideReap(c.r, c.f, lease, now)

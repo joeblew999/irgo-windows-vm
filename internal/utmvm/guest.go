@@ -376,7 +376,7 @@ var guestCache sync.Map
 
 // guestOf is the system inside the VM vmRef names, from its record
 // (vm_lease.go). A VM with no record, or a record without the field, is
-// Windows: irgo-win11, the golden image and every clone made before records
+// Windows: windows-test, the golden image and every clone made before records
 // said. A record that cannot be read is cannot tell, and an error: running a
 // batch file in a guest that is not Windows fails in ways that name nothing.
 func guestOf(vmRef string) (guestOS, error) {

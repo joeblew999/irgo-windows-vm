@@ -22,15 +22,15 @@ const vmMemoryMiB = 8192
 
 // cloneMemoryMiB is what a clone of the golden image is made with: half the
 // image's, set in UTM's configuration at clone time and read back
-// (cloneVM). irgo-win11 and installs keep vmMemoryMiB. On a 16 GiB Mac that
-// is the difference between no clone while irgo-win11 runs (16 - 8 - 8 = 0
+// (cloneVM). windows-test and installs keep vmMemoryMiB. On a 16 GiB Mac that
+// is the difference between no clone while windows-test runs (16 - 8 - 8 = 0
 // left, want 4) and one (16 - 8 - 4 = 4). A 4 GiB clone passed glaze-check
 // -windows and vm-check (docs/findings.md, "VM capacity").
 const cloneMemoryMiB = 4096
 
 // linuxMemoryMiB is what a Linux VM is made with. A server image with no
 // desktop: 275 MiB in use after its first boot (docs/findings.md, "A Linux
-// guest by hand"). On a 16 GiB Mac one fits beside irgo-win11 and a Windows
+// guest by hand"). On a 16 GiB Mac one fits beside windows-test and a Windows
 // clone both stopped or either running, and beside both running it does not
 // (16 - 8 - 4 - 2 = 2 left, want 4).
 const linuxMemoryMiB = 2048

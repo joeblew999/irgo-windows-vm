@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Build irgo-winvm for every Mac a user could have, into dist/, as a release would"
+#MISE description="Build utm-vm for every Mac a user could have, into dist/, as a release would"
 set -euo pipefail
 # .goreleaser.yaml is the build: targets, flags, names, SHA256SUMS, and why each
 # is what it is. This only picks the mode.
@@ -26,7 +26,7 @@ if git describe --tags --exact-match HEAD >/dev/null 2>&1 && [ -z "$(git status 
 else
   goreleaser release --clean --snapshot
 fi
-# Each binary is dist/irgo-winvm_darwin_<arch>/irgo-winvm, published as
-# irgo-winvm-darwin-<arch>: the name SHA256SUMS uses.
-ls dist/irgo-winvm_darwin_*/irgo-winvm
+# Each binary is dist/utm-vm_darwin_<arch>/utm-vm, published as
+# utm-vm-darwin-<arch>: the name SHA256SUMS uses.
+ls dist/utm-vm_darwin_*/utm-vm
 cat dist/SHA256SUMS

@@ -3,8 +3,8 @@ package utmvm
 // The golden cache through the project's Worker (worker/golden.go), which has
 // the bucket bound, so no machine needs R2's S3 keys. The requests, their
 // paths and which token each carries are internal/workerclient's, from the
-// golden-* routes of wire.Routes: reads carry IRGO_GOLDEN_TOKEN; writes,
-// deletes and listing IRGO_GOLDEN_PUSH_TOKEN. Every byte still goes through
+// golden-* routes of wire.Routes: reads carry UTM_VM_GOLDEN_TOKEN; writes,
+// deletes and listing UTM_VM_GOLDEN_PUSH_TOKEN. Every byte still goes through
 // the same checks as the S3 path: the Worker adds one more, R2 refusing a put
 // that does not hash to what was claimed.
 
@@ -14,8 +14,8 @@ import (
 	"encoding/hex"
 	"fmt"
 
-	"github.com/joeblew999/irgo-windows-vm/internal/workerclient"
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/internal/workerclient"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 type workerStore struct{ c *workerclient.Client }

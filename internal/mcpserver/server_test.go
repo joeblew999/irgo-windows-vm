@@ -19,8 +19,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/joeblew999/irgo-windows-vm/internal/command"
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/internal/command"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 // connect starts a server with the given runner and returns a connected client
@@ -42,7 +42,7 @@ func connect(t *testing.T, run func(context.Context, string, []string) (string, 
 	}
 	t.Cleanup(func() {
 		_ = cs.Close()
-		<-serverDone
+		<-serverDone //nolint:errcheck // only waited for
 	})
 	return cs
 }
@@ -268,7 +268,7 @@ func TestTheFailureIsMachineReadable(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer func() { _ = cs.Close(); <-done }()
+			defer func() { _ = cs.Close(); <-done }() //nolint:errcheck // only waited for
 
 			res, err := cs.CallTool(ctx, &mcp.CallToolParams{Name: "vm-screen", Arguments: map[string]any{"args": []string{}}})
 			if err != nil {
@@ -361,7 +361,7 @@ func TestVMScreenReturnsThePicture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = cs.Close(); <-done }()
+	defer func() { _ = cs.Close(); <-done }() //nolint:errcheck // only waited for
 
 	res, err := cs.CallTool(ctx, &mcp.CallToolParams{Name: "vm-screen", Arguments: map[string]any{"args": []string{}}})
 	if err != nil {
@@ -415,7 +415,7 @@ func TestPromoteReturnsNoPicture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = cs.Close(); <-done }()
+	defer func() { _ = cs.Close(); <-done }() //nolint:errcheck // only waited for
 
 	res, err := cs.CallTool(ctx, &mcp.CallToolParams{
 		Name: "vm-screen", Arguments: map[string]any{"args": []string{"-promote", "docs/screens/vm"}}})
@@ -474,7 +474,7 @@ func TestALongCallStartsAJobInsteadOfBlocking(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer func() { _ = cs.Close(); <-done }()
+			defer func() { _ = cs.Close(); <-done }() //nolint:errcheck // only waited for
 
 			res, err := cs.CallTool(ctx, &mcp.CallToolParams{
 				Name: "vm-create", Arguments: map[string]any{"args": tc.args}})
@@ -606,7 +606,7 @@ func TestTheReferenceResourceIsServedAndGenerated(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = cs.Close(); <-done }()
+	defer func() { _ = cs.Close(); <-done }() //nolint:errcheck // only waited for
 
 	list, err := cs.ListResources(ctx, nil)
 	if err != nil {

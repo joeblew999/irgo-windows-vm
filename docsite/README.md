@@ -6,7 +6,7 @@ or from a hook the project runs to generate it. If the site is wrong, fix the
 markdown or the hook. There is no copy of the docs to keep in sync.
 
 ```sh
-go install github.com/joeblew999/irgo-windows-vm/docsite/cmd/docsite@latest
+go install github.com/joeblew999/utm-vm/docsite/cmd/docsite@latest
 
 docsite build     # render into _site/ (or the config's out)
 docsite serve     # build, then serve at http://localhost:8127

@@ -28,7 +28,7 @@ const (
 	keyWU             = `SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate`
 	keyAU             = keyWU + `\AU`
 	keyKeyboard       = `SYSTEM\CurrentControlSet\Control\Keyboard Layout`
-	keyMarker         = `SOFTWARE\irgo-winvm`
+	keyMarker         = `SOFTWARE\utm-vm`
 	keyOneDrive       = `SOFTWARE\Policies\Microsoft\Windows\OneDrive`
 	keyBitLocker      = `SYSTEM\CurrentControlSet\Control\BitLocker`
 	keyPower          = `SYSTEM\CurrentControlSet\Control\Power`
@@ -37,7 +37,7 @@ const (
 
 	unattendMarker = `C:\unattend-complete.txt`
 
-	repair = "irgo-winvm vm-repair fixes it"
+	repair = "utm-vm vm-repair fixes it"
 )
 
 // TestWindowsBuild records the Windows the VM runs, and checks it is Windows
@@ -134,7 +134,7 @@ func TestAutoLogon(t *testing.T) {
 			}
 		}
 		t.Fatalf("no explorer.exe runs as %s in a desktop session: nobody is logged in, and -gui has nowhere to run "+
-			"(irgo-winvm vm-screen shows why; irgo-winvm vm-repair -reboot brings AutoLogon back)", *devUser)
+			"(utm-vm vm-screen shows why; utm-vm vm-repair -reboot brings AutoLogon back)", *devUser)
 	})
 }
 
@@ -190,12 +190,12 @@ func TestWindowsKeysDisabled(t *testing.T) {
 			how = "the answer file wrote it, just before " + unattendMarker
 		} else {
 			evidence(t, "booted %s; no record of when the map was written", boot.UTC().Format(time.RFC3339))
-			t.Skip("cannot tell: nothing records when the map was written (irgo-winvm vm-repair -reboot makes sure)")
+			t.Skip("cannot tell: nothing records when the map was written (utm-vm vm-repair -reboot makes sure)")
 		}
 		evidence(t, "%s at %s; booted %s", how, setAt.UTC().Format(time.RFC3339), boot.UTC().Format(time.RFC3339))
 		if !setAt.Before(boot) {
 			t.Fatalf("the map was written at %s and Windows last booted at %s: it takes effect at the next boot "+
-				"(irgo-winvm vm-repair -reboot)", setAt.UTC().Format(time.RFC3339), boot.UTC().Format(time.RFC3339))
+				"(utm-vm vm-repair -reboot)", setAt.UTC().Format(time.RFC3339), boot.UTC().Format(time.RFC3339))
 		}
 	})
 }
@@ -214,7 +214,7 @@ func TestDeviceEncryptionOff(t *testing.T) {
 	asSystem(t)
 	t.Run("prevented", func(t *testing.T) {
 		wantDWORD(t, hklm, keyBitLocker, "PreventDeviceEncryption", 1,
-			"the answer file sets it in specialize; irgo-winvm vm-golden-create sets it before sealing")
+			"the answer file sets it in specialize; utm-vm vm-golden-create sets it before sealing")
 	})
 	t.Run("volume_decrypted", func(t *testing.T) {
 		out := powershell(t, `$v = Get-CimInstance -Namespace 'root/CIMV2/Security/MicrosoftVolumeEncryption' `+
@@ -232,7 +232,7 @@ func TestDeviceEncryptionOff(t *testing.T) {
 		}
 		evidence(t, "C: %s, %s%% encrypted, protection status %s", conversionStatus(status), f[1], f[2])
 		if status != 0 {
-			t.Fatalf("C: is %s (%s%% encrypted): a copy of it does not compress (irgo-winvm vm-golden-create decrypts its source)",
+			t.Fatalf("C: is %s (%s%% encrypted): a copy of it does not compress (utm-vm vm-golden-create decrypts its source)",
 				conversionStatus(status), f[1])
 		}
 	})
@@ -255,7 +255,7 @@ func TestHibernationOff(t *testing.T) {
 	evidence(t, `HibernateEnabled=%s, C:\hiberfil.sys %s`, enabled, file)
 	if err == nil || (hasOn && on != 0) {
 		t.Fatalf(`hibernation is on (HibernateEnabled %s, C:\hiberfil.sys %s): powercfg /h off turns it off, `+
-			`as irgo-winvm vm-golden-create does before sealing`, enabled, file)
+			`as utm-vm vm-golden-create does before sealing`, enabled, file)
 	}
 }
 
@@ -263,7 +263,7 @@ func TestHibernationOff(t *testing.T) {
 // JSON (shareFacts).
 const shareScript = `$s = Get-SmbShare -Name 'irgo-drop' -ErrorAction SilentlyContinue
 $a = @(); if ($s) { $a = @(Get-SmbShareAccess -Name 'irgo-drop' | ForEach-Object { "$($_.AccountName):$($_.AccessRight):$($_.AccessControlType)" }) }
-$r = @(Get-NetFirewallRule -DisplayName 'irgo-winvm: SMB from the host' -ErrorAction SilentlyContinue)
+$r = @(Get-NetFirewallRule -DisplayName 'utm-vm: SMB from the host' -ErrorAction SilentlyContinue)
 $f = $null; $p = $null; if ($r.Count -gt 0) { $f = $r[0] | Get-NetFirewallAddressFilter; $p = $r[0] | Get-NetFirewallPortFilter }
 $x = @(Get-NetFirewallRule -DisplayGroup 'File and Printer Sharing (Restrictive)' -ErrorAction SilentlyContinue | Where-Object { $_.Enabled -eq 'True' } | ForEach-Object { $_.DisplayName })
 [pscustomobject]@{
@@ -283,7 +283,7 @@ func TestFileShare(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	fix := "file-share.ps1 opens it; irgo-winvm vm-repair runs that"
+	fix := "file-share.ps1 opens it; utm-vm vm-repair runs that"
 	t.Run("share", func(t *testing.T) {
 		evidence(t, "irgo-drop=%t path=%q access=%s server=%s", f.Share, f.Path, strings.Join(f.Access, ","), f.Server)
 		if !f.Share {
@@ -312,9 +312,9 @@ func TestFileShare(t *testing.T) {
 			f.Protocol, strings.Join(f.Port, ","), strings.Join(f.Remote, ","))
 		switch {
 		case f.Rules == 0:
-			t.Fatalf("there is no firewall rule 'irgo-winvm: SMB from the host' (%s)", fix)
+			t.Fatalf("there is no firewall rule 'utm-vm: SMB from the host' (%s)", fix)
 		case f.Rules > 1:
-			t.Errorf("there are %d rules named 'irgo-winvm: SMB from the host'; one is expected", f.Rules)
+			t.Errorf("there are %d rules named 'utm-vm: SMB from the host'; one is expected", f.Rules)
 		}
 		if f.RuleEnabled != "True" || f.Direction != "Inbound" || f.Action != "Allow" || f.Protocol != "TCP" ||
 			strings.Join(f.Port, ",") != "445" {

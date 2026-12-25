@@ -10,8 +10,8 @@ import (
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/joeblew999/irgo-windows-vm/internal/command"
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/internal/command"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 // Deps is what the server needs from the program that wires it.
@@ -173,7 +173,7 @@ func readArgs(name string, raw []byte, d Deps) ([]string, error) {
 // the one that silently lacks whatever gets added next.
 func New(d Deps) *mcp.Server {
 	s := mcp.NewServer(&mcp.Implementation{
-		Name:    "irgo-winvm",
+		Name:    "utm-vm",
 		Title:   "Windows 11 ARM64 VM on Apple Silicon",
 		Version: d.Version,
 		Description: "Build a Go program on a Mac and run it on real Windows. " +
@@ -420,7 +420,7 @@ func errorResult(s string) *mcp.CallToolResult {
 //
 // It exists so the documentation can be captured from the binary rather than
 // transcribed, the way the command reference already is. The site generator
-// calls `irgo-winvm mcp -list` and renders this; it does not import this
+// calls `utm-vm mcp -list` and renders this; it does not import this
 // package, which would drag the protocol SDK and its eight dependencies into a
 // module that requires only a markdown parser.
 //
@@ -434,11 +434,11 @@ func Describe(d Deps) ([]*mcp.Tool, error) {
 	done := make(chan error, 1)
 	go func() { done <- server.Run(ctx, st) }()
 
-	cs, err := mcp.NewClient(&mcp.Implementation{Name: "irgo-winvm-describe", Version: d.Version}, nil).Connect(ctx, ct, nil)
+	cs, err := mcp.NewClient(&mcp.Implementation{Name: "utm-vm-describe", Version: d.Version}, nil).Connect(ctx, ct, nil)
 	if err != nil {
 		return nil, err
 	}
-	defer func() { _ = cs.Close(); <-done }()
+	defer func() { _ = cs.Close(); <-done }() //nolint:errcheck // only waited for
 
 	// Listed over the protocol rather than read out of the Go values, so what
 	// is documented is what a client actually receives — including whatever the

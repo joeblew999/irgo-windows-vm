@@ -24,7 +24,7 @@ var Glaze = Suite{
 	Title:      title,
 	Short:      titleShort,
 	Placeholder: func(target string) string {
-		return fmt.Sprintf("Run `irgo-winvm glaze-check%s`.", map[string]string{TargetMac: "", TargetWindows: " -windows"}[target])
+		return fmt.Sprintf("Run `utm-vm glaze-check%s`.", map[string]string{TargetMac: "", TargetWindows: " -windows"}[target])
 	},
 	Known:        func() []Known { return KnownUpstream },
 	KnownVerdict: "KNOWN BUGS ONLY",
@@ -84,8 +84,8 @@ parent: Reference
 # Glaze status
 
 Does glaze work on the Mac and on Windows? The last recorded answer for each,
-written by ` + "`irgo-winvm glaze-check`" + ` (` + "`mise run glaze:mac`" + ` and
-` + "`mise run glaze:windows`" + `) and read back by ` + "`irgo-winvm glaze-status`" + `,
+written by ` + "`utm-vm glaze-check`" + ` (` + "`mise run glaze:mac`" + ` and
+` + "`mise run glaze:windows`" + `) and read back by ` + "`utm-vm glaze-status`" + `,
 which also says whether it still describes the tree. Generated: do not edit it by
 hand. Each run replaces only its own section. Every row is one test of
 ` + "`examples/conformance`" + `, from its test2json events; what each checks is in its

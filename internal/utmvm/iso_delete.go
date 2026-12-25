@@ -67,7 +67,7 @@ func isoProtect(path string) error { return isoChflags(path, true) }
 // ISOUnprotect clears the immutable flag, so the ISO can be replaced or the VM
 // holding a hardlink to it can be deleted. Idempotent.
 //
-// `irgo-winvm vm-delete` needs this: rm refuses an immutable file, and the VM
+// `utm-vm vm-delete` needs this: rm refuses an immutable file, and the VM
 // bundle's install.iso is the same inode as the protected one.
 func ISOUnprotect(path string) error { return isoChflags(path, false) }
 

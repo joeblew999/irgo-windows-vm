@@ -1,4 +1,4 @@
-# The docs site: https://joeblew999.github.io/irgo-windows-vm/
+# The docs site: https://joeblew999.github.io/utm-vm/
 #
 # Built by docsite (../docsite, its README has every key): `mise run
 # site:build`, `site:serve`, and `site:check` in go:check. Paths are from the
@@ -16,11 +16,11 @@
 # `out` is the name the page had before the docs moved into those sections,
 # because messages in released binaries and other sites link them.
 
-name = "irgo-windows-vm"
+name = "utm-vm"
 root = ".."
 out = "site/dist"
-repo = "https://github.com/joeblew999/irgo-windows-vm"
-base = "https://joeblew999.github.io/irgo-windows-vm/"
+repo = "https://github.com/joeblew999/utm-vm"
+base = "https://joeblew999.github.io/utm-vm/"
 license = "MIT"
 screens = "docs/screens"
 
@@ -50,7 +50,7 @@ is authoritative and this is never edited by hand.
 
 One page is different, and it is the reason to prefer these files over
 fetching the raw markdown from GitHub: the command reference has **no source
-file**. It is captured from the compiled binary at build time — `irgo-winvm
+file**. It is captured from the compiled binary at build time — `utm-vm
 help` and `-h` for every command — so that no flag, default or usage string
 is ever transcribed. Fetching the repository's .md files gets you every other
 page and silently omits it, and the MCP page with it.
@@ -64,7 +64,7 @@ so the raw-markdown route silently omits it.
 [[page]]
 src = "docs/README.md"
 out = "index.html"
-title = "irgo-windows-vm"
+title = "utm-vm"
 blurb = "What it is for, what is what, and every page"
 
 [[page]]
@@ -117,7 +117,7 @@ parent = "concepts.html"
 blurb = "How the code is built: stages, packages, locks, jobs, data, the golden image"
 
 # Intent: it names commands in the context of what an attacker could call,
-# which is not telling a reader to run them, so cmd/irgo-winvm/docs_test.go
+# which is not telling a reader to run them, so cmd/utm-vm/docs_test.go
 # does not require every command it names to exist.
 [[page]]
 src = "docs/concepts/threat-model.md"
@@ -134,7 +134,7 @@ title = "Reference"
 nav = "Reference"
 blurb = "Commands, MCP tools, the Worker API, traps, upstream bugs, the status records"
 
-# Captured from the binary: `irgo-winvm help`, and `-h` for every command.
+# Captured from the binary: `utm-vm help`, and `-h` for every command.
 [[page]]
 out = "reference.html"
 title = "Commands"

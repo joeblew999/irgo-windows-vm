@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 // fakeWorker answers every route of the table with its success, recording
@@ -128,7 +128,7 @@ func TestErrorsCarryTheCode(t *testing.T) {
 	if !IsCode(err, wire.CodeUnauthorized) {
 		t.Fatalf("got %v", err)
 	}
-	if !strings.Contains(err.Error(), "IRGO_GOLDEN_PUSH_TOKEN") || !strings.Contains(err.Error(), "GOLDEN_PUSH_TOKEN") {
+	if !strings.Contains(err.Error(), "UTM_VM_GOLDEN_PUSH_TOKEN") || !strings.Contains(err.Error(), "GOLDEN_PUSH_TOKEN") {
 		t.Errorf("a 401 does not name the token: %v", err)
 	}
 	if _, ok, err := c.GoldenHead(context.Background(), wire.GoldenLatestKey); ok || err == nil {

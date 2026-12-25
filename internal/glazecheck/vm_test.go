@@ -173,7 +173,7 @@ func TestVMRecordKeepsEveryVM(t *testing.T) {
 	for _, want := range []string{
 		"# VM status",
 		"## windows-test — not recorded yet",
-		"Run `irgo-winvm vm-check -vm windows-test`.",
+		"Run `utm-vm vm-check -vm windows-test`.",
 		"## vc1 — NO: failed: TestHibernationOff",
 		"- windows: 26100.4349 (24H2)",
 		"## windows-golden-verify — YES: 1 passed, 0 skipped",

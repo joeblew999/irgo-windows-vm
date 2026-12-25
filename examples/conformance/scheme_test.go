@@ -94,7 +94,7 @@ const (
 	// page went on calling the browser's own window.confirm, so Go never heard
 	// back: a binding that shadows a window built-in is silently not installed
 	// (seen on macOS, glaze v0.0.61; not yet reported upstream).
-	token = "irgo-round-trip-7f3a"
+	token = "utmvm-round-trip-7f3a"
 )
 
 type pageReport struct {

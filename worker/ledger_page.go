@@ -63,7 +63,7 @@ func (env Env) ledgerPage(w http.ResponseWriter, r *http.Request, _ []string) {
 	b.WriteString(`<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Ledger — irgo-windows-vm</title>
+<title>Ledger — utm-vm</title>
 <link rel="stylesheet" href="/style.css">
 <style>
 .ledger{max-width:none;padding:1.5rem 1rem 3rem}
@@ -145,7 +145,7 @@ func capacityPanel(b *strings.Builder, machines []machineView, head func(...stri
 		sent = sent || m.Capacity != nil || m.CapacityErr != ""
 	}
 	if !sent {
-		b.WriteString("<p>No machine has sent a capacity snapshot in the window (irgo-winvm capacity sends one).</p>\n")
+		b.WriteString("<p>No machine has sent a capacity snapshot in the window (utm-vm capacity sends one).</p>\n")
 		return
 	}
 	gib := func(n int64) string { return fmt.Sprintf("%.1f GiB", float64(n)/(1<<30)) }

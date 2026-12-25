@@ -1,4 +1,4 @@
-// Package mcpserver exposes irgo-winvm's commands over the Model Context
+// Package mcpserver exposes utm-vm's commands over the Model Context
 // Protocol, so an agent can drive a real Windows guest instead of guessing.
 //
 // That is the whole reason it exists. An agent writing a Go desktop app on a

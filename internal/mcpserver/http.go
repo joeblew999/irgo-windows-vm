@@ -25,7 +25,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/auth"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/joeblew999/irgo-windows-vm/internal/utmvm"
+	"github.com/joeblew999/utm-vm/internal/utmvm"
 )
 
 // ErrNotLoopback is a refusal to expose the port to anything but this machine
@@ -123,11 +123,11 @@ func ServeHTTP(ctx context.Context, o ServeHTTPOptions, d Deps) error {
 	}
 	if !loopback {
 		if !o.AllowRemote {
-			return fmt.Errorf("%w: %s is not loopback. Pass -allow-remote and set IRGO_WINVM_TOKEN to bind it — see "+utmvm.ThreatModelURL,
+			return fmt.Errorf("%w: %s is not loopback. Pass -allow-remote and set UTM_VM_TOKEN to bind it — see "+utmvm.ThreatModelURL,
 				ErrNotLoopback, o.Addr)
 		}
 		if o.Secret == "" {
-			return fmt.Errorf("%w: %s is reachable from outside this machine and IRGO_WINVM_TOKEN is not set. "+
+			return fmt.Errorf("%w: %s is reachable from outside this machine and UTM_VM_TOKEN is not set. "+
 				"Authentication is mandatory off loopback, not optional — see "+utmvm.ThreatModelURL,
 				ErrNotLoopback, o.Addr)
 		}
@@ -144,7 +144,7 @@ func ServeHTTP(ctx context.Context, o ServeHTTPOptions, d Deps) error {
 	if o.Secret != "" {
 		state = "bearer token required"
 	}
-	fmt.Fprintf(os.Stderr, "irgo-winvm mcp on http://%s — %s. Read %s\n", bind, state, utmvm.ThreatModelURL)
+	fmt.Fprintf(os.Stderr, "utm-vm mcp on http://%s — %s. Read %s\n", bind, state, utmvm.ThreatModelURL)
 
 	handler := mcp.NewStreamableHTTPHandler(
 		func(*http.Request) *mcp.Server { return New(d) },

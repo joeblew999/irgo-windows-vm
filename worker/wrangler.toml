@@ -1,4 +1,4 @@
-# The Cloudflare Worker for irgo-windows-vm. docs/worker.md, "The
+# The Cloudflare Worker for utm-vm. docs/worker.md, "The
 # Cloudflare Worker", says what it does, how to run it locally and the exact
 # steps to deploy it. Nothing here is a secret: secrets are set with
 # `wrangler secret put`, and locally in .dev.vars (gitignored).

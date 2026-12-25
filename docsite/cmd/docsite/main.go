@@ -16,7 +16,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/joeblew999/irgo-windows-vm/docsite"
+	"github.com/joeblew999/utm-vm/docsite"
 )
 
 const usage = `docsite renders a project's markdown into a static site.

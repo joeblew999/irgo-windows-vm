@@ -6,8 +6,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/joeblew999/irgo-windows-vm/internal/workerclient"
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/internal/workerclient"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 // Post sends a target's recorded run, its shots.json and every picture it

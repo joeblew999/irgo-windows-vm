@@ -115,7 +115,7 @@ jobs:
           fi
           # A run from before screenshots existed has artifacts without them;
           # that is "nothing to import", not a failed deploy.
-          if ! go run ./cmd/irgo-winvm glaze-check -import ci-conformance; then
+          if ! go run ./cmd/utm-vm glaze-check -import ci-conformance; then
             echo "run $run could not be imported: publishing the committed record"
             git checkout -- docs && git clean -fdq docs
           fi

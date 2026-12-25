@@ -379,7 +379,7 @@ func (s *Suite) Read(root string) (string, error) {
 	path := filepath.Join(root, s.StatusFile)
 	b, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
-		return "", fmt.Errorf("no %s check has been recorded: %s does not exist. Run irgo-winvm %s", s.Name, path, s.Command)
+		return "", fmt.Errorf("no %s check has been recorded: %s does not exist. Run utm-vm %s", s.Name, path, s.Command)
 	}
 	return string(b), err
 }
@@ -406,7 +406,7 @@ func (s *Suite) Freshness(root, body string) []string {
 		lines = append(lines, target+": "+check(rec))
 	}
 	if len(lines) == 0 {
-		lines = append(lines, "nothing recorded yet: run irgo-winvm "+s.Command)
+		lines = append(lines, "nothing recorded yet: run utm-vm "+s.Command)
 	}
 	return lines
 }

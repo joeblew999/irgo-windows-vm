@@ -211,7 +211,7 @@ func InstallUTMFromRelease(progress func(done, total int64)) error {
 	}
 	url := rel.DMG
 
-	tmp, err := os.MkdirTemp("", "irgo-utm-*")
+	tmp, err := os.MkdirTemp("", "utmvm-utm-*")
 	if err != nil {
 		return err
 	}

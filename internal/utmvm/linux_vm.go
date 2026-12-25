@@ -224,7 +224,7 @@ func seedHostname(name string) string {
 // The image is what isoBuildImage writes for the answer file, under the label
 // cloud-init looks for. Measured 2 Oct 2026: read from a VirtIO CD.
 func buildSeed(imagePath, instance, hostname string) error {
-	stage, err := os.MkdirTemp("", "irgo-winvm-seed-*")
+	stage, err := os.MkdirTemp("", "utm-vm-seed-*")
 	if err != nil {
 		return err
 	}
@@ -431,7 +431,7 @@ func vmCreateLinux(opts VMCreateOptions, res *VMCreateResult, steps *int,
 // vm-ssh-create may since have turned SSH on, so there it only says which.
 func linuxCheck(vmRef string, made bool, say func(string, ...any)) error {
 	g := linuxGuest
-	script := g.publicPath("irgo-vm-linux-check.sh")
+	script := g.publicPath("utmvm-vm-linux-check.sh")
 	if err := pushScript(vmRef, script, linuxCheckScript); err != nil {
 		return fmt.Errorf("pushing the check script: %w", err)
 	}

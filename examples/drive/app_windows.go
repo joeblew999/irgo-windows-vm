@@ -78,7 +78,7 @@ type wndClassExW struct {
 // The class's window procedure is DefWindowProcW itself (glaze subclasses the
 // window for what it needs), so no Go callback is handed to Windows.
 func backgroundWindow(p Page) (unsafe.Pointer, error) {
-	cls, err := syscall.UTF16PtrFromString("irgo-drive")
+	cls, err := syscall.UTF16PtrFromString("utmvm-drive")
 	if err != nil {
 		return nil, err
 	}

@@ -14,10 +14,10 @@ func TestFileURL(t *testing.T) {
 	for _, tc := range []struct {
 		name, path, want string
 	}{
-		{"unix absolute", "/tmp/irgo-openurl-123", "file:///tmp/irgo-openurl-123"},
-		{"unix with space", "/tmp/irgo probe", "file:///tmp/irgo%20probe"},
+		{"unix absolute", "/tmp/utmvm-openurl-123", "file:///tmp/utmvm-openurl-123"},
+		{"unix with space", "/tmp/utm-vm probe", "file:///tmp/utm-vm%20probe"},
 		{"windows drive", `C:\Users\Public\probe`, "file:///C:/Users/Public/probe"},
-		{"windows with space", `C:\Users\Public\irgo probe`, "file:///C:/Users/Public/irgo%20probe"},
+		{"windows with space", `C:\Users\Public\utm-vm probe`, "file:///C:/Users/Public/utm-vm%20probe"},
 		{"already slashed", "C:/Users/Public", "file:///C:/Users/Public"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

@@ -80,7 +80,7 @@ func TestPrunePlanAndPrune(t *testing.T) {
 	write(filepath.Join(shots, "a1-20260801-100000-ready.png"), old)
 	write(filepath.Join(shots, "a1-20260802-100000-ready.png"), old.Add(time.Hour)) // newest ready: kept
 	write(filepath.Join(shots, "a1-20260930-100000-booting-1.png"), now)
-	write(filepath.Join(logs, "irgo-winvm.log"), old) // the command log: never
+	write(filepath.Join(logs, "utm-vm.log"), old) // the command log: never
 	write(filepath.Join(logs, "glaze-windows-20260801-100000.log"), old)
 	write(filepath.Join(logs, "glaze-windows-20260930-100000.log"), now)
 	write(filepath.Join(bin, "agent-a", "aaaa.exe"), old)
@@ -152,7 +152,7 @@ func TestPrunePlanAndPrune(t *testing.T) {
 		t.Errorf("freed %d, the removed items add up to %d", freed, sum)
 	}
 	for _, keep := range []string{
-		filepath.Join(shots, "a1-20260802-100000-ready.png"), filepath.Join(logs, "irgo-winvm.log"),
+		filepath.Join(shots, "a1-20260802-100000-ready.png"), filepath.Join(logs, "utm-vm.log"),
 		filepath.Join(bin, "agent-b", "cccc.exe"), filepath.Join(bin, "legacy.exe"),
 	} {
 		if _, err := os.Stat(keep); err != nil {

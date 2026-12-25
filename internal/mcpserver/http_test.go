@@ -79,7 +79,7 @@ func TestTheRefusalSaysWhatToDoInstead(t *testing.T) {
 	if !strings.Contains(err.Error(), "-allow-remote") {
 		t.Errorf("the refusal does not say to pass -allow-remote: %v", err)
 	}
-	if !strings.Contains(err.Error(), "IRGO_WINVM_TOKEN") {
+	if !strings.Contains(err.Error(), "UTM_VM_TOKEN") {
 		t.Errorf("the refusal does not name the token: %v", err)
 	}
 	if !strings.Contains(err.Error(), "threat-model") {

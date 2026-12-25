@@ -37,7 +37,7 @@ func Records() []External {
 			Name: "screenshots",
 			Path: ShotDir(),
 			Why:  "one per install stage, and one whenever a boot is driven. What a stuck VM actually looks like.",
-			Fix:  "written during vm-create, or on demand with irgo-winvm vm-screen",
+			Fix:  "written during vm-create, or on demand with utm-vm vm-screen",
 			Dir:  true,
 		},
 	}
@@ -53,7 +53,7 @@ func Records() []External {
 // exec` does nothing.
 //
 // Each entry names what it is, where it is, why it is outside, and how to get
-// it back. `irgo-winvm doctor` prints them with their real sizes and whether
+// it back. `utm-vm doctor` prints them with their real sizes and whether
 // they are actually there, so the answer is measured rather than remembered.
 //
 // The sizes are the reason for most of it: ~33 GB of ISO and disk image, which
@@ -67,7 +67,7 @@ func Externals() []External {
 
 	// One layout, reported as it is. This used to rewrite Cache, Bin and Work
 	// to repo-relative directories when run inside a checkout, and consult
-	// IRGO_* variables that no longer exist — so doctor described a third set
+	// UTM_VM_* variables that no longer exist — so doctor described a third set
 	// of locations that neither the ISO code nor anything else used.
 
 	list := []External{
@@ -83,7 +83,7 @@ func Externals() []External {
 			Name: "UTM.app",
 			Path: AppPath,
 			Why:  "the hypervisor. Everything here drives it through utmctl, which lives inside the bundle.",
-			Fix:  "irgo-winvm vm, which downloads and installs it",
+			Fix:  "utm-vm vm, which downloads and installs it",
 		},
 		{
 			Name: "UTM guest tools ISO",
@@ -91,14 +91,14 @@ func Externals() []External {
 			Why: "the QEMU guest agent and the virtio-net driver. Without it a VM boots and " +
 				"is then unreachable: no network, no `utmctl exec`, no IP. Kept here, not in " +
 				"UTM's cache, which this process is not allowed to read.",
-			Fix: "irgo-winvm vm-create -install, which downloads it from " + GuestToolsURL,
+			Fix: "utm-vm vm-create -install, which downloads it from " + GuestToolsURL,
 		},
 		{
 			Name: "Windows 11 ARM64 ISO",
 			Path: mediaPath(),
 			Why: "the installation media. Microsoft's, not redistributable, and 5 GB. " +
-				"Downloaded or built by irgo-winvm iso-create.",
-			Fix: "irgo-winvm iso-create -fetch",
+				"Downloaded or built by utm-vm iso-create.",
+			Fix: "utm-vm iso-create -fetch",
 		},
 		{
 			Name: "Windows 11 ARM64 .esd",
@@ -106,21 +106,21 @@ func Externals() []External {
 			Why: "what the ISO is built FROM, and the one thing here that cannot be rebuilt " +
 				"locally. iso-delete keeps it on purpose and only -all removes it; without it, " +
 				"rebuilding the ISO means downloading 4.2 GB from Microsoft again.",
-			Fix: "irgo-winvm iso-create -fetch",
+			Fix: "utm-vm iso-create -fetch",
 		},
 		{
 			Name: "Ubuntu 24.04 ARM64 cloud image",
 			Path: LinuxImagePath(),
 			Why: "what a Linux VM is made from: Ubuntu's own image of " + linuxImageRelease + ", pinned by " +
 				"SHA-256. Only vm-create -os linux needs it.",
-			Fix: "irgo-winvm vm-create -os linux -vm <name> -install, which downloads it from " + linuxImageURL,
+			Fix: "utm-vm vm-create -os linux -vm <name> -install, which downloads it from " + linuxImageURL,
 		},
 		{
 			Name: "the VM itself",
 			Path: vmDirOrEmpty(),
 			Why: "machine state, not source: a 64 GB sparse disk with Windows installed on it. " +
 				"Rebuildable from the ISO in about an hour, unattended.",
-			Fix: "irgo-winvm vm",
+			Fix: "utm-vm vm",
 			Dir: true,
 		},
 	}

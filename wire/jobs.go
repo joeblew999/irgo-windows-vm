@@ -7,7 +7,7 @@ import (
 )
 
 // The remote job queue: a developer, an agent or a workflow on any OS hands
-// a Windows binary to a Mac running `irgo-winvm serve`, which runs it on a
+// a Windows binary to a Mac running `utm-vm serve`, which runs it on a
 // fresh clone and sends the result back (worker/jobs.go, internal/remote).
 // Its routes, scopes, codes and types, appended to the tables in init so the
 // queue reads as one place.
@@ -46,7 +46,7 @@ const (
 func (s Scope) Named() bool { return s == ScopeJobs }
 
 // EnvRemoteURL is where a client finds the Worker for remote jobs.
-const EnvRemoteURL = "IRGO_REMOTE_URL"
+const EnvRemoteURL = "UTM_VM_REMOTE_URL"
 
 // Codes the queue adds.
 const (
@@ -204,9 +204,9 @@ var (
 
 func init() {
 	Scopes = append(Scopes,
-		ScopeInfo{ScopeJobs, "JOBS_TOKENS", "IRGO_REMOTE_TOKEN", "a remote job's caller: submits and reads its own jobs (the secret is name=token,name=token, one per caller)"},
-		ScopeInfo{ScopeJobsAdmin, "JOBS_ADMIN_TOKEN", "IRGO_REMOTE_ADMIN_TOKEN", "lists every job in the queue and reads any job's result files"},
-		ScopeInfo{ScopeJobsRunner, "JOBS_RUNNER_TOKEN", "IRGO_REMOTE_RUNNER_TOKEN", "the Mac running irgo-winvm serve: takes jobs and reports them"},
+		ScopeInfo{ScopeJobs, "JOBS_TOKENS", "UTM_VM_REMOTE_TOKEN", "a remote job's caller: submits and reads its own jobs (the secret is name=token,name=token, one per caller)"},
+		ScopeInfo{ScopeJobsAdmin, "JOBS_ADMIN_TOKEN", "UTM_VM_REMOTE_ADMIN_TOKEN", "lists every job in the queue and reads any job's result files"},
+		ScopeInfo{ScopeJobsRunner, "JOBS_RUNNER_TOKEN", "UTM_VM_REMOTE_RUNNER_TOKEN", "the Mac running utm-vm serve: takes jobs and reports them"},
 	)
 	Codes = append(Codes,
 		CodeInfo{CodeTooMany, http.StatusTooManyRequests, "the caller already has the most live jobs it may"},

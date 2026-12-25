@@ -13,22 +13,22 @@ import (
 type identity struct {
 	dir   string
 	host  string // the friendly name: this Mac's hostname without .local
-	owner string // IRGO_WINVM_OWNER, else the login name
-	repo  string // IRGO_WINVM_REPO, else the git checkout the tool runs in
+	owner string // UTM_VM_OWNER, else the login name
+	repo  string // UTM_VM_REPO, else the git checkout the tool runs in
 	once  sync.Once
 	id    string
 }
 
 func newIdentity(dir string) *identity {
 	h, _ := os.Hostname()
-	owner := os.Getenv("IRGO_WINVM_OWNER")
+	owner := os.Getenv("UTM_VM_OWNER")
 	if owner == "" {
 		owner = os.Getenv("USER")
 	}
 	if owner == "" {
 		owner = os.Getenv("USERNAME")
 	}
-	repo := os.Getenv("IRGO_WINVM_REPO")
+	repo := os.Getenv("UTM_VM_REPO")
 	if repo == "" {
 		if wd, err := os.Getwd(); err == nil {
 			repo = repoOf(wd)
@@ -122,7 +122,7 @@ func repoOf(dir string) string {
 }
 
 // remoteName is owner/name from the first url in a git config, such as
-// git@github.com:joeblew999/irgo-windows-vm.git or https://host/a/b.git.
+// git@github.com:joeblew999/utm-vm.git or https://host/a/b.git.
 func remoteName(config string) string {
 	f, err := os.Open(config)
 	if err != nil {

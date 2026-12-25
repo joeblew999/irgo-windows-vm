@@ -27,7 +27,7 @@ mise run glaze:windows   # in the VM: the real gate
 - Run `glaze:mac` on every edit.
 - Run `glaze:windows` before you commit.
 
-Both run `irgo-winvm glaze-check` (`-windows` for the VM): build the suite with
+Both run `utm-vm glaze-check` (`-windows` for the VM): build the suite with
 `go test -c`, run the binary with `-test.v=test2json`, and read the results
 through `go tool test2json` — no output is grepped. Natively it runs on this
 machine (macOS, or Windows, which is how CI runs it); with `-windows` it runs in
@@ -54,7 +54,7 @@ prints both paths first and last. With `-import <dir>` it runs nothing and
 records downloaded CI artifacts instead — what `pages.yml` does, on Linux,
 before building the site.
 
-**To read the last answer** without running anything: `irgo-winvm
+**To read the last answer** without running anything: `utm-vm
 glaze-status`. It prints the recorded file and says, per section, whether it
 still describes the tree: current, stale (and why), or cannot tell. Agents get
 the same through the `glaze-status` and `glaze-check` MCP tools; over MCP,
@@ -98,17 +98,17 @@ test flags you want:
 
 ```sh
 GOOS=windows GOARCH=arm64 CGO_ENABLED=0 go -C examples test -c -o $PWD/.bin/win/conformance.test.exe ./conformance
-irgo-winvm app-create -gui .bin/win/conformance.test.exe -test.v -test.run TestAppScheme
+utm-vm app-create -gui .bin/win/conformance.test.exe -test.v -test.run TestAppScheme
 ```
 
-Inside the repository `irgo-winvm` is on your PATH: mise puts `.bin/` there,
+Inside the repository `utm-vm` is on your PATH: mise puts `.bin/` there,
 and any task (or `mise run go:tool`) rebuilds it.
 
 - `mise run glaze:hands` leaves glaze-all's window open on the guest's desktop,
   so you can drive it by hand.
 - If a `-gui` run fails because there is no desktop session, run
-  `irgo-winvm vm-repair -reboot`.
-- If something looks stuck, run `irgo-winvm vm-screen` to photograph the guest.
+  `utm-vm vm-repair -reboot`.
+- If something looks stuck, run `utm-vm vm-screen` to photograph the guest.
   From the host, a stuck boot and a working one look identical.
 
 ## The conformance suite
@@ -173,7 +173,7 @@ How it is built, and why:
   tests photograph their window instead and say why beside the picture.
 - **The pictures go where the verdict goes.** `glaze-check` copies them into
   `docs/screens/conformance/<target>/` with a `shots.json` manifest (pulled
-  from `C:\Users\Public\irgo-conformance-shots` with `utmvm.Pull` for the VM
+  from `C:\Users\Public\utmvm-conformance-shots` with `utmvm.Pull` for the VM
   run), emptying the directory first, and `GLAZE-STATUS.md` ends in a
   Screenshots table — each windowed test, the Mac and Windows side by side,
   each with its result. The CI job uploads each runner's pictures with its
@@ -276,9 +276,9 @@ not a test and nothing reads its output.
 
 `examples/vmconformance` asserts every property of the Windows guest this
 project relies on, one named test each, with a failure message that says what
-is wrong and what sets it. `irgo-winvm vm-check [-vm <name>]` runs it and
+is wrong and what sets it. `utm-vm vm-check [-vm <name>]` runs it and
 records the verdict in [VM-STATUS.md](../VM-STATUS.md), one section per VM, and
-`irgo-winvm vm-status` reads it back. It is the glaze suite's machinery
+`utm-vm vm-status` reads it back. It is the glaze suite's machinery
 pointed at the VM: the same runner (`glazecheck.Check` with `glazecheck.VM`),
 the same verdicts (`YES`, `KNOWN ISSUES ONLY`, `NO`, `CANNOT TELL`,
 `UNEXPECTED PASS`; `glazecheck.KnownVM` is the known list, empty), the same
@@ -307,7 +307,7 @@ outside its part and says where it belongs.
   windows=...`) go at the top of its section.
 - **Pictures, as glaze's**, through `examples/shots`: every session test with
   something to see writes `vm/<Test>.png` under `-vmconformance.shots`,
-  pulled from `C:\Users\Public\irgo-vm-check-shots` into
+  pulled from `C:\Users\Public\utmvm-vm-check-shots` into
   `docs/screens/vm-conformance/<vm>/`, with a Screenshots table, a column per
   VM. A setting is shown by running the commands anyone would type (`reg
   query`, `powercfg`, `netsh`) as dev and drawing their output in a glaze
@@ -389,7 +389,7 @@ Run the one for the stage you changed.
 | `mise run app:test` | pushes a binary to the VM, runs it, removes it | ~20 s; needs a VM with Windows installed |
 
 Use a disposable VM for anything destructive. `vm:test` already does: it builds
-`irgo-test-cycle`, never your real VM. Running a binary pushes it into the guest
+`utmvm-test-cycle`, never your real VM. Running a binary pushes it into the guest
 and executes it, and a 45-minute install is not worth losing to a test.
 
 Unit tests cover the iso stage well, and the vm and app stages only at the

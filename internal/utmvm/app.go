@@ -34,7 +34,7 @@ func GuestPublicPath(name string) string { return windowsGuest.publicPath(name) 
 // app-delete itself runs on — the batch file being executed, the file its
 // output is being written to, and the exit code the host is waiting for.
 //
-// Both were "irgo-", in the same directory, so `del C:\Windows\Temp\irgo-*`
+// Both were "utmvm-", in the same directory, so `del C:\Windows\Temp\utmvm-*`
 // deleted the machinery running it. Two symptoms, neither of which pointed
 // here: app-delete failed at random, because whether `del` reported an error
 // depended on which of its own files were still open; and a listing printed
@@ -42,11 +42,11 @@ func GuestPublicPath(name string) string { return windowsGuest.publicPath(name) 
 // because the output file it was reading had been destroyed mid-write and what
 // came back was another command's.
 //
-// The glob is a prefix match, so the separator matters: `irgo-*` requires a
-// literal "-" in the fifth position and therefore cannot match "irgox-".
+// The glob is a prefix match, so the separator matters: `utmvm-*` requires a
+// literal "-" in the sixth position and therefore cannot match "utmvmx-".
 const (
-	scratchPrefix = "irgo-"
-	execPrefix    = "irgox-"
+	scratchPrefix = "utmvm-"
+	execPrefix    = "utmvmx-"
 )
 
 // pushScript writes a batch file, sends it to the guest, and removes the local
@@ -61,7 +61,7 @@ const (
 // Three call sites did this by hand and each could drop the temp file on a
 // different error path.
 func pushScript(vmRef, guestPath, script string) error {
-	tmp, err := os.CreateTemp("", "irgo-script-*.bat")
+	tmp, err := os.CreateTemp("", "utmvm-script-*.bat")
 	if err != nil {
 		return err
 	}
@@ -137,7 +137,7 @@ func Push(vmRef, localPath, guestPath string, say func(string, ...any)) error {
 		say("pushed %s over SMB to %s in %s", HumanBytes(info.Size()), ip, time.Since(start).Round(10*time.Millisecond))
 		return nil
 	}
-	say("pushing %s compressed through utmctl, because the SMB share did not work (%s); if it is missing, `irgo-winvm vm-repair` opens it",
+	say("pushing %s compressed through utmctl, because the SMB share did not work (%s); if it is missing, `utm-vm vm-repair` opens it",
 		HumanBytes(info.Size()), firstLine(serr.Error()))
 	start = time.Now()
 	if err := pushZipped(vmRef, localPath, guestPath); err != nil {
@@ -183,7 +183,7 @@ func zipOne(localPath, name string) (string, error) {
 		return "", err
 	}
 	defer func() { _ = src.Close() }() // read-only
-	tmp, err := os.CreateTemp("", "irgo-push-*.zip")
+	tmp, err := os.CreateTemp("", "utmvm-push-*.zip")
 	if err != nil {
 		return "", err
 	}

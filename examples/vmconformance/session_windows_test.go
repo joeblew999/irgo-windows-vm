@@ -55,7 +55,7 @@ func TestSessionDesktop(t *testing.T) {
 func TestSessionNotificationsOff(t *testing.T) {
 	inSession(t)
 	wantDWORD(t, syscall.HKEY_CURRENT_USER, `Software\Policies\Microsoft\Windows\CurrentVersion\PushNotifications`,
-		"NoToastApplicationNotification", 1, "a per-user policy: the answer file sets it for dev; irgo-winvm vm-repair sets it while dev is logged on")
+		"NoToastApplicationNotification", 1, "a per-user policy: the answer file sets it for dev; utm-vm vm-repair sets it while dev is logged on")
 	out := showInConsole(t,
 		`reg query "HKCU\Software\Policies\Microsoft\Windows\CurrentVersion\PushNotifications"`,
 		`reg query "HKLM\SOFTWARE\Policies\Microsoft\Windows\OneDrive"`,
@@ -82,7 +82,7 @@ func TestSessionWebView2Renders(t *testing.T) {
 		}
 		w.SetHtml(`<!doctype html><html><body style="font:15px 'Segoe UI',sans-serif;margin:20px;background:#f4f7fb">` +
 			`<h2 style="margin:0 0 6px;color:#0b5394">WebView2 renders</h2>` +
-			`<p style="margin:0 0 6px">irgo VM conformance: this page was drawn by WebView2 in dev's session.</p>` +
+			`<p style="margin:0 0 6px">utm-vm VM conformance: this page was drawn by WebView2 in dev's session.</p>` +
 			`<p id="ua" style="font:12px Consolas,monospace;color:#333"></p>` +
 			`<script>document.getElementById('ua').textContent = navigator.userAgent; ready(navigator.userAgent);</script>` +
 			`</body></html>`)
@@ -128,7 +128,7 @@ func TestSessionEvidence(t *testing.T) {
 		{"Hibernation", []string{`powercfg /a`}, []string{"Hibernation has not been enabled"}},
 		{"NeverSleeps", []string{`powercfg /query SCHEME_CURRENT SUB_SLEEP STANDBYIDLE`, `powercfg /query SCHEME_CURRENT SUB_VIDEO VIDEOIDLE`},
 			[]string{"Current AC Power Setting Index: 0x00000000"}},
-		{"FileShare", []string{`net view \\localhost`, `netsh advfirewall firewall show rule name="irgo-winvm: SMB from the host"`},
+		{"FileShare", []string{`net view \\localhost`, `netsh advfirewall firewall show rule name="utm-vm: SMB from the host"`},
 			[]string{"irgo-drop", "LocalSubnet"}},
 		{"WebView2", []string{`reg query "HKLM\SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" /v pv /reg:32`},
 			[]string{"pv    REG_SZ"}},

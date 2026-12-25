@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 // Wait follows a job until it is final: the Mac's log as it grows, written to

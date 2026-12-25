@@ -11,14 +11,14 @@
 #   has_children: true        # on that parent page
 #   ---
 # The start page, README.md, also needs `permalink: /` there: it is the site's home page.
-title: irgo-windows-vm
+title: utm-vm
 description: "A Windows 11 ARM64 VM on Apple Silicon, and your Go binaries running inside it. Build on the Mac, run on Windows, read the output back."
 aux_links:
-  "GitHub": ["https://github.com/joeblew999/irgo-windows-vm"]
-gh_edit_repository: https://github.com/joeblew999/irgo-windows-vm
+  "GitHub": ["https://github.com/joeblew999/utm-vm"]
+gh_edit_repository: https://github.com/joeblew999/utm-vm
 nav_external_links:
   - title: Latest release
-    url: https://github.com/joeblew999/irgo-windows-vm/releases/latest
+    url: https://github.com/joeblew999/utm-vm/releases/latest
 
 remote_theme: just-the-docs/just-the-docs@v0.12.0
 plugins: [jekyll-remote-theme]

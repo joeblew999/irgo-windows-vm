@@ -193,12 +193,12 @@ func TestTheRefusalNamesWhoIsRunning(t *testing.T) {
 // returning an error, and the malformed case passes.
 func TestParseMemoryTable(t *testing.T) {
 	out := "38791348-ED91-41A4-810C-DD08C04FD65C\tstarted\t8192\twindows-test\n" +
-		"ACAE56D7-C174-4107-B126-EBBFF633A5F9\tstopped\t?\tirgo golden copy\n"
+		"ACAE56D7-C174-4107-B126-EBBFF633A5F9\tstopped\t?\tutm-vm golden copy\n"
 	vms, err := parseMemoryTable(out)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(vms) != 2 || vms[0].MiB != 8192 || vms[0].Status != "started" || vms[1].MiB != 0 || vms[1].Name != "irgo golden copy" {
+	if len(vms) != 2 || vms[0].MiB != 8192 || vms[0].Status != "started" || vms[1].MiB != 0 || vms[1].Name != "utm-vm golden copy" {
 		t.Fatalf("parsed %+v", vms)
 	}
 	if _, err := parseMemoryTable("garbage without tabs\n"); err == nil {

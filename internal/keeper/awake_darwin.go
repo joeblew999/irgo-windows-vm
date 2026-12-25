@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/joeblew999/irgo-windows-vm/internal/device"
+	"github.com/joeblew999/utm-vm/internal/device"
 )
 
 // Caffeinate holds the Mac awake with a `caffeinate -i -s -w <keeper pid>`

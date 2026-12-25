@@ -81,8 +81,8 @@ func TestWindowsGuestIsWhatTheCodeWrote(t *testing.T) {
 		what      string
 		got, want any
 	}{
-		{"a temp path", g.tempPath("irgox-1.bat"), `C:\Windows\Temp\irgox-1.bat`},
-		{"a public path", g.publicPath(g.sshFile), `C:\Users\Public\irgo-vm-ssh.ps1`},
+		{"a temp path", g.tempPath("utmvmx-1.bat"), `C:\Windows\Temp\utmvmx-1.bat`},
+		{"a public path", g.publicPath(g.sshFile), `C:\Users\Public\utmvm-vm-ssh.ps1`},
 		{"GuestPublicPath", GuestPublicPath("x"), `C:\Users\Public\x`},
 		{"running a script", g.runScript(`C:\a.bat`), []string{"cmd.exe", "/c", `C:\a.bat`}},
 		{"removing files", g.remove(`C:\a`, `C:\b`, `C:\c`), []string{"cmd.exe", "/c", `del /q C:\a C:\b C:\c`}},

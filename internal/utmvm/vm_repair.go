@@ -35,11 +35,11 @@ var fileShareScript []byte
 // needed: nobody can log in, but the agent still answers. With reboot, the VM
 // restarts afterwards so AutoLogon runs again.
 func VMRepair(vmRef, user string, share, reboot bool, say func(string, ...any)) error {
-	repair := guestPublic + `\irgo-vm-repair.ps1`
+	repair := guestPublic + `\utmvm-vm-repair.ps1`
 	if err := pushScript(vmRef, repair, vmRepairScript); err != nil {
 		return fmt.Errorf("pushing the repair script: %w", err)
 	}
-	shareGuest := guestPublic + `\irgo-file-share.ps1`
+	shareGuest := guestPublic + `\utmvm-file-share.ps1`
 	if err := pushScript(vmRef, shareGuest, string(fileShareScript)); err != nil {
 		return fmt.Errorf("pushing the file-share script: %w", err)
 	}
@@ -100,7 +100,7 @@ func requireDesktopSession(vmRef, user string, say func(string, ...any)) error {
 		return nil
 	}
 	return fmt.Errorf("%w for %s: AutoLogon did not reach the desktop (an expired password or a sign-in screen). "+
-		"See it with `irgo-winvm vm-screen`; fix it with `irgo-winvm vm-repair -reboot`", ErrNoDesktopSession, user)
+		"See it with `utm-vm vm-screen`; fix it with `utm-vm vm-repair -reboot`", ErrNoDesktopSession, user)
 }
 
 // hasDesktopSession reports whether tasklist /v /fo csv output shows an

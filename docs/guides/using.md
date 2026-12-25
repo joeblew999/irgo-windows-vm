@@ -9,8 +9,8 @@ parent: Guides
 What each command does, what it exits with, what it costs, and how to keep VMs
 cheap with the golden image. Installing and the first run are in
 [Getting started](../getting-started.md). Every flag is in the
-[command reference](https://joeblew999.github.io/irgo-windows-vm/reference.html),
-captured from the binary at build time: `irgo-winvm help` explains the
+[command reference](https://joeblew999.github.io/utm-vm/reference.html),
+captured from the binary at build time: `utm-vm help` explains the
 sequence, every command documents its flags with `-h`, and no page here lists
 flags, so none can go stale.
 
@@ -126,7 +126,7 @@ ran to the end: cancelled, expired in the queue, or its Mac stopped reporting.
 `-detach` exits 0 once the program is running, since it is for windows nobody
 intends to close.
 
-`cmd/irgo-winvm/docs_test.go` reads this table, so a code declared in
+`cmd/utm-vm/docs_test.go` reads this table, so a code declared in
 `command.Outcomes` and not explained here fails the build.
 
 ## What it costs
@@ -186,10 +186,10 @@ for 8 MB ([how](../concepts/architecture.md#how-a-binary-gets-into-the-guest)).
 ### A Linux VM
 
 ```sh
-irgo-winvm vm-create -os linux -vm rig-linux -install   # about a minute, after one 620 MB download
-irgo-winvm vm-ssh-create -vm rig-linux                  # seconds; its last line is `ssh dev@<address>`
-irgo-winvm vm-ssh-delete -vm rig-linux
-irgo-winvm vm-delete -vm rig-linux -force
+utm-vm vm-create -os linux -vm rig-linux -install   # about a minute, after one 620 MB download
+utm-vm vm-ssh-create -vm rig-linux                  # seconds; its last line is `ssh dev@<address>`
+utm-vm vm-ssh-delete -vm rig-linux
+utm-vm vm-delete -vm rig-linux -force
 ```
 
 `vm-create -os linux` makes an **Ubuntu Server 24.04 ARM64** machine from
@@ -265,7 +265,7 @@ operating system enforces that split.
   registration naming a deleted folder, and glaze then reports WebView2 as
   missing ([glaze#34](https://github.com/crgimenes/glaze/issues/34)).
 
-`irgo-winvm vm-repair -reboot` fixes both, running as SYSTEM. `app-create -gui`
+`utm-vm vm-repair -reboot` fixes both, running as SYSTEM. `app-create -gui`
 refuses up front, naming the problem, when nobody is logged in, instead of
 waiting out its timeout. `vm-repair` also re-applies the desktop settings
 described in [Desktop hygiene](testing.md#desktop-hygiene) and the SMB share
@@ -308,9 +308,9 @@ drives a machine over SSH, turn the guest's own OpenSSH server on:
 | **`vm-ssh-create -vm <name>`** | turns on the OpenSSH server in the VM, allows your public key in, waits until port 22 answers from the Mac, and prints `ssh dev@<address>` | `vm-ssh-delete` |
 
 ```sh
-irgo-winvm vm-ssh-create -vm z1 -key ~/.ssh/id_ed25519.pub
+utm-vm vm-ssh-create -vm z1 -key ~/.ssh/id_ed25519.pub
 ssh -o StrictHostKeyChecking=accept-new dev@192.168.64.12    # its last line
-irgo-winvm vm-ssh-delete -vm z1
+utm-vm vm-ssh-delete -vm z1
 ```
 
 - **`-key` is a public key file on the Mac**, `~/.ssh/id_ed25519.pub` unless
@@ -320,7 +320,7 @@ irgo-winvm vm-ssh-delete -vm z1
   added twice; run the command once per key to allow several.
 - **In a Windows guest**, as SYSTEM, in this order: install the Windows capability
   `OpenSSH.Server` if there is no `sshd` service; set `sshd` to start
-  automatically and start it; add the firewall rule `irgo-winvm: SSH from the
+  automatically and start it; add the firewall rule `utm-vm: SSH from the
   host` (TCP 22, from the local subnet, every profile) and turn off Windows'
   own rule, which is for any address; put the key in
   `C:\ProgramData\ssh\administrators_authorized_keys`, writable only by
@@ -328,7 +328,7 @@ irgo-winvm vm-ssh-delete -vm z1
   keys. `-user` (default `dev`) must be an administrator. sshd's own
   configuration is not touched.
 - **In a Linux guest**, as root: generate host keys if there are none; write
-  `/etc/ssh/sshd_config.d/00-irgo-winvm.conf` so that **no password is
+  `/etc/ssh/sshd_config.d/00-utm-vm.conf` so that **no password is
   accepted**, and check with `sshd -T` that sshd agrees; put the key in
   `-user`'s `~/.ssh/authorized_keys`, readable by that account alone; enable
   and start `ssh.socket`. There is no firewall on the image, and none is
@@ -416,7 +416,7 @@ What `vm-create` does depends on the [private cache](#the-private-r2-cache)
 | cache (`GoldenCacheFromEnv`) | `vm-create` | `vm-create -install` |
 |---|---|---|
 | none of its variables set | writes the bundle; says the install is next | installs from the ISO, and says how to make the next VM a clone |
-| configured (`IRGO_GOLDEN_URL` + `IRGO_GOLDEN_TOKEN`, or the S3 five) | stops and says `-install` pulls it, writing no bundle | pulls the image, has UTM import it as `windows-golden`, clones it |
+| configured (`UTM_VM_GOLDEN_URL` + `UTM_VM_GOLDEN_TOKEN`, or the S3 five) | stops and says `-install` pulls it, writing no bundle | pulls the image, has UTM import it as `windows-golden`, clones it |
 | some set, not all | exit 2 naming what is missing, and `-golden=false` | the same |
 
 - **Only with `-install`**, because a pull is minutes (4 min 37 s for 8.4 GB,
@@ -468,7 +468,7 @@ elsewhere: that push's chunks are unreferenced until its manifest is written.
 > licensed machines and CI. Never make it public, never share it or its
 > credentials. Both commands print this on every run.
 
-**Two ways to reach the bucket, one format.** With `IRGO_GOLDEN_URL` set, both
+**Two ways to reach the bucket, one format.** With `UTM_VM_GOLDEN_URL` set, both
 commands go through [the Worker](../worker.md), which has the bucket bound and
 needs no R2 keys; this is the way in use, because the owner's Cloudflare token
 can deploy Workers but cannot create R2 API tokens. Without it they use R2's S3
@@ -481,8 +481,8 @@ both were read and both are off. On or **cannot tell** (no token, a 403, an
 answer without `enabled`) refuses. `-delete` does not ask: removing the image
 is what you would do if the bucket were public.
 
-Through the Worker the check runs when `IRGO_R2_API_TOKEN` is set (with
-`IRGO_R2_ACCOUNT_ID` and `IRGO_R2_BUCKET`). Without it there is nothing to ask,
+Through the Worker the check runs when `UTM_VM_R2_API_TOKEN` is set (with
+`UTM_VM_R2_ACCOUNT_ID` and `UTM_VM_R2_BUCKET`). Without it there is nothing to ask,
 and the commands say so rather than calling the bucket private: the Worker's
 binding is not a public route and every request to it needs a token, but the
 bucket's own public routes go unchecked.
@@ -499,12 +499,12 @@ access, the Worker binds it as `GOLDEN` and holds its two tokens
 ([Deploying it](../worker.md#deploying-it)). Then `.env.r2` needs:
 
 ```
-IRGO_GOLDEN_URL=https://irgo-windows-vm.gedw99.workers.dev
-IRGO_GOLDEN_TOKEN=<the Worker's GOLDEN_TOKEN: read>
-IRGO_GOLDEN_PUSH_TOKEN=<the Worker's GOLDEN_PUSH_TOKEN: write; only where you push or delete>
-IRGO_R2_ACCOUNT_ID=<account id>       # these three are optional: with them the
-IRGO_R2_BUCKET=irgo-golden            # bucket's public access is checked too
-IRGO_R2_API_TOKEN=<Workers R2 Storage Read>
+UTM_VM_GOLDEN_URL=https://irgo-windows-vm.gedw99.workers.dev
+UTM_VM_GOLDEN_TOKEN=<the Worker's GOLDEN_TOKEN: read>
+UTM_VM_GOLDEN_PUSH_TOKEN=<the Worker's GOLDEN_PUSH_TOKEN: write; only where you push or delete>
+UTM_VM_R2_ACCOUNT_ID=<account id>       # these three are optional: with them the
+UTM_VM_R2_BUCKET=irgo-golden            # bucket's public access is checked too
+UTM_VM_R2_API_TOKEN=<Workers R2 Storage Read>
 ```
 
 A machine or CI job that only pulls gets the read token and nothing else.
@@ -529,11 +529,11 @@ A machine or CI job that only pulls gets the read token and nothing else.
    export the same variables.
 
 ```
-IRGO_R2_ACCOUNT_ID=<account id>
-IRGO_R2_BUCKET=irgo-golden
-IRGO_R2_ACCESS_KEY_ID=<from step 2>
-IRGO_R2_SECRET_ACCESS_KEY=<from step 2>
-IRGO_R2_API_TOKEN=<token value from step 3>
+UTM_VM_R2_ACCOUNT_ID=<account id>
+UTM_VM_R2_BUCKET=irgo-golden
+UTM_VM_R2_ACCESS_KEY_ID=<from step 2>
+UTM_VM_R2_SECRET_ACCESS_KEY=<from step 2>
+UTM_VM_R2_API_TOKEN=<token value from step 3>
 ```
 
 A variable that is missing is named, every one at once, with exit 2, for
@@ -543,7 +543,7 @@ either way. In CI, set the same variables as repository secrets.
 
 One Mac is used by several independent callers at once: the owner at a
 terminal, agents working in this repository, and agents from other
-repositories through the CLI or `irgo-winvm mcp`. Before 1 Oct 2026 they all
+repositories through the CLI or `utm-vm mcp`. Before 1 Oct 2026 they all
 defaulted to the owner's VM, queued on its lock and left their binaries in it;
 any of them could create clones until the Mac ran out of memory; `app-delete`
 emptied every caller's uploads; and `vm-delete` and `app-delete` exited 0 when
@@ -551,7 +551,7 @@ emptied every caller's uploads; and `vm-delete` and `app-delete` exited 0 when
 [For agents](agents.md#sharing-the-mac).
 
 **Who is calling** (`internal/utmvm/owner.go`) is, in order: `-owner` on the
-command, else `IRGO_WINVM_OWNER`, else the MCP client's name from its
+command, else `UTM_VM_OWNER`, else the MCP client's name from its
 `initialize` request followed by `/user@host:repo`, else `user@host:repo` for
 the person at the terminal (the repository is the nearest directory up from
 the working directory holding `.git`). The repository is added to the MCP name
@@ -562,11 +562,11 @@ job is started with `-owner` set to its caller, because the job is a new
 process with no client.
 
 **The owner's VM is not anyone else's default.** Only the person at the
-terminal — no `-owner`, no `IRGO_WINVM_OWNER`, not over MCP — gets
-`windows-test` by leaving `-vm` out, so `irgo-winvm app-create x.exe` keeps
+terminal — no `-owner`, no `UTM_VM_OWNER`, not over MCP — gets
+`windows-test` by leaving `-vm` out, so `utm-vm app-create x.exe` keeps
 working. Anyone else who leaves it out is refused with exit 2 before any lock
 is taken, and told to make a VM of their own:
-`irgo-winvm vm-create -vm <name>`, about 23 s from the golden image. Passing
+`utm-vm vm-create -vm <name>`, about 23 s from the golden image. Passing
 `-vm windows-test` explicitly is allowed; that is a choice, not a default.
 `glaze-check` without `-windows` touches no VM and is not affected.
 
@@ -617,7 +617,7 @@ refuse with exit 7, the numbers, and the running VMs by name.
   other `vm-create`s are still making (their records' live pids), less the new
   VM's, must leave `hostMemoryReserveBytes`, **4 GiB**, for macOS and the
   owner's own work. Configured, not current use, because the guest commits it:
-  on 1 Oct 2026 `irgo-win11` (8192 MiB) had a footprint of 8327 MB, 8051 MB of
+  on 1 Oct 2026 the first Windows VM (8192 MiB) had a footprint of 8327 MB, 8051 MB of
   it dirty, with 6.3 GB of the Mac's 7 GB swap in use. **A clone of the golden
   image is made with 4 GiB** (`cloneMemoryMiB`, set in UTM's configuration as
   it is cloned and read back); `windows-test` and installs keep 8 GiB; **a Linux
@@ -648,13 +648,13 @@ refuse with exit 7, the numbers, and the running VMs by name.
   disk cannot be measured makes the answer cannot tell.
 - **Quota:** each owner may have **2 VMs** holding **16 GiB**, where a VM holds
   its own bytes or its 4 GiB reserve, whichever is more: two fresh clones hold
-  8 GiB and can each grow by 4 more. `IRGO_WINVM_QUOTA_VMS` and
-  `IRGO_WINVM_QUOTA_GIB` change it for everyone on the machine (0 is no limit,
+  8 GiB and can each grow by 4 more. `UTM_VM_QUOTA_VMS` and
+  `UTM_VM_QUOTA_GIB` change it for everyone on the machine (0 is no limit,
   anything else that does not parse refuses). VMs without a record
   (`windows-test`, the golden images) belong to nobody's quota.
 
 Before it asks, `vm-create` runs `prune -force`: only what is already past its
-bounds goes (see below). When the answer is no and `IRGO_WINVM_AUTO_REAP` is set
+bounds goes (see below). When the answer is no and `UTM_VM_AUTO_REAP` is set
 to a lease such as `24h`, it runs `vm-reap -force` with that lease and asks once
 more; unset, it never deletes a VM, and the refusal says the variable exists.
 
@@ -662,7 +662,7 @@ The numbers live in one place, `internal/utmvm/capacity_model.go`, read by this
 check, by `capacity` and by `doctor`; how they are measured is in
 [Architecture](../concepts/architecture.md#the-capacity-model).
 
-**`irgo-winvm capacity`** (`-json` for scripts, and the `capacity` tool over
+**`utm-vm capacity`** (`-json` for scripts, and the `capacity` tool over
 MCP) answers how much room there is and who holds it:
 
 - the volume's size and free space, the Mac's memory and what running VMs are
@@ -677,7 +677,7 @@ MCP) answers how much room there is and who holds it:
   `vm-create`'s (with no owner, so no quota), with the reason, and how many more
   clones fit on disk and how many more VMs can run.
 
-On 1 Oct 2026 on the owner's Mac: 38.2 GiB free of 460 GiB; `irgo-win11`
+On 1 Oct 2026 on the owner's Mac: 38.2 GiB free of 460 GiB; the first Windows VM
 20.6 GiB of its own; the golden image 10.1 GiB, all of it shared with
 `golden-export`, a copy made by hand, which therefore holds nothing of its own;
 media 9.1 GiB; room by disk for 7 more clones and by memory for one 4 GiB
@@ -687,7 +687,7 @@ Bytes are APFS's own accounting, not `du`: `du` counts a clone and its source in
 full each, so the golden image and `golden-export` read 20 GB to it and hold
 10 GB between them.
 
-**`irgo-winvm prune`** lists what the tool wrote that is past its bounds, and
+**`utm-vm prune`** lists what the tool wrote that is past its bounds, and
 with `-force` removes it, each item under its lock taken without waiting (a busy
 one is kept and said), and checks each is gone:
 
@@ -716,7 +716,7 @@ command that minds both, and writes the VMs down for
 |---|---|---|
 | `vm-keep-create -vm <name>` | marks the VM keep-running, in its record | `vm-keep-delete -vm <name>` |
 | `keeper-create` | runs `keeper` under pitchfork, at boot too | `keeper-delete` |
-| `keeper` | the loop itself; `keeper -once` prints what it would write and changes nothing | Ctrl-C, or `pitchfork stop irgo-winvm-keeper` |
+| `keeper` | the loop itself; `keeper -once` prints what it would write and changes nothing | Ctrl-C, or `pitchfork stop utm-vm-keeper` |
 
 Every 15 s the keeper:
 
@@ -746,9 +746,9 @@ Every 15 s the keeper:
 Set it up once:
 
 ```sh
-irgo-winvm vm-keep-create -vm claude-rig-test
-irgo-winvm keeper-create
-pitchfork logs irgo-winvm-keeper
+utm-vm vm-keep-create -vm claude-rig-test
+utm-vm keeper-create
+pitchfork logs utm-vm-keeper
 ```
 
 - **The first time, macOS asks whether pitchfork may control UTM.app.** Answer
@@ -766,6 +766,6 @@ pitchfork logs irgo-winvm-keeper
 ## Where it keeps things
 
 Everything the tool writes goes under
-`~/Library/Application Support/irgo-winvm/`, with nothing to configure; VMs live
+`~/Library/Application Support/utm-vm/`, with nothing to configure; VMs live
 where UTM keeps them. `doctor` names every path, and the layout is in
 [Architecture](../concepts/architecture.md#runtime-data).

@@ -40,7 +40,7 @@ func AppDelete(vmRef string, say func(string, ...any), binaries ...string) error
 	// had worked.
 	if !vm.AgentReady() {
 		return fmt.Errorf("%w: %s, so nothing on it can be removed\n"+
-			"  Start it, or run `irgo-winvm vm-create -install` if Windows is not on it yet", ErrNoAgent, vmRef)
+			"  Start it, or run `utm-vm vm-create -install` if Windows is not on it yet", ErrNoAgent, vmRef)
 	}
 	// Both prefixes, both directories. execPrefix files are normally removed by
 	// the call that made them; these globs catch the ones an interrupted run
@@ -69,7 +69,7 @@ func AppDelete(vmRef string, say func(string, ...any), binaries ...string) error
 			}
 		}
 		// The reason is kept. This recorded only the target, so a delete that
-		// failed one run in five said "could not clean C:\Windows\Temp\irgo-*"
+		// failed one run in five said "could not clean C:\Windows\Temp\utmvm-*"
 		// and nothing else — the same sentence whether the agent had gone away,
 		// the file was locked, or cmd had refused the pattern.
 		if _, err := vm.Exec("cmd.exe", "/c", "del /q /f "+t); err != nil && !nothingMatched(err.Error()) {

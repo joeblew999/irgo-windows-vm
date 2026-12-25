@@ -17,7 +17,7 @@ import (
 // fails the name check; copying from a bytes.Reader of half the file fails the
 // content check.
 func TestZipOneRoundTrip(t *testing.T) {
-	want := bytes.Repeat([]byte("MZ irgo push test "), 50_000) // ~900 KB, over pushZipMin
+	want := bytes.Repeat([]byte("MZ utm-vm push test "), 50_000) // ~900 KB, over pushZipMin
 	src := filepath.Join(t.TempDir(), "local-name.exe")
 	if err := os.WriteFile(src, want, 0o600); err != nil {
 		t.Fatal(err)

@@ -1,6 +1,6 @@
-# Each field's label is a heading in the issue body, and `irgo-winvm report
+# Each field's label is a heading in the issue body, and `utm-vm report
 # -issue upstream` prints the same headings for agents filing with gh.
-# cmd/irgo-winvm/issue_test.go fails if the two disagree.
+# cmd/utm-vm/issue_test.go fails if the two disagree.
 name: Upstream bug triage (glaze, native, UTM)
 description: A bug that looks like it is in glaze, native or UTM, to be recorded in the ledger and fixed there.
 title: "[upstream] "
@@ -11,14 +11,14 @@ body:
       value: |
         Bugs in [glaze](https://github.com/crgimenes/glaze), [native](https://github.com/crgimenes/native)
         and [UTM](https://github.com/utmapp/UTM) are fixed **upstream**, never worked around here.
-        [docs/reference/upstream.md](https://github.com/joeblew999/irgo-windows-vm/blob/main/docs/reference/upstream.md)
+        [docs/reference/upstream.md](https://github.com/joeblew999/utm-vm/blob/main/docs/reference/upstream.md)
         is the ledger: if your bug is already in it, add what you found to that entry's issue
         instead of filing. This form is for a bug the ledger does not have yet; triage decides
         whether it is theirs (then it is recorded and filed or patched upstream) or ours
         (then it becomes a bug here).
 
         It is upstream only if a correct caller, reading only that project's public
-        documentation, would hit it. If irgo-winvm called it wrongly, it is our bug.
+        documentation, would hit it. If utm-vm called it wrongly, it is our bug.
   - type: dropdown
     id: project
     attributes:
@@ -49,7 +49,7 @@ body:
     id: why
     attributes:
       label: Why it is upstream
-      description: What the project's documentation promises, and what it does instead. The evidence that this is not irgo-winvm.
+      description: What the project's documentation promises, and what it does instead. The evidence that this is not utm-vm.
     validations:
       required: true
   - type: textarea
@@ -63,7 +63,7 @@ body:
     id: report
     attributes:
       label: Diagnostic report
-      description: Paste the output of `irgo-winvm report`. Its glaze-status section says which glaze and native were built against.
+      description: Paste the output of `utm-vm report`. Its glaze-status section says which glaze and native were built against.
     validations:
       required: true
   - type: checkboxes

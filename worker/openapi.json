@@ -768,37 +768,37 @@
         "type": "http"
       },
       "golden-read": {
-        "description": "reading the golden image: every machine that pulls. The Worker's secret GOLDEN_TOKEN; clients read it from IRGO_GOLDEN_TOKEN.",
+        "description": "reading the golden image: every machine that pulls. The Worker's secret GOLDEN_TOKEN; clients read it from UTM_VM_GOLDEN_TOKEN.",
         "scheme": "bearer",
         "type": "http"
       },
       "golden-write": {
-        "description": "writing, deleting and listing it: only where you push. The Worker's secret GOLDEN_PUSH_TOKEN; clients read it from IRGO_GOLDEN_PUSH_TOKEN.",
+        "description": "writing, deleting and listing it: only where you push. The Worker's secret GOLDEN_PUSH_TOKEN; clients read it from UTM_VM_GOLDEN_PUSH_TOKEN.",
         "scheme": "bearer",
         "type": "http"
       },
       "jobs": {
-        "description": "a remote job's caller: submits and reads its own jobs (the secret is name=token,name=token, one per caller). The Worker's secret JOBS_TOKENS; clients read it from IRGO_REMOTE_TOKEN.",
+        "description": "a remote job's caller: submits and reads its own jobs (the secret is name=token,name=token, one per caller). The Worker's secret JOBS_TOKENS; clients read it from UTM_VM_REMOTE_TOKEN.",
         "scheme": "bearer",
         "type": "http"
       },
       "jobs-admin": {
-        "description": "lists every job in the queue and reads any job's result files. The Worker's secret JOBS_ADMIN_TOKEN; clients read it from IRGO_REMOTE_ADMIN_TOKEN.",
+        "description": "lists every job in the queue and reads any job's result files. The Worker's secret JOBS_ADMIN_TOKEN; clients read it from UTM_VM_REMOTE_ADMIN_TOKEN.",
         "scheme": "bearer",
         "type": "http"
       },
       "jobs-runner": {
-        "description": "the Mac running irgo-winvm serve: takes jobs and reports them. The Worker's secret JOBS_RUNNER_TOKEN; clients read it from IRGO_REMOTE_RUNNER_TOKEN.",
+        "description": "the Mac running utm-vm serve: takes jobs and reports them. The Worker's secret JOBS_RUNNER_TOKEN; clients read it from UTM_VM_REMOTE_RUNNER_TOKEN.",
         "scheme": "bearer",
         "type": "http"
       },
       "ledger-read": {
-        "description": "reading the ledger: its page and its JSON. The Worker's secret LEDGER_READ_TOKEN; clients read it from IRGO_LEDGER_READ_TOKEN.",
+        "description": "reading the ledger: its page and its JSON. The Worker's secret LEDGER_READ_TOKEN; clients read it from UTM_VM_LEDGER_READ_TOKEN.",
         "scheme": "bearer",
         "type": "http"
       },
       "ledger-write": {
-        "description": "the tool posting events to the ledger. The Worker's secret LEDGER_TOKEN; clients read it from IRGO_LEDGER_TOKEN.",
+        "description": "the tool posting events to the ledger. The Worker's secret LEDGER_TOKEN; clients read it from UTM_VM_LEDGER_TOKEN.",
         "scheme": "bearer",
         "type": "http"
       }
@@ -806,7 +806,7 @@
   },
   "info": {
     "description": "The Cloudflare Worker's API: live glaze status and the private golden image. Generated from the route table in wire/routes.go, the same table the Worker routes by and the clients build URLs from. Every error is an Error whose code is one of: `bad-request` (400): the request is malformed; the message says how; `digest-mismatch` (400): the body did not hash to X-Golden-Sha256; nothing was stored; `unauthorized` (401): no valid bearer token for this route's scope, whatever the path, so a caller without one learns nothing; `not-found` (404): no such route, object, target or key; `method-not-allowed` (405): the path exists, not with this method; Allow lists the ones it has; `conflict` (409): refused against what is stored: an older glaze run, an unreadable record, or an object replaced while being read; `length-required` (411): send Content-Length: R2 stores a stream only of known length; `too-large` (413): the body is over the route's limit; `unsupported-media-type` (415): the body is not the route's media type; `range-not-satisfiable` (416): the Range starts past the end of the object; `internal` (500): a bucket binding is missing, or an answer could not be encoded; `storage` (502): R2 failed, or a write did not read back as written; `not-configured` (503): the secret for this route's scope is not set on the Worker, so it refuses everything; `too-many` (429): the caller already has the most live jobs it may; `busy` (503): the job queue changed under every attempt to update it; nothing was stored, ask again.",
-    "title": "irgo-windows-vm Worker",
+    "title": "utm-vm Worker",
     "version": "1"
   },
   "openapi": "3.1.0",
@@ -911,10 +911,10 @@
           }
         ],
         "summary": "one result file of any caller's job, as job-file answers its owner; a job that does not exist is 404",
-        "x-irgo-winvm-commands": [
+        "x-scope": "jobs-admin",
+        "x-utm-vm-commands": [
           "remote-result"
-        ],
-        "x-scope": "jobs-admin"
+        ]
       }
     },
     "/api/glaze-status": {
@@ -1103,11 +1103,11 @@
           }
         ],
         "summary": "record a run: its shots.json and every picture it names, as CI's conformance job sends them. Refused when older than the stored run, so a re-run of an old workflow cannot roll the page back",
-        "x-irgo-winvm-commands": [
-          "glaze-check"
-        ],
         "x-max-body": 16777216,
-        "x-scope": "glaze-status-write"
+        "x-scope": "glaze-status-write",
+        "x-utm-vm-commands": [
+          "glaze-check"
+        ]
       }
     },
     "/api/glaze-status/{target}/runs/{run}/{file}": {
@@ -1281,10 +1281,10 @@
           }
         ],
         "summary": "one page of the manifests' or the chunks' keys and sizes, for vm-golden-push -delete, which must find every chunk no manifest names. The write token, so a machine that only pulls cannot enumerate the bucket",
-        "x-irgo-winvm-commands": [
+        "x-scope": "golden-write",
+        "x-utm-vm-commands": [
           "vm-golden-push"
-        ],
-        "x-scope": "golden-write"
+        ]
       }
     },
     "/api/golden/{key}": {
@@ -1362,10 +1362,10 @@
           }
         ],
         "summary": "remove an object; nothing there is success too",
-        "x-irgo-winvm-commands": [
+        "x-scope": "golden-write",
+        "x-utm-vm-commands": [
           "vm-golden-push"
-        ],
-        "x-scope": "golden-write"
+        ]
       },
       "get": {
         "operationId": "golden-get",
@@ -1517,12 +1517,12 @@
           }
         ],
         "summary": "the object, streamed from R2 without passing through Go; a single byte Range answers 206, which is how a pull resumes",
-        "x-irgo-winvm-commands": [
+        "x-scope": "golden-read",
+        "x-utm-vm-commands": [
           "vm-golden-pull",
           "vm-golden-push",
           "vm-create"
-        ],
-        "x-scope": "golden-read"
+        ]
       },
       "head": {
         "operationId": "golden-head",
@@ -1577,12 +1577,12 @@
           }
         ],
         "summary": "an object's size and SHA-256, without its bytes; 404 with no body when it is not there",
-        "x-irgo-winvm-commands": [
+        "x-scope": "golden-read",
+        "x-utm-vm-commands": [
           "vm-golden-pull",
           "vm-golden-push",
           "vm-create"
-        ],
-        "x-scope": "golden-read"
+        ]
       },
       "put": {
         "operationId": "golden-put",
@@ -1715,11 +1715,11 @@
           }
         ],
         "summary": "store an object, only if it hashes to X-Golden-Sha256 (R2 checks it as the stream arrives); a manifest's claim must also be its name",
-        "x-irgo-winvm-commands": [
-          "vm-golden-push"
-        ],
         "x-max-body": 83886080,
-        "x-scope": "golden-write"
+        "x-scope": "golden-write",
+        "x-utm-vm-commands": [
+          "vm-golden-push"
+        ]
       }
     },
     "/api/health": {
@@ -1803,10 +1803,10 @@
           }
         ],
         "summary": "every job in the index, live and ended in the last day",
-        "x-irgo-winvm-commands": [
+        "x-scope": "jobs-admin",
+        "x-utm-vm-commands": [
           "remote-status"
-        ],
-        "x-scope": "jobs-admin"
+        ]
       },
       "post": {
         "operationId": "job-submit",
@@ -1908,11 +1908,11 @@
           }
         ],
         "summary": "submit a job spec; the job waits for its binary at the answer's upload path",
-        "x-irgo-winvm-commands": [
-          "remote-submit"
-        ],
         "x-max-body": 65536,
-        "x-scope": "jobs"
+        "x-scope": "jobs",
+        "x-utm-vm-commands": [
+          "remote-submit"
+        ]
       }
     },
     "/api/jobs/{id}": {
@@ -1997,14 +1997,14 @@
           }
         ],
         "summary": "the job, its place in the queue and how many are running; another caller's job is 404, as one that does not exist",
-        "x-irgo-winvm-commands": [
+        "x-scope": "jobs",
+        "x-utm-vm-commands": [
           "remote-submit",
           "remote-status",
           "remote-logs",
           "remote-result",
           "remote-cancel"
-        ],
-        "x-scope": "jobs"
+        ]
       }
     },
     "/api/jobs/{id}/cancel": {
@@ -2099,10 +2099,10 @@
           }
         ],
         "summary": "cancel the job: at once while it waits; a running one is stopped by its Mac at its next step",
-        "x-irgo-winvm-commands": [
+        "x-scope": "jobs",
+        "x-utm-vm-commands": [
           "remote-cancel"
-        ],
-        "x-scope": "jobs"
+        ]
       }
     },
     "/api/jobs/{id}/files/{name}": {
@@ -2205,11 +2205,11 @@
           }
         ],
         "summary": "one result file of the job",
-        "x-irgo-winvm-commands": [
+        "x-scope": "jobs",
+        "x-utm-vm-commands": [
           "remote-submit",
           "remote-result"
-        ],
-        "x-scope": "jobs"
+        ]
       }
     },
     "/api/jobs/{id}/input": {
@@ -2345,11 +2345,11 @@
           }
         ],
         "summary": "the job's binary, stored only if R2 finds it hashes to the spec's sha256; the job is then queued",
-        "x-irgo-winvm-commands": [
-          "remote-submit"
-        ],
         "x-max-body": 99614720,
-        "x-scope": "jobs"
+        "x-scope": "jobs",
+        "x-utm-vm-commands": [
+          "remote-submit"
+        ]
       }
     },
     "/api/jobs/{id}/log": {
@@ -2462,11 +2462,11 @@
           }
         ],
         "summary": "what the Mac has said about the job, from byte offset; X-Log-Size is the offset to ask from next",
-        "x-irgo-winvm-commands": [
+        "x-scope": "jobs",
+        "x-utm-vm-commands": [
           "remote-submit",
           "remote-logs"
-        ],
-        "x-scope": "jobs"
+        ]
       }
     },
     "/api/ledger": {
@@ -3150,10 +3150,10 @@
           }
         ],
         "summary": "the oldest queued job, now running on this Mac with a 90 s lease; 204 when there is none",
-        "x-irgo-winvm-commands": [
+        "x-scope": "jobs-runner",
+        "x-utm-vm-commands": [
           "serve"
-        ],
-        "x-scope": "jobs-runner"
+        ]
       }
     },
     "/api/runner/jobs/{id}/files/{name}": {
@@ -3297,11 +3297,11 @@
           }
         ],
         "summary": "store one result file",
-        "x-irgo-winvm-commands": [
-          "serve"
-        ],
         "x-max-body": 33554432,
-        "x-scope": "jobs-runner"
+        "x-scope": "jobs-runner",
+        "x-utm-vm-commands": [
+          "serve"
+        ]
       }
     },
     "/api/runner/jobs/{id}/finish": {
@@ -3416,11 +3416,11 @@
           }
         ],
         "summary": "how the job ended: the exit code, its outcome, the files stored",
-        "x-irgo-winvm-commands": [
-          "serve"
-        ],
         "x-max-body": 65536,
-        "x-scope": "jobs-runner"
+        "x-scope": "jobs-runner",
+        "x-utm-vm-commands": [
+          "serve"
+        ]
       }
     },
     "/api/runner/jobs/{id}/heartbeat": {
@@ -3505,10 +3505,10 @@
           }
         ],
         "summary": "renew the job's lease and learn whether it was cancelled; 409 once it is not running, which stops the Mac",
-        "x-irgo-winvm-commands": [
+        "x-scope": "jobs-runner",
+        "x-utm-vm-commands": [
           "serve"
-        ],
-        "x-scope": "jobs-runner"
+        ]
       }
     },
     "/api/runner/jobs/{id}/input": {
@@ -3604,10 +3604,10 @@
           }
         ],
         "summary": "the running job's binary",
-        "x-irgo-winvm-commands": [
+        "x-scope": "jobs-runner",
+        "x-utm-vm-commands": [
           "serve"
-        ],
-        "x-scope": "jobs-runner"
+        ]
       }
     },
     "/api/runner/jobs/{id}/log": {
@@ -3742,11 +3742,11 @@
           }
         ],
         "summary": "replace the job's log with everything said so far",
-        "x-irgo-winvm-commands": [
-          "serve"
-        ],
         "x-max-body": 2097152,
-        "x-scope": "jobs-runner"
+        "x-scope": "jobs-runner",
+        "x-utm-vm-commands": [
+          "serve"
+        ]
       }
     }
   }

@@ -3,7 +3,7 @@ package main
 // The MCP page, captured from the binary.
 //
 // Same rule as the command reference: no tool name, description or annotation
-// is transcribed. The generator builds the CLI, runs `irgo-winvm mcp -list`, and
+// is transcribed. The generator builds the CLI, runs `utm-vm mcp -list`, and
 // renders what a connected client would actually be told.
 //
 // Captured rather than imported: importing mcpserver would give the same data,
@@ -74,7 +74,7 @@ func generateMCP(root string) (string, error) {
 	var b strings.Builder
 	b.WriteString(`# The MCP server
 
-` + "`" + `irgo-winvm mcp` + "`" + ` lets an AI agent test a Go desktop app on real Windows. An
+` + "`" + `utm-vm mcp` + "`" + ` lets an AI agent test a Go desktop app on real Windows. An
 agent writing the app on a Mac can run it in the VM, get the output back, and
 see the screen when the program hangs.
 
@@ -87,7 +87,7 @@ Install the binary first ([the ways to install it](getting-started.html#install)
 release is all you need, with no checkout, Go toolchain or mise. Then check it:
 
 ` + "```" + `sh
-irgo-winvm doctor     # what is set up, and the next steps in order
+utm-vm doctor     # what is set up, and the next steps in order
 ` + "```" + `
 
 ## Connect
@@ -98,7 +98,7 @@ once with your client.
 **Claude Code:**
 
 ` + "```" + `sh
-claude mcp add irgo-winvm -- irgo-winvm mcp
+claude mcp add utm-vm -- utm-vm mcp
 ` + "```" + `
 
 Add ` + "`" + `--scope user` + "`" + ` to have it in every project, not just this one.
@@ -109,15 +109,15 @@ Desktop's is ` + "`" + `~/Library/Application Support/Claude/claude_desktop_conf
 ` + "```" + `json
 {
   "mcpServers": {
-    "irgo-winvm": {
-      "command": "irgo-winvm",
+    "utm-vm": {
+      "command": "utm-vm",
       "args": ["mcp"]
     }
   }
 }
 ` + "```" + `
 
-- **Use the full path** (` + "`" + `command -v irgo-winvm` + "`" + ` prints it) as ` + "`" + `command` + "`" + ` when the
+- **Use the full path** (` + "`" + `command -v utm-vm` + "`" + ` prints it) as ` + "`" + `command` + "`" + ` when the
   client is an app that does not inherit your shell's PATH, as Claude Desktop
   does not.
 - **Agents working in this repository** are already connected: ` + "`" + `.mcp.json` + "`" + `
@@ -137,7 +137,7 @@ What an agent does to answer "does my app work on Windows?", each a tool call:
    clone that answers in seconds. Without one, ` + "`" + `install: true` + "`" + ` returns a job id,
    and ` + "`" + `status` + "`" + ` with that id (in ` + "`" + `args` + "`" + `) says when it is done; it pulls the golden
    image from the [private cache](using.html#the-private-r2-cache) when
-   ` + "`" + `IRGO_GOLDEN_URL` + "`" + ` and ` + "`" + `IRGO_GOLDEN_TOKEN` + "`" + ` are set, or installs Windows
+   ` + "`" + `UTM_VM_GOLDEN_URL` + "`" + ` and ` + "`" + `UTM_VM_GOLDEN_TOKEN` + "`" + ` are set, or installs Windows
    (about 45 minutes, once; ` + "`" + `iso-create` + "`" + ` with ` + "`" + `fetch: true` + "`" + ` first).
 3. Build the app with ` + "`" + `GOOS=windows GOARCH=arm64 CGO_ENABLED=0 go build -o app.exe` + "`" + `.
 4. ` + "`" + `app-create` + "`" + ` with ` + "`" + `vm: "agent1"` + "`" + `, ` + "`" + `gui: true` + "`" + ` for a window, and ` + "`" + `args: ["/path/to/app.exe"]` + "`" + `:
@@ -149,7 +149,7 @@ What an agent does to answer "does my app work on Windows?", each a tool call:
 ## What the agent is told
 
 The server sends this with its initialize response, so a connected agent has
-it before its first call. Captured from ` + "`" + `irgo-winvm mcp -h` + "`" + `:
+it before its first call. Captured from ` + "`" + `utm-vm mcp -h` + "`" + `:
 
 ` + "```" + `text
 ` + instructions + `
@@ -251,7 +251,7 @@ work and return a job id immediately:
 
 ## Read the reference offline
 
-The server offers one resource, ` + "`" + `irgo-winvm://reference` + "`" + `: every command, flag
+The server offers one resource, ` + "`" + `utm-vm://reference` + "`" + `: every command, flag
 and default, generated from the running binary's own flag definitions. Read it
 before guessing at arguments.
 
@@ -264,7 +264,7 @@ document. A link is better than a stale answer.
 
 ## Serve over HTTP
 
-` + "`" + `irgo-winvm mcp -http 127.0.0.1:8129` + "`" + ` serves the same tools over Streamable HTTP
+` + "`" + `utm-vm mcp -http 127.0.0.1:8129` + "`" + ` serves the same tools over Streamable HTTP
 instead of stdin and stdout.
 
 > [!WARNING]
@@ -276,7 +276,7 @@ instead of stdin and stdout.
 |---|---|
 | a loopback address | serves on this machine only |
 | a bare port, such as ` + "`" + `:8129` + "`" + ` | resolved to ` + "`" + `127.0.0.1:8129` + "`" + `. A port means this machine, not every interface |
-| any other address | refused, unless you also pass ` + "`" + `-allow-remote` + "`" + ` **and** set ` + "`" + `IRGO_WINVM_TOKEN` + "`" + ` |
+| any other address | refused, unless you also pass ` + "`" + `-allow-remote` + "`" + ` **and** set ` + "`" + `UTM_VM_TOKEN` + "`" + ` |
 
 Off loopback, the token is mandatory: a server that would start unauthenticated
 is refused, not warned about. Clients send it as a bearer token, and it is

@@ -161,7 +161,7 @@ func isoExtractCABWithLibarchive(cab []byte) ([]byte, error) {
 		return nil, fmt.Errorf("bsdtar not found; it ships with macOS at /usr/bin/bsdtar")
 	}
 	bsdtar := tar.Path
-	dir, err := os.MkdirTemp("", "irgo-catalog-*")
+	dir, err := os.MkdirTemp("", "utmvm-catalog-*")
 	if err != nil {
 		return nil, err
 	}

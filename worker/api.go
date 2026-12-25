@@ -28,7 +28,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 // Store is the part of an R2 bucket the API uses. Get returns ok=false for a
@@ -160,7 +160,7 @@ func (env Env) authorized(w http.ResponseWriter, r *http.Request, scope wire.Sco
 		matches = namedMatch(want, got) != ""
 	}
 	if !ok || !matches {
-		w.Header().Set("WWW-Authenticate", `Bearer realm="irgo-windows-vm"`)
+		w.Header().Set("WWW-Authenticate", `Bearer realm="utm-vm"`)
 		fail(w, wire.CodeUnauthorized, "refused: no valid bearer token")
 		return false
 	}
@@ -184,7 +184,7 @@ func (env Env) authorizedPage(w http.ResponseWriter, r *http.Request, scope wire
 		_, got, ok = r.BasicAuth()
 	}
 	if !ok || !tokenMatches(got, want) {
-		w.Header().Set("WWW-Authenticate", `Basic realm="irgo-windows-vm ledger", charset="UTF-8"`)
+		w.Header().Set("WWW-Authenticate", `Basic realm="utm-vm ledger", charset="UTF-8"`)
 		fail(w, wire.CodeUnauthorized, "refused: no valid token")
 		return false
 	}

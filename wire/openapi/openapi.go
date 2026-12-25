@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 type obj = map[string]any
@@ -53,7 +53,7 @@ func Document() ([]byte, error) {
 	doc := obj{
 		"openapi": "3.1.0",
 		"info": obj{
-			"title":   "irgo-windows-vm Worker",
+			"title":   "utm-vm Worker",
 			"version": wire.APIVersion,
 			"description": "The Cloudflare Worker's API: live glaze status and the private golden image. " +
 				"Generated from the route table in wire/routes.go, the same table the Worker routes by and the clients build URLs from. " +
@@ -82,7 +82,7 @@ func (g gen) operation(r wire.Route) obj {
 		"x-scope":     string(r.Scope),
 	}
 	if len(r.Commands) > 0 {
-		op["x-irgo-winvm-commands"] = r.Commands
+		op["x-utm-vm-commands"] = r.Commands
 	}
 	if r.Scope == wire.ScopeNone {
 		op["security"] = []any{}

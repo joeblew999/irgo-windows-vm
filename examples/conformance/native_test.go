@@ -31,7 +31,7 @@ func TestClipboard(t *testing.T) {
 		})
 	}
 	// Distinct per run, so a stale value from an earlier run cannot pass.
-	canary := fmt.Sprintf("irgo-conformance-%d-%d", os.Getpid(), time.Now().UnixNano())
+	canary := fmt.Sprintf("utmvm-conformance-%d-%d", os.Getpid(), time.Now().UnixNano())
 	require(t, "clipboard", clipboard.WriteText(canary), "clipboard.WriteText")
 	got, err := clipboard.ReadText()
 	require(t, "clipboard", err, "clipboard.ReadText")
@@ -44,7 +44,7 @@ func TestClipboard(t *testing.T) {
 // OS honoured it cannot be seen from inside a process; the call reaching the
 // backend and succeeding can.
 func TestPowerPreventSleep(t *testing.T) {
-	tok, err := power.PreventSleep("irgo conformance test")
+	tok, err := power.PreventSleep("utm-vm conformance test")
 	require(t, "power", err, "power.PreventSleep")
 	if tok == nil {
 		t.Fatal("power.PreventSleep returned no token and no error")
@@ -59,7 +59,7 @@ func TestPowerPreventSleep(t *testing.T) {
 func TestSingleInstance(t *testing.T) {
 	// Per process, so a glaze-all left running, or a concurrent run, cannot
 	// hold it.
-	id := fmt.Sprintf("irgo-conformance-%d", os.Getpid())
+	id := fmt.Sprintf("utmvm-conformance-%d", os.Getpid())
 	got := make(chan []string, 1)
 	first, err := singleinstance.Acquire(id, singleinstance.Options{
 		OnMessage: func(args []string) {

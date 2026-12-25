@@ -8,7 +8,7 @@ has_children: true
 
 One job per page, for someone who has made a first VM in
 [Getting started](getting-started.md). Every command is the installed
-`irgo-winvm`; a `mise run` command is run in a checkout of this repository.
+`utm-vm`; a `mise run` command is run in a checkout of this repository.
 
 | Guide | Read it to |
 |---|---|

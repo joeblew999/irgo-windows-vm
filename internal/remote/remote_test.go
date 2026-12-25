@@ -18,9 +18,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/joeblew999/irgo-windows-vm/internal/command"
-	"github.com/joeblew999/irgo-windows-vm/internal/ledger"
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/internal/command"
+	"github.com/joeblew999/utm-vm/internal/ledger"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 // fakeWorker is the Worker's job queue, as much of it as the client and the
@@ -216,9 +216,9 @@ func TestClientClassifiesRefusals(t *testing.T) {
 
 func TestFromEnvNamesWhatIsMissing(t *testing.T) {
 	t.Setenv(wire.EnvRemoteURL, "")
-	t.Setenv("IRGO_REMOTE_TOKEN", "")
+	t.Setenv("UTM_VM_REMOTE_TOKEN", "")
 	_, err := FromEnv(wire.ScopeJobs)
-	if !errors.Is(err, ErrConfig) || !strings.Contains(err.Error(), wire.EnvRemoteURL) || !strings.Contains(err.Error(), "IRGO_REMOTE_TOKEN") {
+	if !errors.Is(err, ErrConfig) || !strings.Contains(err.Error(), wire.EnvRemoteURL) || !strings.Contains(err.Error(), "UTM_VM_REMOTE_TOKEN") {
 		t.Fatalf("FromEnv with nothing set: %v", err)
 	}
 }

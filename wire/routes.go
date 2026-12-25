@@ -14,7 +14,7 @@
 //
 // It is a package of the root module rather than a module of its own: a
 // replace directive in the root go.mod would break the documented
-// `go install …/cmd/irgo-winvm@latest`, which refuses a module with one.
+// `go install …/cmd/utm-vm@latest`, which refuses a module with one.
 // worker/ reaches it through a replace in its own go.mod, which nothing
 // installs.
 package wire
@@ -80,7 +80,7 @@ type Route struct {
 	// NeedLength) are added by Errs, not listed here.
 	Errors []Code
 
-	// Commands are the irgo-winvm commands that call this route, so their MCP
+	// Commands are the utm-vm commands that call this route, so their MCP
 	// tools can name it (internal/mcpserver) instead of restating it.
 	Commands []string
 }

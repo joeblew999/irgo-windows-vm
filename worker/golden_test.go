@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 var goldenVars = map[string]string{varGoldenToken: "gold", varGoldenPushToken: "push"}

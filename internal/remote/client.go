@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/joeblew999/irgo-windows-vm/internal/workerclient"
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/internal/workerclient"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 // Client is workerclient's, for the queue's routes, with each refusal
@@ -30,9 +30,9 @@ func NewClient(origin string, tokens map[wire.Scope]string) *Client {
 	return &Client{URL: strings.TrimSuffix(origin, "/"), wc: workerclient.New(origin, tokens)}
 }
 
-// FromEnv is a client from IRGO_REMOTE_URL and the token of scope (its
-// variable is wire's: IRGO_REMOTE_TOKEN for a caller, IRGO_REMOTE_RUNNER_TOKEN
-// for the Mac), plus IRGO_REMOTE_ADMIN_TOKEN when it is set. A missing one is
+// FromEnv is a client from UTM_VM_REMOTE_URL and the token of scope (its
+// variable is wire's: UTM_VM_REMOTE_TOKEN for a caller, UTM_VM_REMOTE_RUNNER_TOKEN
+// for the Mac), plus UTM_VM_REMOTE_ADMIN_TOKEN when it is set. A missing one is
 // ErrConfig, naming every variable that is missing.
 func FromEnv(scope wire.Scope) (*Client, error) {
 	info, _ := scope.Info()

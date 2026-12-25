@@ -15,7 +15,7 @@
 //	mise run glaze:windows                       # the same binary, cross-compiled, on the VM
 //
 // On Windows the suite is compiled with `go test -c` and the .test.exe is run
-// in the VM's desktop session by `irgo-winvm app-create -gui`, with
+// in the VM's desktop session by `utm-vm app-create -gui`, with
 // -test.v=test2json; internal/glazecheck turns what it printed into test2json
 // events on the host and records every test's result. Nothing greps for FAIL.
 //

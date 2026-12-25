@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/crgimenes/glaze"
-	"github.com/joeblew999/irgo-windows-vm/examples/shots"
+	"github.com/joeblew999/utm-vm/examples/shots"
 )
 
 // Screenshots.
@@ -98,6 +98,6 @@ func record(t *testing.T, r shots.Taken) {
 func labelled(t *testing.T) func(glaze.WebView) {
 	return func(w glaze.WebView) {
 		w.SetHtml(`<!doctype html><html><body style="font:16px -apple-system,Segoe UI,sans-serif;margin:24px">` +
-			`<h2 style="margin:0 0 8px">` + t.Name() + `</h2><p>irgo conformance suite</p></body></html>`)
+			`<h2 style="margin:0 0 8px">` + t.Name() + `</h2><p>utm-vm conformance suite</p></body></html>`)
 	}
 }

@@ -6,8 +6,8 @@
 // It never decides anything and never fails a command. An event is appended
 // to a spool file under the runtime directory first, which is instant and
 // works offline, then sent in the background; whatever could not be sent
-// stays spooled and goes with the next flush. Off unless IRGO_LEDGER_URL and
-// IRGO_LEDGER_TOKEN are both set.
+// stays spooled and goes with the next flush. Off unless UTM_VM_LEDGER_URL and
+// UTM_VM_LEDGER_TOKEN are both set.
 //
 // From anywhere in the tool (the lease code in utmvm included):
 //
@@ -33,8 +33,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/joeblew999/irgo-windows-vm/internal/workerclient"
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/internal/workerclient"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 // Type is what happened. An Op pairs the types that open work with those
@@ -110,12 +110,12 @@ func New(cfg Config) *Client {
 	return &Client{cfg: cfg, id: newIdentity(cfg.Dir)}
 }
 
-// FromEnv is New from IRGO_LEDGER_URL and IRGO_LEDGER_TOKEN, spooling under
+// FromEnv is New from UTM_VM_LEDGER_URL and UTM_VM_LEDGER_TOKEN, spooling under
 // dir/ledger. Nil, so off, unless both are set.
 func FromEnv(dir, version string) *Client {
 	return New(Config{
-		URL:     os.Getenv("IRGO_LEDGER_URL"),
-		Token:   os.Getenv("IRGO_LEDGER_TOKEN"),
+		URL:     os.Getenv("UTM_VM_LEDGER_URL"),
+		Token:   os.Getenv("UTM_VM_LEDGER_TOKEN"),
 		Dir:     filepath.Join(dir, "ledger"),
 		Version: version,
 	})

@@ -1,6 +1,6 @@
 // Package remote drives a Mac somewhere else: the client side of the
-// Worker's job queue, for `irgo-winvm remote-*` on any OS, and the loop
-// `irgo-winvm serve` runs on a Mac to take jobs from it. The requests are
+// Worker's job queue, for `utm-vm remote-*` on any OS, and the loop
+// `utm-vm serve` runs on a Mac to take jobs from it. The requests are
 // internal/workerclient's, built from wire's route table; this package waits,
 // prints, checks and maps outcomes onto the tool's exit codes.
 //
@@ -17,12 +17,12 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/joeblew999/irgo-windows-vm/internal/command"
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/internal/command"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 // GuideURL is the page that says how to set the remote up and use it.
-const GuideURL = "https://joeblew999.github.io/irgo-windows-vm/agents.html#from-another-machine-linux-windows-github"
+const GuideURL = "https://joeblew999.github.io/utm-vm/agents.html#from-another-machine-linux-windows-github"
 
 // The types are wire's: what the routes send and answer.
 type (
@@ -93,7 +93,7 @@ func (e *JobError) Error() string {
 
 // Errors the client classifies, so the CLI can map them to exit codes.
 var (
-	// ErrConfig is IRGO_REMOTE_URL or a token missing.
+	// ErrConfig is UTM_VM_REMOTE_URL or a token missing.
 	ErrConfig = errors.New("remote is not configured")
 	// ErrAuth is the Worker refusing the token, or not configured for it.
 	ErrAuth = errors.New("the Worker refused the token")

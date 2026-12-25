@@ -13,7 +13,7 @@
 //
 // Everything here needs a desktop session and a run loop, which is why this is
 // a glaze app rather than a console tool, and why it must be launched with
-// `irgo-winvm app-create -gui`. Under the QEMU guest agent alone it runs as
+// `utm-vm app-create -gui`. Under the QEMU guest agent alone it runs as
 // SYSTEM in session 0, where there is no window station and every windowed call
 // fails.
 //
@@ -180,7 +180,7 @@ func probeOpenURL() {
 	// launching a browser or touching the network. A directory is used rather
 	// than a file so the handler is the file manager on both platforms and
 	// nothing is left open that a user has to dismiss.
-	dir, err := os.MkdirTemp("", "irgo-openurl-*")
+	dir, err := os.MkdirTemp("", "utmvm-openurl-*")
 	if err != nil {
 		record("openurl.Open", err, "")
 		record("openurl.Reveal", err, "")
@@ -247,7 +247,7 @@ func probeFileDialog(w glaze.WebView) {
 	// part, not the user's eventual click.
 	done := make(chan error, 1)
 	go func() {
-		_, err := w.OpenFile(glaze.FileDialogOptions{Title: "irgo probe (will close itself)"})
+		_, err := w.OpenFile(glaze.FileDialogOptions{Title: "utm-vm probe (will close itself)"})
 		done <- err
 	}()
 	select {

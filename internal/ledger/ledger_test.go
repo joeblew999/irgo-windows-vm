@@ -125,13 +125,13 @@ func spooled(t *testing.T, c *Client) int {
 }
 
 func TestOffWhenUnset(t *testing.T) {
-	t.Setenv("IRGO_LEDGER_URL", "")
-	t.Setenv("IRGO_LEDGER_TOKEN", "x")
+	t.Setenv("UTM_VM_LEDGER_URL", "")
+	t.Setenv("UTM_VM_LEDGER_TOKEN", "x")
 	if c := FromEnv(t.TempDir(), "v"); c != nil {
 		t.Fatal("FromEnv with no URL returned a Client")
 	}
-	t.Setenv("IRGO_LEDGER_URL", "http://x")
-	t.Setenv("IRGO_LEDGER_TOKEN", "")
+	t.Setenv("UTM_VM_LEDGER_URL", "http://x")
+	t.Setenv("UTM_VM_LEDGER_TOKEN", "")
 	if c := FromEnv(t.TempDir(), "v"); c != nil {
 		t.Fatal("FromEnv with no token returned a Client")
 	}
@@ -340,16 +340,16 @@ func TestRepoOf(t *testing.T) {
 	root := t.TempDir()
 	repo := filepath.Join(root, "proj")
 	_ = os.MkdirAll(filepath.Join(repo, ".git", "worktrees", "wt"), 0o755)
-	_ = os.WriteFile(filepath.Join(repo, ".git", "config"), []byte("[remote \"origin\"]\n\turl = git@github.com:joeblew999/irgo-windows-vm.git\n"), 0o644)
+	_ = os.WriteFile(filepath.Join(repo, ".git", "config"), []byte("[remote \"origin\"]\n\turl = git@github.com:joeblew999/utm-vm.git\n"), 0o644)
 	sub := filepath.Join(repo, "a", "b")
 	_ = os.MkdirAll(sub, 0o755)
-	if got := repoOf(sub); got != "joeblew999/irgo-windows-vm" {
+	if got := repoOf(sub); got != "joeblew999/utm-vm" {
 		t.Errorf("repoOf(subdir) = %q", got)
 	}
 	wt := filepath.Join(root, "elsewhere", "wt")
 	_ = os.MkdirAll(wt, 0o755)
 	_ = os.WriteFile(filepath.Join(wt, ".git"), []byte("gitdir: "+filepath.Join(repo, ".git", "worktrees", "wt")+"\n"), 0o644)
-	if got := repoOf(wt); got != "joeblew999/irgo-windows-vm" {
+	if got := repoOf(wt); got != "joeblew999/utm-vm" {
 		t.Errorf("repoOf(worktree) = %q, want the repository's name", got)
 	}
 	_ = os.Remove(filepath.Join(repo, ".git", "config"))

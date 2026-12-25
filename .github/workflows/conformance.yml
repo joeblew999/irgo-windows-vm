@@ -2,7 +2,7 @@
 # own macOS and Windows ARM64 machines, on every push and pull request.
 #
 # It is the same suite, run the same way, as `mise run glaze:mac` on a desk and
-# `mise run glaze:windows` on the VM: `irgo-winvm glaze-check` compiles it with
+# `mise run glaze:windows` on the VM: `utm-vm glaze-check` compiles it with
 # `go test -c`, runs the binary with -test.v=test2json, converts the output
 # with `go tool test2json`, and records every test. Nothing here reimplements
 # that; the job only runs it and keeps what it wrote.
@@ -104,7 +104,7 @@ jobs:
         run: .github/scripts/runner-desktop.ps1 -Clear
       - if: runner.os == 'Windows'
         shell: bash
-        run: go run ./cmd/irgo-winvm glaze-check
+        run: go run ./cmd/utm-vm glaze-check
       # What was on the desktop when the suite ended, for a failure's record.
       - if: always() && runner.os == 'Windows'
         name: the desktop after the suite
@@ -131,7 +131,7 @@ jobs:
           if [ -d "docs/screens/conformance/$target" ]; then
             cp -R "docs/screens/conformance/$target" conformance-results/screens/conformance/
           fi
-          cp "$HOME/Library/Application Support/irgo-winvm/logs/"glaze-* conformance-results/
+          cp "$HOME/Library/Application Support/utm-vm/logs/"glaze-* conformance-results/
       - if: always()
         uses: actions/upload-artifact@v7.0.1
         with:
@@ -160,4 +160,4 @@ jobs:
           GLAZE_STATUS_TOKEN: ${{ secrets.GLAZE_STATUS_TOKEN }}
         run: |
           target=mac; [ "$RUNNER_OS" = Windows ] && target=windows
-          go run ./cmd/irgo-winvm glaze-check -post "$target"
+          go run ./cmd/utm-vm glaze-check -post "$target"

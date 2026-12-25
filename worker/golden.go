@@ -20,7 +20,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 // Blobs is the golden bucket as the API uses it.

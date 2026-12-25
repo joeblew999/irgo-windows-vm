@@ -81,8 +81,8 @@ type Quota struct {
 	Bytes int64 `json:"bytes"` // held: each VM's private bytes or its reserve, whichever is more
 }
 
-// The quota every caller gets unless IRGO_WINVM_QUOTA_VMS or
-// IRGO_WINVM_QUOTA_GIB says otherwise. Two VMs: one to work in and one to try
+// The quota every caller gets unless UTM_VM_QUOTA_VMS or
+// UTM_VM_QUOTA_GIB says otherwise. Two VMs: one to work in and one to try
 // something in, which is what the agents on this Mac have asked for; a third
 // is usually a forgotten one. 16 GiB: two fresh clones hold 8 GiB, so each can
 // grow by another 4 before the owner has to delete one.
@@ -93,8 +93,8 @@ const (
 
 // Quota environment variables. 0 turns a limit off.
 const (
-	QuotaVMsEnv = "IRGO_WINVM_QUOTA_VMS"
-	QuotaGiBEnv = "IRGO_WINVM_QUOTA_GIB"
+	QuotaVMsEnv = "UTM_VM_QUOTA_VMS"
+	QuotaGiBEnv = "UTM_VM_QUOTA_GIB"
 )
 
 // QuotaFromEnv is the quota in force, and an error naming the variable when

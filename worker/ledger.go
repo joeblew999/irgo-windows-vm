@@ -22,7 +22,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 // Limits beyond wire's (wire.LedgerMaxBatch and the rest).

@@ -29,7 +29,7 @@ const (
 	// logFileName is one file, appended to. Not one per run: the interesting
 	// question is almost always "what happened before this", and hunting for
 	// the previous file is friction at exactly the wrong moment.
-	logFileName = "irgo-winvm.log"
+	logFileName = "utm-vm.log"
 
 	// logRotateBytes is when the file is moved aside. An unattended install
 	// writes a few hundred lines, so this is months of use.

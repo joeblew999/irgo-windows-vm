@@ -33,7 +33,7 @@
 //
 // # Where it writes
 //
-// Under the existing ~/Library/Application Support/irgo-winvm/, in jobs/. No
+// Under the existing ~/Library/Application Support/utm-vm/, in jobs/. No
 // new top-level path: there is one place things go, and a second one is a
 // second answer to where anything is.
 //

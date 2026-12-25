@@ -1,5 +1,5 @@
 # desktop-reset: put the VM's desktop back to nothing but the shell.
-# Pushed by `irgo-winvm` and run as the logged-in user IN THEIR SESSION, through
+# Pushed by `utm-vm` and run as the logged-in user IN THEIR SESSION, through
 # the same /it scheduled task app-create -gui uses. Not as SYSTEM: SYSTEM is in
 # session 0 and cannot see, let alone close, a window on dev's desktop.
 #
@@ -40,7 +40,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
-public static class IrgoDesk {
+public static class VmDesk {
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr p, IntPtr after, string c, string t);
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
@@ -100,7 +100,7 @@ function ProcName([uint32]$id) {
 
 # The windows this script is responsible for, labelled by kind.
 function Junk {
-  foreach ($w in [IrgoDesk]::Visible()) {
+  foreach ($w in [VmDesk]::Visible()) {
     $name = ProcName $w.Pid
     $kind = $null
     if ($w.Class -eq 'CabinetWClass') { $kind = 'explorer window' }
@@ -119,13 +119,13 @@ function Junk {
 # its own, which has the foreground, while Start stays open behind it —
 # measured 30 Sep 2026, a check by foreground said "not open" over an open Start.
 function StartPanes {
-  [IrgoDesk]::Shown() | Where-Object {
+  [VmDesk]::Shown() | Where-Object {
     $_.Class -eq 'Windows.UI.Core.CoreWindow' -and $startHosts -contains (ProcName $_.Pid)
   }
 }
 
 function Toasts {
-  [IrgoDesk]::Shown() | Where-Object {
+  [VmDesk]::Shown() | Where-Object {
     $_.Class -eq 'Windows.UI.Core.CoreWindow' -and (ProcName $_.Pid) -eq 'ShellExperienceHost'
   }
 }
@@ -143,10 +143,10 @@ if ($CheckOnly) {
   foreach ($j in $found) { $bad = $true; "OPEN: $($j.Kind) '$($j.Title)' ($($j.Proc) pid $($j.Pid))" }
   foreach ($w in @(Toasts)) { $bad = $true; "OPEN: a notification '$($w.Title)'" }
   foreach ($w in @(StartPanes)) { $bad = $true; "OPEN: the Start menu ($(ProcName $w.Pid))" }
-  if (-not [IrgoDesk]::TrayExists()) { $bad = $true; 'TASKBAR MISSING: no Shell_TrayWnd on this desktop' }
+  if (-not [VmDesk]::TrayExists()) { $bad = $true; 'TASKBAR MISSING: no Shell_TrayWnd on this desktop' }
   $shell = 'Shell_TrayWnd', 'Shell_SecondaryTrayWnd', 'Progman', 'WorkerW', 'DummyDWMListenerWindow',
     'EdgeUiInputTopWndClass', 'CASCADIA_HOSTING_WINDOW_CLASS', 'PseudoConsoleWindow', 'ConsoleWindowClass'
-  foreach ($w in @([IrgoDesk]::Shown() | Where-Object { $shell -notcontains $_.Class -and $immersive -notcontains (ProcName $_.Pid) })) {
+  foreach ($w in @([VmDesk]::Shown() | Where-Object { $shell -notcontains $_.Class -and $immersive -notcontains (ProcName $_.Pid) })) {
     $bad = $true
     "OPEN: '$($w.Title)' ($(ProcName $w.Pid), $($w.Class))"
   }
@@ -164,7 +164,7 @@ $promptHosts = @($found | Where-Object { $_.Kind -eq 'windows update prompt' -an
   Select-Object -ExpandProperty Pid -Unique)
 foreach ($id in $promptHosts) { Stop-Process -Id $id -Force }
 foreach ($j in ($found | Where-Object Kind -ne 'windows update prompt')) {
-  [void][IrgoDesk]::PostMessage($j.Hwnd, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)
+  [void][VmDesk]::PostMessage($j.Hwnd, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)
 }
 
 # Up to 10 s for them to go; Explorer answers at once.
@@ -230,7 +230,7 @@ if (StartPanes) {
 }
 # FindWindow, not the visible list: while the update prompt was up the taskbar
 # was drawn on the screen and reported not visible.
-if (-not [IrgoDesk]::TrayExists()) {
+if (-not [VmDesk]::TrayExists()) {
   $bad = $true
   'TASKBAR MISSING: no Shell_TrayWnd on this desktop (explorer.exe is not running as the shell)'
 }
@@ -240,7 +240,7 @@ if (-not [IrgoDesk]::TrayExists()) {
 # purpose). The shell's own windows and this script's console are left out.
 $shell = 'Shell_TrayWnd', 'Shell_SecondaryTrayWnd', 'Progman', 'WorkerW', 'DummyDWMListenerWindow',
   'EdgeUiInputTopWndClass', 'CASCADIA_HOSTING_WINDOW_CLASS', 'PseudoConsoleWindow', 'ConsoleWindowClass'
-$other = @([IrgoDesk]::Shown() | Where-Object { $shell -notcontains $_.Class -and $immersive -notcontains (ProcName $_.Pid) })
+$other = @([VmDesk]::Shown() | Where-Object { $shell -notcontains $_.Class -and $immersive -notcontains (ProcName $_.Pid) })
 if ($other) {
   'other windows: ' + (($other | ForEach-Object { "'$($_.Title)' ($(ProcName $_.Pid), $($_.Class))" }) -join ', ')
 } else {

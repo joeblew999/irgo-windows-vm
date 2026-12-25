@@ -2,7 +2,7 @@
 // glaze and native: conformance, the test suite glaze-check runs, and
 // glaze-all, the demo you drive by hand. Separate module so glaze and native
 // stay out of the VM tooling's dependency graph.
-module github.com/joeblew999/irgo-windows-vm/examples
+module github.com/joeblew999/utm-vm/examples
 
 go 1.27.1
 

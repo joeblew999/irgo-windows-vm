@@ -2,7 +2,7 @@ package main
 
 // The remote job queue (wire/jobs.go has its routes): a developer, an agent
 // or a workflow on any OS submits a Windows binary, a Mac running
-// `irgo-winvm serve` takes it, runs it on a fresh clone of the golden image,
+// `utm-vm serve` takes it, runs it on a fresh clone of the golden image,
 // and sends the result back. The Mac only connects out, to here.
 //
 // Every live job is in one small object, jobs/index.json, changed only by a
@@ -27,7 +27,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 const (

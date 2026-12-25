@@ -403,7 +403,7 @@ func TestWriteVMsFile(t *testing.T) {
 // cases fail.
 func TestPublicOwner(t *testing.T) {
 	for in, want := range map[string]string{
-		"apple@apples-macbook-pro:irgo-windows-vm":        "irgo-windows-vm",
+		"apple@apples-macbook-pro:utm-vm":                 "utm-vm",
 		"claude-code/apple@apples-macbook-pro:claude-rig": "claude-code/claude-rig",
 		"claude-rig":          "claude-rig",
 		"remote:agent-x/0123": "remote:agent-x/0123",

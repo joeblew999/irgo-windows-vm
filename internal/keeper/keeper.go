@@ -1,4 +1,4 @@
-// Package keeper is the loop `irgo-winvm keeper` runs on a Mac, under
+// Package keeper is the loop `utm-vm keeper` runs on a Mac, under
 // pitchfork: each pass it keeps the Mac awake while a VM runs, starts again a
 // VM marked keep-running that has stopped, and writes the VMs down for
 // claude-rig, whose report to fleet-api carries them

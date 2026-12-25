@@ -1,4 +1,4 @@
-// Command worker is the Cloudflare Worker for irgo-windows-vm: the site as
+// Command worker is the Cloudflare Worker for utm-vm: the site as
 // static assets, the live glaze status, and the private golden image's only
 // way in and out. Built for Wasm (mise run worker:wasm) it runs on Workers;
 // built for the host, as go:check does, workers.Serve starts a plain HTTP

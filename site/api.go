@@ -20,7 +20,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 // generateAPI renders the route table as markdown.
@@ -29,7 +29,7 @@ func generateAPI() []byte {
 	b.WriteString("# Worker API\n\n")
 	b.WriteString("Every endpoint of the Cloudflare Worker (`worker/`), generated from the route table in\n")
 	b.WriteString("`wire/routes.go` each time the site is built. The Worker routes by that table and enforces\n")
-	b.WriteString("each route's token and size limit from it, and `irgo-winvm` builds every request from it,\n")
+	b.WriteString("each route's token and size limit from it, and `utm-vm` builds every request from it,\n")
 	b.WriteString("so this page, the Worker and its clients cannot disagree. The same table, as OpenAPI 3.1,\n")
 	b.WriteString("is served by the Worker at `" + wire.MustFind(wire.RouteOpenAPI).Path + "`.\n\n")
 	b.WriteString("How the Worker is built and deployed, and how to add a route, is in\n")
@@ -85,7 +85,7 @@ func generateAPI() []byte {
 			fmt.Fprintf(&b, "- **Errors:** %s\n", strings.Join(errs, ", "))
 		}
 		if len(r.Commands) > 0 {
-			fmt.Fprintf(&b, "- **Called by:** `irgo-winvm %s`\n", strings.Join(r.Commands, "`, `irgo-winvm "))
+			fmt.Fprintf(&b, "- **Called by:** `utm-vm %s`\n", strings.Join(r.Commands, "`, `utm-vm "))
 		}
 		b.WriteString("\n")
 	}

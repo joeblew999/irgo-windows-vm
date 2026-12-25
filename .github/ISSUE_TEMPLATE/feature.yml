@@ -1,8 +1,8 @@
-# Each field's label is a heading in the issue body, and `irgo-winvm report
+# Each field's label is a heading in the issue body, and `utm-vm report
 # -issue feature` prints the same headings for agents filing with gh.
-# cmd/irgo-winvm/issue_test.go fails if the two disagree.
+# cmd/utm-vm/issue_test.go fails if the two disagree.
 name: Feature request
-description: Your repository needs irgo-winvm to do something it does not.
+description: Your repository needs utm-vm to do something it does not.
 title: "[feature] "
 labels: ["feature", "needs-triage"]
 body:
@@ -10,7 +10,7 @@ body:
     attributes:
       value: |
         Say what your repository is trying to get done, not only the flag you want: the
-        right change is often a different one. **Agents:** `irgo-winvm report -issue feature > body.md`,
+        right change is often a different one. **Agents:** `utm-vm report -issue feature > body.md`,
         then `gh issue create --body-file body.md`.
   - type: input
     id: reporter
@@ -54,7 +54,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: irgo-winvm version
-      description: The output of `irgo-winvm version`.
+      label: utm-vm version
+      description: The output of `utm-vm version`.
     validations:
       required: true

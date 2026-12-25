@@ -11,8 +11,8 @@ import (
 
 // goldenEnv is every variable R2ConfigFromEnv reads.
 var goldenEnv = []string{
-	"IRGO_GOLDEN_URL", "IRGO_GOLDEN_TOKEN", "IRGO_GOLDEN_PUSH_TOKEN",
-	"IRGO_R2_ACCOUNT_ID", "IRGO_R2_BUCKET", "IRGO_R2_ACCESS_KEY_ID", "IRGO_R2_SECRET_ACCESS_KEY", "IRGO_R2_API_TOKEN",
+	"UTM_VM_GOLDEN_URL", "UTM_VM_GOLDEN_TOKEN", "UTM_VM_GOLDEN_PUSH_TOKEN",
+	"UTM_VM_R2_ACCOUNT_ID", "UTM_VM_R2_BUCKET", "UTM_VM_R2_ACCESS_KEY_ID", "UTM_VM_R2_SECRET_ACCESS_KEY", "UTM_VM_R2_API_TOKEN",
 }
 
 func clearGoldenEnv(t *testing.T) {
@@ -21,20 +21,20 @@ func clearGoldenEnv(t *testing.T) {
 	}
 }
 
-// Without IRGO_GOLDEN_URL the S3 transport needs all five of its variables,
+// Without UTM_VM_GOLDEN_URL the S3 transport needs all five of its variables,
 // and every missing one is named at once.
 //
 // Negative control, run by hand: return on the first missing variable and the
 // count check fails.
 func TestR2ConfigFromEnvNamesEveryMissingVariable(t *testing.T) {
 	clearGoldenEnv(t)
-	t.Setenv("IRGO_R2_BUCKET", "b")
+	t.Setenv("UTM_VM_R2_BUCKET", "b")
 	_, err := R2ConfigFromEnv(false)
 	if !errors.Is(err, ErrR2NotConfigured) {
 		t.Fatalf("got %v", err)
 	}
 	for _, e := range r2Env {
-		if e.name != "IRGO_R2_BUCKET" && !strings.Contains(err.Error(), e.name) {
+		if e.name != "UTM_VM_R2_BUCKET" && !strings.Contains(err.Error(), e.name) {
 			t.Errorf("%s is missing and not named: %v", e.name, err)
 		}
 	}
@@ -47,8 +47,8 @@ func TestR2ConfigFromEnvNamesEveryMissingVariable(t *testing.T) {
 	}
 }
 
-// IRGO_GOLDEN_URL selects the Worker: a read token always, the write token
-// to change the bucket, the account and bucket only when IRGO_R2_API_TOKEN
+// UTM_VM_GOLDEN_URL selects the Worker: a read token always, the write token
+// to change the bucket, the account and bucket only when UTM_VM_R2_API_TOKEN
 // asks for the public-access check, and the tokens only over https or to
 // localhost.
 //
@@ -61,23 +61,23 @@ func TestR2ConfigFromEnvSelectsTheWorker(t *testing.T) {
 		write   bool
 		missing []string // named in the error; nil means accepted
 	}{
-		{"pull", map[string]string{"IRGO_GOLDEN_URL": "https://w.example.workers.dev", "IRGO_GOLDEN_TOKEN": "r"}, false, nil},
-		{"push without the write token", map[string]string{"IRGO_GOLDEN_URL": "https://w.example.workers.dev", "IRGO_GOLDEN_TOKEN": "r"},
-			true, []string{"IRGO_GOLDEN_PUSH_TOKEN"}},
-		{"no token at all", map[string]string{"IRGO_GOLDEN_URL": "https://w.example.workers.dev"},
-			true, []string{"IRGO_GOLDEN_TOKEN", "IRGO_GOLDEN_PUSH_TOKEN"}},
-		{"push", map[string]string{"IRGO_GOLDEN_URL": "https://w.example.workers.dev/", "IRGO_GOLDEN_TOKEN": "r", "IRGO_GOLDEN_PUSH_TOKEN": "p"}, true, nil},
-		{"the privacy check needs the bucket", map[string]string{"IRGO_GOLDEN_URL": "https://w.example.workers.dev",
-			"IRGO_GOLDEN_TOKEN": "r", "IRGO_R2_API_TOKEN": "a"}, false, []string{"IRGO_R2_ACCOUNT_ID", "IRGO_R2_BUCKET"}},
-		{"plain http elsewhere", map[string]string{"IRGO_GOLDEN_URL": "http://w.example.workers.dev", "IRGO_GOLDEN_TOKEN": "r"},
+		{"pull", map[string]string{"UTM_VM_GOLDEN_URL": "https://w.example.workers.dev", "UTM_VM_GOLDEN_TOKEN": "r"}, false, nil},
+		{"push without the write token", map[string]string{"UTM_VM_GOLDEN_URL": "https://w.example.workers.dev", "UTM_VM_GOLDEN_TOKEN": "r"},
+			true, []string{"UTM_VM_GOLDEN_PUSH_TOKEN"}},
+		{"no token at all", map[string]string{"UTM_VM_GOLDEN_URL": "https://w.example.workers.dev"},
+			true, []string{"UTM_VM_GOLDEN_TOKEN", "UTM_VM_GOLDEN_PUSH_TOKEN"}},
+		{"push", map[string]string{"UTM_VM_GOLDEN_URL": "https://w.example.workers.dev/", "UTM_VM_GOLDEN_TOKEN": "r", "UTM_VM_GOLDEN_PUSH_TOKEN": "p"}, true, nil},
+		{"the privacy check needs the bucket", map[string]string{"UTM_VM_GOLDEN_URL": "https://w.example.workers.dev",
+			"UTM_VM_GOLDEN_TOKEN": "r", "UTM_VM_R2_API_TOKEN": "a"}, false, []string{"UTM_VM_R2_ACCOUNT_ID", "UTM_VM_R2_BUCKET"}},
+		{"plain http elsewhere", map[string]string{"UTM_VM_GOLDEN_URL": "http://w.example.workers.dev", "UTM_VM_GOLDEN_TOKEN": "r"},
 			false, []string{"https"}},
-		{"a path", map[string]string{"IRGO_GOLDEN_URL": "https://w.example.workers.dev/api/golden", "IRGO_GOLDEN_TOKEN": "r"},
+		{"a path", map[string]string{"UTM_VM_GOLDEN_URL": "https://w.example.workers.dev/api/golden", "UTM_VM_GOLDEN_TOKEN": "r"},
 			false, []string{"not an origin"}},
-		{"wrangler dev", map[string]string{"IRGO_GOLDEN_URL": "http://localhost:8787", "IRGO_GOLDEN_TOKEN": "r"}, false, nil},
+		{"wrangler dev", map[string]string{"UTM_VM_GOLDEN_URL": "http://localhost:8787", "UTM_VM_GOLDEN_TOKEN": "r"}, false, nil},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			clearGoldenEnv(t)
-			t.Setenv("IRGO_R2_ACCESS_KEY_ID", "") // S3's variables are not asked for
+			t.Setenv("UTM_VM_R2_ACCESS_KEY_ID", "") // S3's variables are not asked for
 			for k, v := range c.env {
 				t.Setenv(k, v)
 			}
@@ -96,14 +96,14 @@ func TestR2ConfigFromEnvSelectsTheWorker(t *testing.T) {
 					t.Errorf("%q is not in %v", m, err)
 				}
 			}
-			if strings.Contains(err.Error(), "IRGO_R2_ACCESS_KEY_ID") {
+			if strings.Contains(err.Error(), "UTM_VM_R2_ACCESS_KEY_ID") {
 				t.Errorf("the Worker transport asked for S3 keys: %v", err)
 			}
 		})
 	}
 }
 
-// Through the Worker without IRGO_R2_API_TOKEN nothing is asked of the
+// Through the Worker without UTM_VM_R2_API_TOKEN nothing is asked of the
 // Cloudflare API, and the output says the bucket's own public routes were not
 // checked rather than that it is private.
 //

@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/joeblew999/irgo-windows-vm/wire/openapi"
+	"github.com/joeblew999/utm-vm/wire/openapi"
 )
 
 func main() {

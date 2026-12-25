@@ -1,10 +1,10 @@
-# Each field's label is a heading in the issue body, and `irgo-winvm report
+# Each field's label is a heading in the issue body, and `utm-vm report
 # -issue bug` prints the same headings for agents filing with gh, which cannot
-# fill a form. cmd/irgo-winvm/issue_test.go fails if the two disagree, so
+# fill a form. cmd/utm-vm/issue_test.go fails if the two disagree, so
 # rename a label in both places. Keep the layout below (two-space list items,
 # label at six spaces): that test reads it without a YAML parser.
 name: Bug report
-description: irgo-winvm did the wrong thing. Not for bugs in glaze, native or UTM.
+description: utm-vm did the wrong thing. Not for bugs in glaze, native or UTM.
 title: "[bug] "
 labels: ["bug", "needs-triage"]
 body:
@@ -12,13 +12,13 @@ body:
     attributes:
       value: |
         **Is it ours?** A bug in glaze, native or UTM is fixed there, not here. Check
-        [docs/reference/upstream.md](https://github.com/joeblew999/irgo-windows-vm/blob/main/docs/reference/upstream.md)
+        [docs/reference/upstream.md](https://github.com/joeblew999/utm-vm/blob/main/docs/reference/upstream.md)
         first, and use the *Upstream bug triage* form if it is theirs.
 
-        **Agents:** forms are web-only. Run `irgo-winvm report -issue bug > body.md`, fill
+        **Agents:** forms are web-only. Run `utm-vm report -issue bug > body.md`, fill
         it in, and file with `gh issue create --body-file body.md` (the exact command
         is at the top of that file and in
-        [For agents](https://joeblew999.github.io/irgo-windows-vm/agents.html#reporting-issues)).
+        [For agents](https://joeblew999.github.io/utm-vm/agents.html#reporting-issues)).
   - type: input
     id: reporter
     attributes:
@@ -68,7 +68,7 @@ body:
     id: report
     attributes:
       label: Diagnostic report
-      description: Paste the output of `irgo-winvm report`, run right after the failure (it is markdown; it renders). Read it first.
+      description: Paste the output of `utm-vm report`, run right after the failure (it is markdown; it renders). Read it first.
     validations:
       required: true
   - type: checkboxes

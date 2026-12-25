@@ -2,7 +2,7 @@
 // so the markdown stack stays out of the graph of whatever project uses it,
 // and so it can move to its own repository: nothing here imports the
 // repository it currently lives in.
-module github.com/joeblew999/irgo-windows-vm/docsite
+module github.com/joeblew999/utm-vm/docsite
 
 go 1.27.1
 

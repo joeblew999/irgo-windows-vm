@@ -26,7 +26,7 @@
 //     whether there is a desktop, dev's own policies, a WebView2 window
 //     rendering, and a picture of each setting as Windows itself reports it.
 //
-// `irgo-winvm vm-check` builds it with `go test -c` for windows/arm64, runs
+// `utm-vm vm-check` builds it with `go test -c` for windows/arm64, runs
 // both parts with -test.v=test2json, and internal/glazecheck records every
 // test in docs/VM-STATUS.md. A test run in the wrong place skips and says
 // where it belongs, so running the binary by hand misleads nobody.

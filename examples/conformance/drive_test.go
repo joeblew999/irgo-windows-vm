@@ -15,7 +15,7 @@ import (
 	"time"
 
 	"github.com/crgimenes/native/input"
-	"github.com/joeblew999/irgo-windows-vm/examples/drive"
+	"github.com/joeblew999/utm-vm/examples/drive"
 )
 
 // Interaction: a glaze app driven the way a user drives it, through
@@ -67,7 +67,7 @@ for (var i = 1; i <= 60; i++) {
 func serveApp(name string) {
 	switch name {
 	case formApp:
-		drive.Serve(drive.Page{Title: "irgo conformance: driven app", HTML: formHTML, Width: 480, Height: 360})
+		drive.Serve(drive.Page{Title: "utm-vm conformance: driven app", HTML: formHTML, Width: 480, Height: 360})
 	default:
 		fmt.Fprintf(os.Stderr, "no drive app named %q\n", name)
 		os.Exit(2)

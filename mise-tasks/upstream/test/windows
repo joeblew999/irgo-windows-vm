@@ -20,7 +20,7 @@ fail=0
 for exe in "$out"/*.test.exe; do
   [ -e "$exe" ] || continue   # packages without tests produce no binary
   echo "=== $(basename "$exe")"
-  if ! irgo-winvm app-create -gui "$exe" -- -test.v -test.timeout 300s; then
+  if ! utm-vm app-create -gui "$exe" -- -test.v -test.timeout 300s; then
     echo "FAILED: $(basename "$exe")"; fail=1
   fi
 done

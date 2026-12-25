@@ -190,7 +190,7 @@ func VMCreate(opts VMCreateOptions, log func(string)) (VMCreateResult, error) {
 				say("          no golden image (%s) — falling back to a full install from the ISO.", GoldenVMName)
 				say("          To make every later VM take seconds instead: install one under a throwaway")
 				say("          name (vm-create -vm g1 -install), then vm-golden-create -vm g1. Or set")
-				say("          IRGO_GOLDEN_URL and IRGO_GOLDEN_TOKEN to pull one from your private cache.")
+				say("          UTM_VM_GOLDEN_URL and UTM_VM_GOLDEN_TOKEN to pull one from your private cache.")
 			}
 		}
 	}
@@ -220,7 +220,7 @@ func VMCreate(opts VMCreateOptions, log func(string)) (VMCreateResult, error) {
 	}
 	if _, sErr := os.Stat(iso); sErr != nil {
 		return res, stage("the Windows media", false, "", fmt.Errorf(
-			"no media at %s\n  AppCreate `irgo-winvm iso-create` first", Home(ISODir())))
+			"no media at %s\n  AppCreate `utm-vm iso-create` first", Home(ISODir())))
 	}
 	_ = stage("the Windows media", true, filepath.Base(iso), nil)
 	res.ISO = iso
@@ -561,7 +561,7 @@ func createSparse(path string, size int64) error {
 //     copies BSD flags — measured), and later deletes the ISO when the medium
 //     is ejected, which an immutable file refuses. A clone is its own inode,
 //     and its flag is cleared here.
-//   - The link never survived anyway: irgo-win11's install.iso has one link,
+//   - The link never survived anyway: the first Windows VM's install.iso has one link,
 //     a separate 5.26 GB copy (the .plans golden-image measurements).
 func cloneOrCopy(src, dst string) error {
 	if err := cloneFile(src, dst); err == nil {
@@ -835,7 +835,7 @@ func BuildPayload(imagePath string, opts PayloadOptions) error {
 	// autounattend.xml from a FAT removable disk and silently fell back to an
 	// interactive install; from a CD it applies. See isoBuildImage.
 
-	stage, err := os.MkdirTemp("", "irgo-winvm-payload-*")
+	stage, err := os.MkdirTemp("", "utm-vm-payload-*")
 	if err != nil {
 		return err
 	}
@@ -984,7 +984,7 @@ func RunInstall(opts InstallOptions) error {
 	// So the media is asked whether it needs driving, rather than assumed to.
 	// Asked of the media the bundle was made from, by inode. It was asked of
 	// the bundle's install.iso, a hardlink to the media — except that it had
-	// not been one on irgo-win11 (links=1, a separate 5 GB copy), and is not
+	// not been one on the first Windows VM (links=1, a separate 5 GB copy), and is not
 	// one now that UTM imports the bundle as a clone. A different inode made
 	// this answer "not self-booting", which is the answer that types at Setup.
 	media := opts.Media

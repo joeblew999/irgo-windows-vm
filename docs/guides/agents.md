@@ -7,7 +7,7 @@ parent: Guides
 # For agents
 
 An agent writing a Go desktop app on a Mac cannot otherwise find out whether it
-works on Windows. `irgo-winvm mcp` lets it ask, get an answer from a real
+works on Windows. `utm-vm mcp` lets it ask, get an answer from a real
 Windows guest, and see the screen when the answer is that the app hung.
 
 This page is for agents that **use** the tool, from any repository. An agent
@@ -16,15 +16,15 @@ changing this repository's code starts at [AGENTS.md](../../AGENTS.md) instead.
 ## Connect
 
 ```sh
-claude mcp add irgo-winvm -- irgo-winvm mcp
+claude mcp add utm-vm -- utm-vm mcp
 ```
 
-The [MCP guide](https://joeblew999.github.io/irgo-windows-vm/mcp.html) is the
+The [MCP guide](https://joeblew999.github.io/utm-vm/mcp.html) is the
 reference for everything the server offers: other clients, a typical session,
 every tool and its arguments, how failures and long-running jobs are reported,
 and the instructions the server sends a connected agent. It is captured from a
 live server at build time, so it cannot describe a tool that does not exist.
-`irgo-winvm mcp -h` prints the essentials.
+`utm-vm mcp -h` prints the essentials.
 
 Agents working **in this repository** are already connected: `.mcp.json`
 registers the server.
@@ -49,16 +49,16 @@ The Mac is shared: the owner, agents in this repository and agents from other
 repositories all use it at once ([how](using.md#sharing-one-mac)). The whole
 contract for an agent from another repository:
 
-1. Set `IRGO_WINVM_OWNER` (or pass `-owner`) to something that names you, or
+1. Set `UTM_VM_OWNER` (or pass `-owner`) to something that names you, or
    rely on the MCP client name.
-2. `irgo-winvm vm-create -vm <name>`: with a
+2. `utm-vm vm-create -vm <name>`: with a
    [golden image](using.md#the-golden-image), a clone in about 23 seconds.
    Exit 7 means no room: wait, or ask whoever `status` names. `capacity` says
    what holds the disk and memory, and how many more VMs fit; each owner may
    have 2 VMs holding 16 GiB unless the machine says otherwise.
 3. Pass `-vm <name>` to `app-create`, `vm-screen` and the rest. Leaving it out
    is refused with exit 2: the default VM is the machine owner's.
-4. `irgo-winvm vm-delete -vm <name> -force` when done. If you go away, a clone
+4. `utm-vm vm-delete -vm <name> -force` when done. If you go away, a clone
    idle for a day is removed by whoever runs `vm-reap -force`.
 
 ## SSH into your VM
@@ -66,14 +66,14 @@ contract for an agent from another repository:
 When your work drives a machine over SSH rather than running one `.exe`
 (installers, provisioning, a remote shell), turn SSH on in a VM you made. For
 a Linux machine, make the VM with
-`irgo-winvm vm-create -os linux -vm <name>` first: Ubuntu Server 24.04, a
+`utm-vm vm-create -os linux -vm <name>` first: Ubuntu Server 24.04, a
 clone of the Linux golden image in about 30 seconds when the Mac has one, and
 otherwise, with `-install`, about a minute from Ubuntu's cloud image, a job
 over MCP like any `-install` ([A Linux VM](using.md#a-linux-vm)). SSH is the only way to run anything in
 it: `app-create` is for Windows VMs.
 
 ```sh
-irgo-winvm vm-ssh-create -vm <name> -key ~/.ssh/id_ed25519.pub
+utm-vm vm-ssh-create -vm <name> -key ~/.ssh/id_ed25519.pub
 ```
 
 Its last line is the command to run, `ssh dev@<address>`, printed only after
@@ -91,7 +91,7 @@ of its own. What it changes in the guest, and its exit codes, are in
   it is an ordinary call, not a job, because the answer is the line it prints.
   If your client stops waiting, the work carries on in the server: call again,
   expect `busy` (6) until it has finished, then the line.
-- **`irgo-winvm vm-ssh-delete -vm <name>`** turns it off; `vm-delete` removes
+- **`utm-vm vm-ssh-delete -vm <name>`** turns it off; `vm-delete` removes
   it with the VM.
 - **It is not a private channel.** Read
   [who can reach port 22](../concepts/threat-model.md#ssh-into-a-guest) before putting
@@ -99,7 +99,7 @@ of its own. What it changes in the guest, and its exit codes, are in
 
 ## Over HTTP
 
-`irgo-winvm mcp -http <address>` serves the same tools over Streamable HTTP,
+`utm-vm mcp -http <address>` serves the same tools over Streamable HTTP,
 for example `-http 127.0.0.1:8129`. A bare `:port` means loopback.
 
 - **Uploads.** An agent with no shared filesystem sends a cross-compiled `.exe`
@@ -109,7 +109,7 @@ for example `-http 127.0.0.1:8129`. A bare `:port` means loopback.
   unchanged binary transfers nothing; `app-delete` clears that caller's stage
   and nobody else's.
 - **Remote access.** Binding wider than loopback requires `-allow-remote` and a
-  bearer token in `IRGO_WINVM_TOKEN`, compared in constant time. A server that
+  bearer token in `UTM_VM_TOKEN`, compared in constant time. A server that
   would start unauthenticated off loopback is refused outright.
 
 > [!WARNING]
@@ -121,26 +121,26 @@ for example `-http 127.0.0.1:8129`. A bare `:port` means loopback.
 
 UTM runs only on a Mac, but you do not need to be on one. The same binary,
 built for Linux or Windows, sends your `.exe` through the project's Worker to
-a Mac running `irgo-winvm serve`; the Mac runs it on a fresh clone of its
+a Mac running `utm-vm serve`; the Mac runs it on a fresh clone of its
 golden image, deletes the clone, and sends back what it printed, its exit
 code, a picture of the desktop and any screenshots it took.
 
 ```sh
-export IRGO_REMOTE_URL=https://irgo-windows-vm.gedw99.workers.dev
-export IRGO_REMOTE_TOKEN=<your caller token, from the Mac's owner>
+export UTM_VM_REMOTE_URL=https://irgo-windows-vm.gedw99.workers.dev
+export UTM_VM_REMOTE_TOKEN=<your caller token, from the Mac's owner>
 GOOS=windows GOARCH=arm64 CGO_ENABLED=0 go build -o app.exe .
-irgo-winvm remote-submit -gui app.exe --flag value
+utm-vm remote-submit -gui app.exe --flag value
 ```
 
 | command | what it does | undo |
 |---|---|---|
-| **`remote-submit`** `[-gui] [-test] [-timeout 10m] [-wait=false] <app.exe> [args...]` | uploads, queues, follows the Mac's log, prints the program's output, saves the files under `irgo-remote/<job id>/`, exits with the job's code | `remote-cancel` |
+| **`remote-submit`** `[-gui] [-test] [-timeout 10m] [-wait=false] <app.exe> [args...]` | uploads, queues, follows the Mac's log, prints the program's output, saves the files under `utmvm-remote/<job id>/`, exits with the job's code | `remote-cancel` |
 | **`remote-status`** `[<id>]` | state, place in the queue, exit code, files | |
 | **`remote-logs`** `[-f] <id>` | what the Mac said; `-f` follows it and exits with the job's code | |
-| **`remote-result`** `[-o dir] [-admin] <id>` | downloads a finished job's files and exits with its code; `-admin`, with `IRGO_REMOTE_ADMIN_TOKEN`, any caller's job that ended in the last day | |
+| **`remote-result`** `[-o dir] [-admin] <id>` | downloads a finished job's files and exits with its code; `-admin`, with `UTM_VM_REMOTE_ADMIN_TOKEN`, any caller's job that ended in the last day | |
 | **`remote-cancel`** `<id>` | at once if it is queued; a running job stops at its next step | |
 
-`irgo-winvm remote-submit` can also be typed as two words, `remote submit`.
+`utm-vm remote-submit` can also be typed as two words, `remote submit`.
 
 - **The exit code is the job's**, on the same [table](using.md#what-it-exits-with)
   as everything else: 0 your program succeeded, 1 it failed (its own code is in
@@ -163,13 +163,13 @@ irgo-winvm remote-submit -gui app.exe --flag value
   without touching anyone else's.
 
 **Over MCP**, the `remote-*` commands are tools like every other, so
-`irgo-winvm mcp` on any OS lets an agent submit and read jobs. With **no
+`utm-vm mcp` on any OS lets an agent submit and read jobs. With **no
 binary at all**, the Worker is itself a remote MCP server, with your token as
 the bearer:
 
 ```sh
-claude mcp add --transport http irgo-remote https://irgo-windows-vm.gedw99.workers.dev/api/mcp \
-  --header "Authorization: Bearer $IRGO_REMOTE_TOKEN"
+claude mcp add --transport http utmvm-remote https://irgo-windows-vm.gedw99.workers.dev/api/mcp \
+  --header "Authorization: Bearer $UTM_VM_REMOTE_TOKEN"
 ```
 
 Its tools are `submit_job` (the binary as `data_base64`, up to 16 MiB),
@@ -185,8 +185,8 @@ The whole workflow is
 [`.github/actions/run/example.yml`](../../.github/actions/run/example.yml): copy
 it into your repository's `.github/workflows/`. It builds a test binary with
 `go test -c` on `ubuntu-latest` and hands it to the action
-(`joeblew999/irgo-windows-vm/.github/actions/run@main`) with `test`, `gui`, the
-arguments one per line, and the token from the secret `IRGO_REMOTE_TOKEN`.
+(`joeblew999/utm-vm/.github/actions/run@main`) with `test`, `gui`, the
+arguments one per line, and the token from the secret `UTM_VM_REMOTE_TOKEN`.
 
 Inputs: `binary`, `args` (one per line), `gui`, `test`, `timeout`, `token`,
 `url`, `version`, `artifact`; outputs `job-id`, `exit-code`, `dir`. This
@@ -197,11 +197,11 @@ in [Architecture](../concepts/architecture.md#remote-jobs).
 
 ## Reporting issues
 
-Repositories that use `irgo-winvm` through their agents file issues here when
+Repositories that use `utm-vm` through their agents file issues here when
 they need something. This is how to file one that can be acted on without a
 round of questions.
 
-**File here** when `irgo-winvm` does the wrong thing (a wrong exit code, a
+**File here** when `utm-vm` does the wrong thing (a wrong exit code, a
 step that hangs, output that lies), or when your repository needs it to do
 something it does not.
 
@@ -221,20 +221,20 @@ something it does not.
 holds it:
 
 ```sh
-irgo-winvm report -issue bug > body.md       # or: feature, upstream
+utm-vm report -issue bug > body.md       # or: feature, upstream
 ```
 
 It prints the issue body with the same headings as the web form, the
 diagnostic report already inside it, and the `gh` command that files it at the
 top. Over MCP, call the `report` tool with `-issue bug`. Plain
-`irgo-winvm report` prints only the report, to paste into an existing issue.
+`utm-vm report` prints only the report, to paste into an existing issue.
 Read it before posting anyway.
 
 Replace every _italic_ line, keep every `###` heading in order, tick the
 checks, and file it:
 
 ```sh
-gh issue create --repo joeblew999/irgo-windows-vm \
+gh issue create --repo joeblew999/utm-vm \
   --title "[bug] app-create -gui exits 4 on a fresh clone" \
   --label bug,needs-triage,agent-filed \
   --body-file body.md
@@ -262,15 +262,15 @@ An issue without the report gets `needs-report` and waits for it.
 
 ### What the report contains
 
-`irgo-winvm report` gathers, as one markdown block: the version, macOS and
+`utm-vm report` gathers, as one markdown block: the version, macOS and
 hardware, free disk, UTM, the golden image, the last five commands and how
 they exited, the log around the last error (`-lines`, 40 by default),
 glaze-status's verdict lines, and `doctor -json`. Every command an agent can
 run logs its exit ([how](../concepts/architecture.md#every-command-logs-its-exit)), so a
 failure reached over MCP is in the report as well as one on a terminal.
 
-Redaction is in `cmd/irgo-winvm/report.go`: values of credential-named and
-`IRGO_` environment variables and of `.env.r2`, then credential-shaped strings
+Redaction is in `cmd/utm-vm/report.go`: values of credential-named and
+`UTM_VM_` environment variables and of `.env.r2`, then credential-shaped strings
 (GitHub tokens, bearer headers, AWS key ids, signed URL parameters, emails),
 then home directories, which become `~`. It does not redact hashes or module
 versions, which triage needs. `report_test.go` plants a secret down each road

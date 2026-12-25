@@ -79,7 +79,7 @@ port to find. Opening a port is the fallback, not the plan.
 If you do open one:
 
 1. Bind it deliberately, with `-allow-remote`.
-2. Set a token in `IRGO_WINVM_TOKEN`.
+2. Set a token in `UTM_VM_TOKEN`.
 3. Remember that the machine on the other end can run code on yours.
 
 ## The remote job queue

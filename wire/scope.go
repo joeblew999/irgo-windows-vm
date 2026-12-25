@@ -29,10 +29,10 @@ type ScopeInfo struct {
 // Scopes is every scope that needs a token, in the order the docs list them.
 var Scopes = []ScopeInfo{
 	{ScopeGlazeWrite, "GLAZE_STATUS_TOKEN", "GLAZE_STATUS_TOKEN", "CI's conformance job posting a glaze run"},
-	{ScopeGoldenRead, "GOLDEN_TOKEN", "IRGO_GOLDEN_TOKEN", "reading the golden image: every machine that pulls"},
-	{ScopeGoldenWrite, "GOLDEN_PUSH_TOKEN", "IRGO_GOLDEN_PUSH_TOKEN", "writing, deleting and listing it: only where you push"},
-	{ScopeLedgerWrite, "LEDGER_TOKEN", "IRGO_LEDGER_TOKEN", "the tool posting events to the ledger"},
-	{ScopeLedgerRead, "LEDGER_READ_TOKEN", "IRGO_LEDGER_READ_TOKEN", "reading the ledger: its page and its JSON"},
+	{ScopeGoldenRead, "GOLDEN_TOKEN", "UTM_VM_GOLDEN_TOKEN", "reading the golden image: every machine that pulls"},
+	{ScopeGoldenWrite, "GOLDEN_PUSH_TOKEN", "UTM_VM_GOLDEN_PUSH_TOKEN", "writing, deleting and listing it: only where you push"},
+	{ScopeLedgerWrite, "LEDGER_TOKEN", "UTM_VM_LEDGER_TOKEN", "the tool posting events to the ledger"},
+	{ScopeLedgerRead, "LEDGER_READ_TOKEN", "UTM_VM_LEDGER_READ_TOKEN", "reading the ledger: its page and its JSON"},
 }
 
 // Info returns the scope's entry in Scopes; ok is false for ScopeNone.
@@ -50,6 +50,6 @@ func (s Scope) Info() (ScopeInfo, bool) {
 // places this repository does not control (a repository variable, .env.r2).
 const (
 	EnvGlazeURL  = "GLAZE_STATUS_URL"
-	EnvGoldenURL = "IRGO_GOLDEN_URL"
-	EnvLedgerURL = "IRGO_LEDGER_URL"
+	EnvGoldenURL = "UTM_VM_GOLDEN_URL"
+	EnvLedgerURL = "UTM_VM_LEDGER_URL"
 )

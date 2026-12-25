@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/joeblew999/irgo-windows-vm/internal/command"
-	"github.com/joeblew999/irgo-windows-vm/internal/ledger"
+	"github.com/joeblew999/utm-vm/internal/command"
+	"github.com/joeblew999/utm-vm/internal/ledger"
 )
 
 // Executor runs one job on this Mac. The serve command's executor clones a
@@ -226,7 +226,7 @@ func runOne(ctx context.Context, c *Client, ex Executor, j Job, workDir string, 
 	if filepath.Base(j.Spec.Name) != j.Spec.Name || j.Spec.Name == "" {
 		return Outcome{Code: command.CodeUsage, Message: fmt.Sprintf("%q is not a file name", j.Spec.Name)}
 	}
-	dir, err := os.MkdirTemp(workDir, "irgo-job-")
+	dir, err := os.MkdirTemp(workDir, "utmvm-job-")
 	if err != nil {
 		return Outcome{Code: command.CodeNotRun, Message: "creating a work directory: " + err.Error()}
 	}

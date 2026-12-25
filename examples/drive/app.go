@@ -19,7 +19,7 @@ import (
 // and its TestMain calls Serve, so the app needs no separate build — which
 // matters on the Windows VM, where the test binary is pushed alone and there
 // is no Go toolchain to build anything else.
-const appEnv = "IRGO_DRIVE_APP"
+const appEnv = "UTM_VM_DRIVE_APP"
 
 // AppName is the app this process was started to serve, or "" when it was not
 // started by Launch with AppEnv.

@@ -85,7 +85,7 @@ type GoldenManifest struct {
 	Source      string    `json:"source"`           // the VM it was sealed from
 	OS          string    `json:"os,omitempty"`     // the system; empty is Windows, as in a VM record
 	Created     time.Time `json:"created"`          // when sealing finished
-	ToolVersion string    `json:"tool_version"`     // the irgo-winvm that sealed it
+	ToolVersion string    `json:"tool_version"`     // the utm-vm that sealed it
 	Windows     string    `json:"windows"`          // CurrentBuild.UBR
 	WebView2    string    `json:"webview2"`         // the runtime's version, or "none"
 	System      string    `json:"system,omitempty"` // a Linux image's PRETTY_NAME and kernel

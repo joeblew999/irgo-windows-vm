@@ -72,7 +72,7 @@ changed.
   cross-compiles for Linux and Windows as well as macOS. Deleting
   a function from `sysfile_other.go` once passed every check being run, because
   they all ran on darwin. The module split is in
-  [Architecture](concepts/architecture.md#go-modules); `go list -deps ./cmd/irgo-winvm`
+  [Architecture](concepts/architecture.md#go-modules); `go list -deps ./cmd/utm-vm`
   names nineteen third-party modules, and neither glaze nor native is among
   them.
 - **`go:lint` pins `GOOS=darwin`**, so a Mac and the Linux CI runner lint the
@@ -108,12 +108,12 @@ wraps a command; call the command.
   maintainer has; `jdx/mise-action` reads it. Every `go.mod` says `go 1.27.1` to
   match. mise's reading of the Go version from `go.mod` is deprecated (removed
   in 2026.11.0), hence the pin.
-- **`go:tool` is the one build of the tool.** Every task runs `.bin/irgo-winvm`
-  rather than `go run ./cmd/irgo-winvm`, and `.bin` is on `PATH` in this
-  directory, so `irgo-winvm doctor` works by hand. `sources` and `outputs` let
+- **`go:tool` is the one build of the tool.** Every task runs `.bin/utm-vm`
+  rather than `go run ./cmd/utm-vm`, and `.bin` is on `PATH` in this
+  directory, so `utm-vm doctor` works by hand. `sources` and `outputs` let
   mise skip the build when nothing under `cmd/` or `internal/` changed. From
-  977136e to 30 Sep 2026 the task built `./irgo-winvm` while `outputs` named
-  `.bin/irgo-winvm`, so every task and `.mcp.json` ran whatever stale binary
+  977136e to 30 Sep 2026 the task built `./utm-vm` while `outputs` named
+  `.bin/utm-vm`, so every task and `.mcp.json` ran whatever stale binary
   `.bin` held (in a fresh clone, none). mise warned on every run — `did not
   generate expected output` — and nobody read it. After editing `cmd/` or
   `internal/`, run any task or `mise run go:tool` before calling the binary by
@@ -169,7 +169,7 @@ mise run docs:review   # have Claude bring docs/ into line with docs/writing.md
 -check` asks GitHub for the repository's description. Run it before you push a
 change to `docs/`.
 
-<https://joeblew999.github.io/irgo-windows-vm/> is generated from the same
+<https://joeblew999.github.io/utm-vm/> is generated from the same
 markdown by this repository's own generator, docsite, and published by
 `pages.yml` on every push to `main`; charter's GitHub Pages site (Jekyll over
 `docs/`, which `docs/_config.yml` configures) is not switched on. Why, and what
@@ -190,7 +190,7 @@ keeps answering and you review the *old* build without knowing.
 ### How it is built
 
 The generator is **docsite** (`docsite/`, its own module, with
-[its own README](https://github.com/joeblew999/irgo-windows-vm/blob/main/docsite/README.md)):
+[its own README](https://github.com/joeblew999/utm-vm/blob/main/docsite/README.md)):
 a tool for any project with a `docs/` folder, which imports nothing from this
 repository and will move to a repository of its own. This repository is its
 first user. What is particular to this site is in `site/`:
@@ -281,11 +281,11 @@ that every command the docs name exists.
 ### The command reference
 
 The reference has no source file. Its hook (`go run ./site reference`)
-compiles the CLI and captures `irgo-winvm help` and `-h` for every command, so no flag, default or usage
+compiles the CLI and captures `utm-vm help` and `-h` for every command, so no flag, default or usage
 string is ever transcribed. `iso-create -fetch` computes its usage text from a
 constant, so only a captured copy is correct.
 
-It asks the binary for the list with `irgo-winvm commands`
+It asks the binary for the list with `utm-vm commands`
 ([tooling commands](concepts/architecture.md#adding-a-command)).
 
 ### Screenshots
@@ -324,7 +324,7 @@ The build is [GoReleaser](https://goreleaser.com), configured in
 
 - the targets (darwin arm64 and amd64 only);
 - the build flags;
-- the download names (`irgo-winvm-darwin-arm64`: raw binaries, not tarballs);
+- the download names (`utm-vm-darwin-arm64`: raw binaries, not tarballs);
 - the install instructions in the release notes;
 - the Homebrew cask.
 
@@ -333,11 +333,11 @@ What a release offers a user, and where each comes from:
 | install | from |
 |---|---|
 | `curl -fsSL …/install.sh \| sh` | `install.sh` at the root, also attached to each release (`release.extra_files`). It verifies the binary against `SHA256SUMS` before installing it |
-| `brew tap joeblew999/irgo-windows-vm https://github.com/joeblew999/irgo-windows-vm && brew install --cask irgo-winvm` | the cask GoReleaser commits to `Casks/` in this repository on each release |
-| `go install …/cmd/irgo-winvm@vX.Y.Z` | the module proxy; the binary reports the tag from its build info |
+| `brew tap joeblew999/utm-vm https://github.com/joeblew999/utm-vm && brew install --cask utm-vm` | the cask GoReleaser commits to `Casks/` in this repository on each release |
+| `go install …/cmd/utm-vm@vX.Y.Z` | the module proxy; the binary reports the tag from its build info |
 | the raw binary | the release's assets |
 
-**The tap** is this repository: GoReleaser commits `Casks/irgo-winvm.rb` on each release with the
+**The tap** is this repository: GoReleaser commits `Casks/utm-vm.rb` on each release with the
 release workflow's own token, so nothing needs setting up. The cask clears the quarantine flag after
 install, because the binary is not signed with an Apple Developer ID and Homebrew quarantines what a
 cask downloads.
@@ -361,11 +361,11 @@ uploaded as an artefact, with nothing published.
 ### Build locally
 
 `mise run go:build` runs the same build into `dist/`: each binary is
-`dist/irgo-winvm_darwin_<arch>/irgo-winvm`, published as
-`irgo-winvm-darwin-<arch>`, and the cask is `dist/homebrew/Casks/irgo-winvm.rb`.
+`dist/utm-vm_darwin_<arch>/utm-vm`, published as
+`utm-vm-darwin-<arch>`, and the cask is `dist/homebrew/Casks/utm-vm.rb`.
 To try `install.sh` against it, copy the binaries under their published names
 into a directory with `dist/SHA256SUMS` and run
-`IRGO_WINVM_BASE=file://<that directory> sh install.sh`.
+`UTM_VM_BASE=file://<that directory> sh install.sh`.
 
 - On a clean checkout of a tag, it builds exactly what that release published.
 - Anywhere else it is a snapshot, and the binary reports `dev` (`dev-dirty` with
@@ -389,13 +389,13 @@ The labels are declared once, in `.github/labels.tsv`: a header row
 comment lines, so GitHub shows the file as a searchable table. Then `mise run gh:labels` creates or updates them
 on GitHub with `gh label create --force`. It deletes nothing. `DRY_RUN=1`
 prints the commands instead of running them, and `REPO=owner/name` points it
-at another repository. `cmd/irgo-winvm/issue_test.go` fails if a form,
+at another repository. `cmd/utm-vm/issue_test.go` fails if a form,
 `report -issue` or [For agents](guides/agents.md#reporting-issues) names a label the file does not define, or if a
 form and `report -issue` disagree about the headings.
 
 | label | means |
 |---|---|
-| `bug` | `irgo-winvm` does the wrong thing |
+| `bug` | `utm-vm` does the wrong thing |
 | `feature` | a calling repository needs something it does not do |
 | `upstream-glaze`, `upstream-native`, `upstream-utm` | the bug is theirs: recorded in [Upstream bugs](reference/upstream.md), fixed there |
 | `needs-triage` | nobody has looked yet; every form adds it |
@@ -448,5 +448,5 @@ permissive; nothing in the module graph is copyleft.
   modules under it), `ebitengine/purego` and others arrived without a row
   here. Their licences have not been re-checked in this table.
 
-**If you add a dependency, re-check this table.** `go list -deps ./cmd/irgo-winvm`
+**If you add a dependency, re-check this table.** `go list -deps ./cmd/utm-vm`
 lists what actually reaches a user.

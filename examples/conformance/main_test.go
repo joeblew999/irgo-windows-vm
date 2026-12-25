@@ -19,7 +19,7 @@ import (
 	"github.com/crgimenes/native/power"
 	"github.com/crgimenes/native/singleinstance"
 	"github.com/crgimenes/native/tray"
-	"github.com/joeblew999/irgo-windows-vm/examples/drive"
+	"github.com/joeblew999/utm-vm/examples/drive"
 )
 
 // The main thread.
@@ -104,7 +104,7 @@ func openWindow(t *testing.T, opts glaze.Options, load func(glaze.WebView)) glaz
 			return
 		}
 		defer w.Destroy()
-		w.SetTitle("irgo conformance: " + t.Name())
+		w.SetTitle("utm-vm conformance: " + t.Name())
 		w.SetSize(480, 320, glaze.HintNone)
 		if load != nil {
 			load(w)

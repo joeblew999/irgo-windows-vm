@@ -86,7 +86,7 @@ branches) were deleted on 1 Oct 2026, once the PRs existed.
 
 A fix is not listed as verified until it has been *run*: upstream's tests, this
 repository's tests, and the probe binary built from the patched code executing
-on Windows 11 ARM64 in the VM. `irgo-winvm app-create` does the last.
+on Windows 11 ARM64 in the VM. `utm-vm app-create` does the last.
 
 ## 1. glaze — `New` blocks forever if anything ran `NSApp` first
 
@@ -384,7 +384,7 @@ glaze's Windows test suite passes with the patch (`upstream:test:windows`), and
 lint is clean for darwin and windows (`upstream:lint`). Full diagnosis:
 `.plans/done/2026-09-30_1250_glaze-webview2-stale-registration.md`.
 
-**In this repository.** `irgo-winvm vm-repair -reboot` repairs the registration
+**In this repository.** `utm-vm vm-repair -reboot` repairs the registration
 on an affected VM (see [Using it](../guides/using.md#when--gui-stops-working-on-an-old-vm)).
 
 **Status.** `FILED` as [glaze#34](https://github.com/crgimenes/glaze/issues/34)
@@ -442,7 +442,7 @@ verifies its config schema against **4.7.5**, recorded as
 below is a live defect, not an artefact of running something old. 5.0.0–5.0.6
 are pre-releases; each finding below was checked against the v5.0.6 source on
 30 Sep 2026, and none is fixed there (`.plans/2026-09-30_2000_utm-5.md`).
-`irgo-winvm doctor` says when a newer stable release exists.
+`utm-vm doctor` says when a newer stable release exists.
 
 These were long treated as local traps to work around — the opposite of the rule
 applied to glaze and native. They are listed here so that is visible. Searches of

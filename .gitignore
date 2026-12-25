@@ -1,4 +1,4 @@
-# Generated media and disks — rebuild with `irgo-winvm iso-create` / `vm-create`
+# Generated media and disks — rebuild with `utm-vm iso-create` / `vm-create`
 *.iso
 *.dmg
 *.img
@@ -49,14 +49,14 @@ go.work.sum
 /examples/conformance.test
 /examples/conformance/conformance.test
 
-# The tool itself, from `go build ./cmd/irgo-winvm` at the root. This one was
+# The tool itself, from `go build ./cmd/utm-vm` at the root. This one was
 # not caught by the pass above, and was not hypothetical: an 11 MB Mach-O binary
 # was committed here, reporting `version: dev`, and by the time it was found it
 # no longer matched a build of the source beside it.
 #
 # Anchored with a leading slash so it means the file at the root and not the
-# package directory cmd/irgo-winvm/, which must stay tracked.
-/irgo-winvm
+# package directory cmd/utm-vm/, which must stay tracked.
+/utm-vm
 
 # The site's hooks and docsite, from a `go build` run inside site/ or docsite/.
 # The first was committed the same way, 13 MB, and found by sweeping every

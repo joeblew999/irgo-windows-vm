@@ -17,7 +17,7 @@ import (
 	"unsafe"
 
 	"github.com/crgimenes/glaze"
-	"github.com/joeblew999/irgo-windows-vm/examples/shots"
+	"github.com/joeblew999/utm-vm/examples/shots"
 )
 
 var (
@@ -271,7 +271,7 @@ func openWindowSized(t *testing.T, width, height int, load func(glaze.WebView)) 
 			return
 		}
 		defer w.Destroy()
-		w.SetTitle("irgo VM conformance: " + t.Name())
+		w.SetTitle("utm-vm VM conformance: " + t.Name())
 		w.SetSize(width, height, glaze.HintNone)
 		load(w)
 		created <- nil

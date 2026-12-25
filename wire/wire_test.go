@@ -23,7 +23,7 @@ func TestStandardLibraryOnly(t *testing.T) {
 	for _, p := range pkgs {
 		first, _, _ := strings.Cut(p, "/")
 		switch {
-		case p == "github.com/joeblew999/irgo-windows-vm/wire":
+		case p == "github.com/joeblew999/utm-vm/wire":
 		case strings.Contains(first, "."):
 			t.Errorf("wire reaches %s, which is not the standard library", p)
 		case p == "regexp":

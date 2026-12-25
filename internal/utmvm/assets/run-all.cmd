@@ -14,10 +14,10 @@ REM go-diskfs mangles Joliet names inside nested directories into UCS-2 garbage
 REM while root entries survive intact.
 setlocal enabledelayedexpansion
 set DIR=%~dp0
-set OUT=%USERPROFILE%\Desktop\irgo-probe-report.txt
+set OUT=%USERPROFILE%\Desktop\utmvm-probe-report.txt
 set FAILED=0
 
-echo irgo Windows probe report > "%OUT%"
+echo utm-vm Windows probe report > "%OUT%"
 ver >> "%OUT%"
 echo PROCESSOR_ARCHITECTURE=%PROCESSOR_ARCHITECTURE% >> "%OUT%"
 echo. >> "%OUT%"

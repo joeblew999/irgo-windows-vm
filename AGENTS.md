@@ -2,7 +2,7 @@
 
 Everything about this repo is in [docs/](docs/README.md), the same pages people
 read. Nothing is kept here, so there is one source of truth. The same index for
-machines: https://joeblew999.github.io/irgo-windows-vm/llms.txt
+machines: https://joeblew999.github.io/utm-vm/llms.txt
 
 Read, in this order:
 
@@ -23,5 +23,5 @@ When you learn or change something, write it in the page in `docs/` it belongs
 to, and run `mise run docs:check` and `mise run site:check`. Don't add README
 files elsewhere.
 
-Using `irgo-winvm` from another repository, and filing an issue here:
+Using `utm-vm` from another repository, and filing an issue here:
 [For agents](docs/guides/agents.md).

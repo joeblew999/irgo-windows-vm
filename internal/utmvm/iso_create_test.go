@@ -131,10 +131,10 @@ func TestCatalogURLIsWindows11(t *testing.T) {
 // meaningfully — the point is what THEY serve today, not what they served when
 // a test file was captured.
 //
-// Skipped by default: it needs the network. IRGO_TEST_NETWORK=1 runs it.
+// Skipped by default: it needs the network. UTM_VM_TEST_NETWORK=1 runs it.
 func TestFetchCatalogLive(t *testing.T) {
-	if os.Getenv("IRGO_TEST_NETWORK") == "" {
-		t.Skip("set IRGO_TEST_NETWORK=1 to fetch the real catalog")
+	if os.Getenv("UTM_VM_TEST_NETWORK") == "" {
+		t.Skip("set UTM_VM_TEST_NETWORK=1 to fetch the real catalog")
 	}
 	all, err := ISOFetchCatalog(2 * time.Minute)
 	if err != nil {

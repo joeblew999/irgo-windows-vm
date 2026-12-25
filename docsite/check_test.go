@@ -377,9 +377,9 @@ func TestGlob(t *testing.T) {
 
 func TestPagesURL(t *testing.T) {
 	for repo, want := range map[string]string{
-		"https://github.com/JoeBlew999/irgo-windows-vm": "https://joeblew999.github.io/irgo-windows-vm/",
-		"https://gitlab.com/a/b":                        "",
-		"":                                              "",
+		"https://github.com/JoeBlew999/utm-vm": "https://joeblew999.github.io/utm-vm/",
+		"https://gitlab.com/a/b":               "",
+		"":                                     "",
 	} {
 		if got := pagesURL(repo); got != want {
 			t.Errorf("pagesURL(%q) = %q, want %q", repo, got, want)

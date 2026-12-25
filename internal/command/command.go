@@ -1,8 +1,8 @@
-// Package command declares which commands irgo-winvm has and what each one is,
+// Package command declares which commands utm-vm has and what each one is,
 // but not what it does: the implementations are in package main.
 //
 // It is a separate package so the MCP server can import the list in-process.
-// Everything else (the usage text, `irgo-winvm commands`, the site's flag
+// Everything else (the usage text, `utm-vm commands`, the site's flag
 // reference, the docs check) reads it from the built binary.
 package command
 
@@ -189,7 +189,7 @@ func Find(name string) (Command, bool) {
 	return Command{}, false
 }
 
-// UsageText is the list of commands a bare `irgo-winvm` prints, generated from
+// UsageText is the list of commands a bare `utm-vm` prints, generated from
 // All. The columns are sized from the list, so a long name does not push its
 // own row out of line.
 func UsageText() string {
@@ -201,7 +201,7 @@ func UsageText() string {
 		}
 	}
 	var b strings.Builder
-	b.WriteString("irgo-winvm — build a Go program on your Mac, run it on real Windows.\n\n")
+	b.WriteString("utm-vm — build a Go program on your Mac, run it on real Windows.\n\n")
 	fmt.Fprintf(&b, "  %-*s %-*s %s\n", name, "MAKE", summary, "", "UNDO")
 	for _, c := range All {
 		if c.Undo == "" {
@@ -216,7 +216,7 @@ func UsageText() string {
 		}
 		fmt.Fprintf(&b, "  %-*s %s\n", name, c.Name, c.Summary)
 	}
-	b.WriteString("\nNew here? Run `irgo-winvm doctor`: it says what to do next, in order.\n" +
-		"`irgo-winvm help` explains the steps, and every command takes -h for its flags.\n")
+	b.WriteString("\nNew here? Run `utm-vm doctor`: it says what to do next, in order.\n" +
+		"`utm-vm help` explains the steps, and every command takes -h for its flags.\n")
 	return b.String()
 }

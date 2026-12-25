@@ -40,7 +40,7 @@ import (
 
 	"github.com/klauspost/compress/zstd"
 
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 const (
@@ -116,7 +116,7 @@ type cacheChunk struct {
 // not add up, before anything is downloaded.
 func (m *cacheManifest) validate() error {
 	if m.Format != goldenCacheFormat {
-		return fmt.Errorf("manifest format %d, this irgo-winvm reads %d", m.Format, goldenCacheFormat)
+		return fmt.Errorf("manifest format %d, this utm-vm reads %d", m.Format, goldenCacheFormat)
 	}
 	if m.ChunkSize <= 0 || m.ChunkSize > 1<<30 {
 		return fmt.Errorf("manifest chunk size %d", m.ChunkSize)
@@ -668,7 +668,7 @@ func GoldenPull(ctx context.Context, o GoldenPullOptions, say func(string, ...an
 	for _, f := range m.Files {
 		res.Bytes += f.Size
 	}
-	say("          %s: %s, %d files, %s, pushed %s by irgo-winvm %s",
+	say("          %s: %s, %d files, %s, pushed %s by utm-vm %s",
 		id[:12], m.Bundle, len(m.Files), HumanBytes(res.Bytes), m.Created.Format(time.RFC3339), m.ToolVersion)
 
 	res.Bundle = filepath.Join(o.Dir, m.Bundle)

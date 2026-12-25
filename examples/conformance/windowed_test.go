@@ -42,7 +42,7 @@ func TestOpenURL(t *testing.T) {
 	for _, tc := range []struct{ name, url string }{
 		{"custom_protocol", "ms-settings:privacy"},
 		{"javascript", "javascript:alert(1)"},
-		{"app_scheme", "irgo-conformance://x"},
+		{"app_scheme", "utmvm-conformance://x"},
 		{"no_scheme", "example.com/path"},
 		{"empty", ""},
 	} {
@@ -80,8 +80,8 @@ func TestTray(t *testing.T) {
 	ran := make(chan error, 1)
 	w.Dispatch(func() {
 		ran <- tray.Run(tray.Config{
-			Title:   "irgo",
-			Tooltip: "irgo conformance test",
+			Title:   "utm-vm",
+			Tooltip: "utm-vm conformance test",
 			Icon:    tinyPNG,
 			Items:   []tray.Item{{Title: "conformance test"}},
 		})
@@ -220,7 +220,7 @@ func TestFileDialog(t *testing.T) {
 	go func() {
 		// An empty directory of its own, so the screenshot of the dialog shows
 		// nothing of whoever ran the suite.
-		p, err := w.OpenFile(glaze.FileDialogOptions{Title: "irgo conformance (closes itself)", Directory: dir})
+		p, err := w.OpenFile(glaze.FileDialogOptions{Title: "utm-vm conformance (closes itself)", Directory: dir})
 		got <- result{p, err}
 	}()
 

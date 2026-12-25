@@ -49,7 +49,7 @@ func generateReference(root string) ([]byte, error) {
 
 	var b strings.Builder
 	b.WriteString("# Commands\n\n")
-	b.WriteString("Every command and flag, exactly as `irgo-winvm help` and `-h` print them.\n")
+	b.WriteString("Every command and flag, exactly as `utm-vm help` and `-h` print them.\n")
 	b.WriteString("This page is captured from the binary each time the site is built, so it\n")
 	b.WriteString("always matches the tool. If a flag is wrong here, fix the Go code.\n\n")
 	b.WriteString("For what each command is for, its exit codes and what each step costs, see\n")
@@ -104,14 +104,14 @@ func generateReference(root string) ([]byte, error) {
 // Built rather than `go run`, because the reference runs it a dozen times and
 // `go run` recompiles for each.
 func buildCLI(root string) (path string, cleanup func(), err error) {
-	dir, err := os.MkdirTemp("", "irgo-reference-*")
+	dir, err := os.MkdirTemp("", "utmvm-reference-*")
 	if err != nil {
 		return "", func() {}, err
 	}
 	cleanup = func() { _ = os.RemoveAll(dir) }
 
-	bin := filepath.Join(dir, "irgo-winvm")
-	cmd := exec.Command("go", "build", "-o", bin, "./cmd/irgo-winvm")
+	bin := filepath.Join(dir, "utm-vm")
+	cmd := exec.Command("go", "build", "-o", bin, "./cmd/utm-vm")
 	cmd.Dir = root
 	var errb bytes.Buffer
 	cmd.Stderr = &errb

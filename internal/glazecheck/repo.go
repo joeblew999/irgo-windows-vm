@@ -14,11 +14,11 @@ import (
 )
 
 // repoModule is the first line of the root go.mod of a checkout.
-const repoModule = "github.com/joeblew999/irgo-windows-vm"
+const repoModule = "github.com/joeblew999/utm-vm"
 
 // ErrNoRepo is the check being run somewhere it cannot work: outside a
 // checkout, where there are no examples to build.
-var ErrNoRepo = errors.New("not inside a checkout of irgo-windows-vm")
+var ErrNoRepo = errors.New("not inside a checkout of utm-vm")
 
 // StatusFile is where the verdict is recorded, relative to the checkout.
 const StatusFile = "docs/GLAZE-STATUS.md"
@@ -26,7 +26,7 @@ const StatusFile = "docs/GLAZE-STATUS.md"
 // FindRepo returns the root of the checkout this is running in.
 //
 // The working directory first, then the directory the binary is in: `.mcp.json`
-// runs .bin/irgo-winvm from the root, but an MCP client may start the server
+// runs .bin/utm-vm from the root, but an MCP client may start the server
 // with some other working directory, and the binary inside .bin/ still knows
 // where it came from. Every place looked is named in the error, because "not
 // found" without a location cannot be checked.

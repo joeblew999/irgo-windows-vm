@@ -24,7 +24,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 // fakeR2 is R2 in-process: the few S3 calls the cache makes (PUT, GET with
@@ -73,7 +73,7 @@ func eachTransport(t *testing.T, test func(t *testing.T, newFake fakeMaker)) {
 	t.Run("worker", func(t *testing.T) { test(t, newFakeWorker) })
 }
 
-// newFakeWorker is the fake behind the Worker's API. IRGO_R2_API_TOKEN is
+// newFakeWorker is the fake behind the Worker's API. UTM_VM_R2_API_TOKEN is
 // set, so the bucket's public access is still asked of the Cloudflare API.
 func newFakeWorker(t *testing.T) (*fakeR2, R2Config) {
 	f, c := newFakeR2(t)

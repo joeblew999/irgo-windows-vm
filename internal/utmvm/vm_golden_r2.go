@@ -9,7 +9,7 @@ package utmvm
 // Two transports, one format:
 //
 //   - the project's Worker (vm_golden_worker.go), which has the bucket bound
-//     and needs no S3 keys, when IRGO_GOLDEN_URL is set;
+//     and needs no S3 keys, when UTM_VM_GOLDEN_URL is set;
 //   - R2's S3 API directly, with an access key, otherwise.
 //
 // Private by construction, because the Windows licence forbids redistribution
@@ -36,8 +36,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/aws/aws-sdk-go-v2/service/s3/types"
-	"github.com/joeblew999/irgo-windows-vm/internal/workerclient"
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/internal/workerclient"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 // R2Config is where the cache is and the credentials for it. It comes from the
@@ -65,11 +65,11 @@ var r2Env = []struct {
 	name  string
 	field func(*R2Config) *string
 }{
-	{"IRGO_R2_ACCOUNT_ID", func(c *R2Config) *string { return &c.AccountID }},
-	{"IRGO_R2_BUCKET", func(c *R2Config) *string { return &c.Bucket }},
-	{"IRGO_R2_ACCESS_KEY_ID", func(c *R2Config) *string { return &c.AccessKeyID }},
-	{"IRGO_R2_SECRET_ACCESS_KEY", func(c *R2Config) *string { return &c.SecretAccessKey }},
-	{"IRGO_R2_API_TOKEN", func(c *R2Config) *string { return &c.APIToken }},
+	{"UTM_VM_R2_ACCOUNT_ID", func(c *R2Config) *string { return &c.AccountID }},
+	{"UTM_VM_R2_BUCKET", func(c *R2Config) *string { return &c.Bucket }},
+	{"UTM_VM_R2_ACCESS_KEY_ID", func(c *R2Config) *string { return &c.AccessKeyID }},
+	{"UTM_VM_R2_SECRET_ACCESS_KEY", func(c *R2Config) *string { return &c.SecretAccessKey }},
+	{"UTM_VM_R2_API_TOKEN", func(c *R2Config) *string { return &c.APIToken }},
 }
 
 // ErrR2NotConfigured is an environment that does not name a bucket and its
@@ -81,9 +81,9 @@ var ErrR2NotConfigured = errors.New("the R2 cache is not configured")
 // caller will change the bucket (push, delete), which through the Worker
 // needs its write token as well.
 //
-// IRGO_GOLDEN_URL selects the Worker. Through it IRGO_R2_API_TOKEN is
+// UTM_VM_GOLDEN_URL selects the Worker. Through it UTM_VM_R2_API_TOKEN is
 // optional: with it the bucket's public access is still checked, which needs
-// IRGO_R2_ACCOUNT_ID and IRGO_R2_BUCKET too.
+// UTM_VM_R2_ACCOUNT_ID and UTM_VM_R2_BUCKET too.
 func R2ConfigFromEnv(write bool) (R2Config, error) {
 	var c R2Config
 	var missing []string
@@ -93,22 +93,22 @@ func R2ConfigFromEnv(write bool) (R2Config, error) {
 			missing = append(missing, name)
 		}
 	}
-	if u := strings.TrimSpace(os.Getenv("IRGO_GOLDEN_URL")); u != "" {
+	if u := strings.TrimSpace(os.Getenv("UTM_VM_GOLDEN_URL")); u != "" {
 		c.WorkerURL = strings.TrimRight(u, "/")
 		if err := checkWorkerURL(c.WorkerURL); err != nil {
-			return c, fmt.Errorf("%w: IRGO_GOLDEN_URL: %v", ErrR2NotConfigured, err)
+			return c, fmt.Errorf("%w: UTM_VM_GOLDEN_URL: %v", ErrR2NotConfigured, err)
 		}
-		need("IRGO_GOLDEN_TOKEN", &c.Token)
+		need("UTM_VM_GOLDEN_TOKEN", &c.Token)
 		if write {
-			need("IRGO_GOLDEN_PUSH_TOKEN", &c.PushToken)
+			need("UTM_VM_GOLDEN_PUSH_TOKEN", &c.PushToken)
 		}
-		if c.APIToken = strings.TrimSpace(os.Getenv("IRGO_R2_API_TOKEN")); c.APIToken != "" {
-			need("IRGO_R2_ACCOUNT_ID", &c.AccountID)
-			need("IRGO_R2_BUCKET", &c.Bucket)
+		if c.APIToken = strings.TrimSpace(os.Getenv("UTM_VM_R2_API_TOKEN")); c.APIToken != "" {
+			need("UTM_VM_R2_ACCOUNT_ID", &c.AccountID)
+			need("UTM_VM_R2_BUCKET", &c.Bucket)
 		}
-	} else if strings.TrimSpace(os.Getenv("IRGO_GOLDEN_TOKEN")) != "" || strings.TrimSpace(os.Getenv("IRGO_GOLDEN_PUSH_TOKEN")) != "" {
+	} else if strings.TrimSpace(os.Getenv("UTM_VM_GOLDEN_TOKEN")) != "" || strings.TrimSpace(os.Getenv("UTM_VM_GOLDEN_PUSH_TOKEN")) != "" {
 		// A Worker token and no Worker: the URL is what is missing, not S3 keys.
-		missing = append(missing, "IRGO_GOLDEN_URL")
+		missing = append(missing, "UTM_VM_GOLDEN_URL")
 	} else {
 		for _, e := range r2Env {
 			need(e.name, e.field(&c))
@@ -118,9 +118,9 @@ func R2ConfigFromEnv(write bool) (R2Config, error) {
 		what := strings.Join(missing, ", ") + " not set"
 		if !GoldenCacheEnvSet() {
 			// Nothing at all: name the simple way first, not five S3 variables.
-			what = "set IRGO_GOLDEN_URL and IRGO_GOLDEN_TOKEN (through the Worker), " +
-				"or IRGO_R2_ACCOUNT_ID, IRGO_R2_BUCKET, IRGO_R2_ACCESS_KEY_ID, " +
-				"IRGO_R2_SECRET_ACCESS_KEY and IRGO_R2_API_TOKEN (R2's S3 API)"
+			what = "set UTM_VM_GOLDEN_URL and UTM_VM_GOLDEN_TOKEN (through the Worker), " +
+				"or UTM_VM_R2_ACCOUNT_ID, UTM_VM_R2_BUCKET, UTM_VM_R2_ACCESS_KEY_ID, " +
+				"UTM_VM_R2_SECRET_ACCESS_KEY and UTM_VM_R2_API_TOKEN (R2's S3 API)"
 		}
 		return c, fmt.Errorf("%w: %s.\n"+
 			"  Export them in your shell; in a checkout, .env.r2 at the root is loaded by mise.\n"+
@@ -134,7 +134,7 @@ func R2ConfigFromEnv(write bool) (R2Config, error) {
 // set, which is whether the user meant to use it: vm-create then pulls the
 // golden image, or says what is missing, rather than quietly installing.
 func GoldenCacheEnvSet() bool {
-	names := []string{"IRGO_GOLDEN_URL", "IRGO_GOLDEN_TOKEN"}
+	names := []string{"UTM_VM_GOLDEN_URL", "UTM_VM_GOLDEN_TOKEN"}
 	for _, e := range r2Env {
 		names = append(names, e.name)
 	}
@@ -435,7 +435,7 @@ func (c R2Config) cfGet(ctx context.Context, what string, into any) error {
 		}
 		hint := ""
 		if resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusUnauthorized {
-			hint = " (IRGO_R2_API_TOKEN needs Workers R2 Storage Read on the account)"
+			hint = " (UTM_VM_R2_API_TOKEN needs Workers R2 Storage Read on the account)"
 		}
 		return fmt.Errorf("HTTP %s: %s%s", resp.Status, strings.Join(msgs, "; "), hint)
 	}
@@ -445,15 +445,15 @@ func (c R2Config) cfGet(ctx context.Context, what string, into any) error {
 // requirePrivate refuses a bucket that is public or whose exposure cannot be
 // read, and prints what was checked either way.
 //
-// Through the Worker without IRGO_R2_API_TOKEN there is nothing to ask, and
+// Through the Worker without UTM_VM_R2_API_TOKEN there is nothing to ask, and
 // it says so: the Worker's binding is not a public route and every request
 // needs a token, but the bucket's own public routes go unchecked.
 func (c R2Config) requirePrivate(ctx context.Context, say func(string, ...any)) error {
 	if c.viaWorker() && c.APIToken == "" {
 		say("          through the Worker %s, which has the bucket bound: a binding is", c.WorkerURL)
 		say("          not a public route, and every request to it needs a token. The bucket's own")
-		say("          public routes (r2.dev, custom domains) are NOT checked: set IRGO_R2_API_TOKEN,")
-		say("          IRGO_R2_ACCOUNT_ID and IRGO_R2_BUCKET to check them as well")
+		say("          public routes (r2.dev, custom domains) are NOT checked: set UTM_VM_R2_API_TOKEN,")
+		say("          UTM_VM_R2_ACCOUNT_ID and UTM_VM_R2_BUCKET to check them as well")
 		return nil
 	}
 	say("          is %s private? asking Cloudflare", c.endpoint()+"/"+c.Bucket)

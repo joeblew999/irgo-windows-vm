@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/joeblew999/irgo-windows-vm/internal/utmvm"
+	"github.com/joeblew999/utm-vm/internal/utmvm"
 )
 
 // VM is the VM conformance suite, examples/vmconformance: every property of
@@ -30,7 +30,7 @@ var VM = Suite{
 	Header:       vmHeader,
 	Title:        func(vm string) string { return vm },
 	Short:        func(vm string) string { return vm },
-	Placeholder:  func(vm string) string { return "Run `irgo-winvm vm-check -vm " + vm + "`." },
+	Placeholder:  func(vm string) string { return "Run `utm-vm vm-check -vm " + vm + "`." },
 	Known:        func() []Known { return KnownVM },
 	KnownVerdict: "KNOWN ISSUES ONLY",
 	KnownTail:    " fail, known VM issues listed in glazecheck.KnownVM; nothing else did",
@@ -78,8 +78,8 @@ parent: Reference
 # VM status
 
 Does each Windows VM have every property this project relies on? The last
-recorded answer per VM, written by ` + "`irgo-winvm vm-check`" + ` and read back by
-` + "`irgo-winvm vm-status`" + `. Generated: do not edit it by hand. Each run replaces
+recorded answer per VM, written by ` + "`utm-vm vm-check`" + ` and read back by
+` + "`utm-vm vm-status`" + `. Generated: do not edit it by hand. Each run replaces
 only its own VM's section. Every row is one test of ` + "`examples/vmconformance`" + `,
 run inside the guest — as SYSTEM through the guest agent, and in dev's desktop
 session (the ` + "`TestSession`" + ` tests) — from its test2json events, or a check only

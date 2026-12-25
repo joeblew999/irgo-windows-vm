@@ -40,7 +40,7 @@ import (
 
 // instanceID is the single-instance lock's name. Interactive mode holds it for
 // as long as the window is open, which is what makes the second-copy demo work.
-const instanceID = "irgo-glaze-all-interactive"
+const instanceID = "utmvm-glaze-all-interactive"
 
 type ui struct {
 	w  glaze.WebView
@@ -96,7 +96,7 @@ func runInteractive() {
 	}
 	u.bind()
 
-	w.SetTitle("irgo — every native capability, by hand")
+	w.SetTitle("utm-vm — every native capability, by hand")
 	w.SetSize(940, 760, glaze.HintNone)
 	w.SetHtml(interactiveHTML)
 
@@ -113,7 +113,7 @@ func runInteractive() {
 
 // logf pushes a line into the page's log, and to stdout as well.
 //
-// Both, not either: in the VM this is launched by `irgo-winvm app-create -gui`, which
+// Both, not either: in the VM this is launched by `utm-vm app-create -gui`, which
 // hands back the process's output and nothing else. Without the stdout copy,
 // everything asynchronous — a tray click, a menu choice, a second copy's
 // arguments — would be visible only to whoever is looking at the Windows
@@ -193,7 +193,7 @@ func (u *ui) bind() {
 
 	// --- mmap ---
 	must("mmapDemo", func(text string) (string, error) {
-		f, err := os.CreateTemp("", "irgo-mmap-*")
+		f, err := os.CreateTemp("", "utmvm-mmap-*")
 		if err != nil {
 			return "", err
 		}
@@ -262,8 +262,8 @@ func (u *ui) bind() {
 
 		u.w.Dispatch(func() {
 			err := tray.Run(tray.Config{
-				Title:   "irgo",
-				Tooltip: "irgo — click me",
+				Title:   "utm-vm",
+				Tooltip: "utm-vm — click me",
 				Icon:    coloredIcon(210),
 				Items: []tray.Item{
 					{Title: "Say hello", OnClick: func() {
@@ -403,7 +403,7 @@ func (u *ui) bind() {
 		return fmt.Sprintf("%d chosen:\n%s", len(ps), strings.Join(ps, "\n")), nil
 	})
 	must("dlgSave", func() (string, error) {
-		p, err := u.w.SaveFile(glaze.FileDialogOptions{Title: "Where would you save it?", Filename: "irgo-example.txt"})
+		p, err := u.w.SaveFile(glaze.FileDialogOptions{Title: "Where would you save it?", Filename: "utmvm-example.txt"})
 		if err != nil {
 			return "", err
 		}

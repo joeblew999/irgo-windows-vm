@@ -86,7 +86,7 @@ elapsed time; "not found" without a location cannot be checked. Example: the
 ## Messages link the site, not the source
 
 Nothing a release user runs assumes a checkout: messages link
-[the site](https://joeblew999.github.io/irgo-windows-vm/) (`utmvm.SiteURL`),
+[the site](https://joeblew999.github.io/utm-vm/) (`utmvm.SiteURL`),
 never a `docs/` path, and the two commands that need the source
 (`glaze-check`, `glaze-status`) say so. Comments may cite `docs/` paths; they
 are read in a checkout.

@@ -42,19 +42,19 @@ AppleScript.
 The release binary is all you need: no checkout, Go or mise.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/joeblew999/irgo-windows-vm/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/joeblew999/utm-vm/main/install.sh | sh
 ```
 
 It downloads the binary for your Mac from the
-[latest release](https://github.com/joeblew999/irgo-windows-vm/releases/latest),
+[latest release](https://github.com/joeblew999/utm-vm/releases/latest),
 checks it against the release's `SHA256SUMS`, and installs it as
-`~/.local/bin/irgo-winvm`.
+`~/.local/bin/utm-vm`.
 
 | other ways | |
 |---|---|
-| Homebrew | `brew tap joeblew999/irgo-windows-vm https://github.com/joeblew999/irgo-windows-vm && brew install --cask irgo-winvm` |
-| Go | `go install github.com/joeblew999/irgo-windows-vm/cmd/irgo-winvm@latest` |
-| by hand | download `irgo-winvm-darwin-arm64` from the release, `chmod +x` it, `xattr -d com.apple.quarantine` it, and put it on your PATH as `irgo-winvm` |
+| Homebrew | `brew tap joeblew999/utm-vm https://github.com/joeblew999/utm-vm && brew install --cask utm-vm` |
+| Go | `go install github.com/joeblew999/utm-vm/cmd/utm-vm@latest` |
+| by hand | download `utm-vm-darwin-arm64` from the release, `chmod +x` it, `xattr -d com.apple.quarantine` it, and put it on your PATH as `utm-vm` |
 
 **Gatekeeper.** The binaries are ad-hoc signed by the Go linker (arm64 requires
 a signature to run at all) and not notarized. A file with no quarantine flag
@@ -63,27 +63,27 @@ com.apple.quarantine` clears it. `curl`, `go install` and the cask's hook leave
 no flag. Signing and notarizing need an Apple Developer account, which this
 project does not have.
 
-`irgo-winvm version` prints the version stamped in at build time, or `dev` when
+`utm-vm version` prints the version stamped in at build time, or `dev` when
 built by hand.
 
 **On Linux or Windows** the same binary is the client for a Mac elsewhere:
-`go install github.com/joeblew999/irgo-windows-vm/cmd/irgo-winvm@latest`, then
-`irgo-winvm remote-submit app.exe` with the Mac owner's URL and a token
+`go install github.com/joeblew999/utm-vm/cmd/utm-vm@latest`, then
+`utm-vm remote-submit app.exe` with the Mac owner's URL and a token
 ([how](guides/agents.md#from-another-machine-linux-windows-github)). The commands
 that drive UTM refuse there and say so.
 
 ## Your first VM
 
 ```sh
-irgo-winvm doctor               # what is set up, and the next steps in order
-irgo-winvm iso-create -fetch    # the Windows installer: 4.2 GB from Microsoft
-irgo-winvm vm-create -install   # a Windows VM, installed unattended
+utm-vm doctor               # what is set up, and the next steps in order
+utm-vm iso-create -fetch    # the Windows installer: 4.2 GB from Microsoft
+utm-vm vm-create -install   # a Windows VM, installed unattended
 ```
 
 - **`doctor` lists every step left**, each with its command, in order. Run it
   whenever you are unsure what is next.
 - **The install takes about 45 minutes** and needs nobody at the keyboard. You
-  never open the VM's window. `irgo-winvm vm-screen` saves a picture of the
+  never open the VM's window. `utm-vm vm-screen` saves a picture of the
   screen if you want to look.
 - **With a [golden image](guides/using.md#the-golden-image)** a new VM is a clone that
   answers in about 23 seconds instead, and with your own
@@ -105,8 +105,8 @@ That is the whole contract.
 
 ```sh
 GOOS=windows GOARCH=arm64 CGO_ENABLED=0 go build -o app.exe .
-irgo-winvm app-create app.exe          # run it in the VM and print its output
-irgo-winvm app-create -gui app.exe     # the same, for a program that opens a window
+utm-vm app-create app.exe          # run it in the VM and print its output
+utm-vm app-create -gui app.exe     # the same, for a program that opens a window
 ```
 
 `app-create` takes seconds. It exits with your program's result: **0** when
@@ -121,7 +121,7 @@ A program with a window needs `-gui`
 
 | to | read |
 |---|---|
-| look up a command or flag | [Commands](https://joeblew999.github.io/irgo-windows-vm/reference.html), captured from the binary |
+| look up a command or flag | [Commands](https://joeblew999.github.io/utm-vm/reference.html), captured from the binary |
 | keep VMs cheap, share a Mac, fix an old VM | [Using it](guides/using.md) |
 | let an AI agent do all of this | [For agents](guides/agents.md) |
 | check whether glaze works on Windows | [Testing](guides/testing.md) |

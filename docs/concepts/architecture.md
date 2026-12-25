@@ -6,7 +6,7 @@ parent: Concepts
 
 # Architecture
 
-How `irgo-winvm` is built: its stages, packages, locks and data, and how the
+How `utm-vm` is built: its stages, packages, locks and data, and how the
 golden image, the private cache and binary pushes work underneath. Read it,
 with [Rules](../rules.md) and [Known traps](../reference/traps.md), before changing
 code. What each command does for its user is in [Using it](../guides/using.md); the
@@ -14,7 +14,7 @@ Cloudflare Worker has [its own page](../worker.md).
 
 ## Overview
 
-`irgo-winvm` is a command-line tool for macOS on Apple Silicon. It builds a
+`utm-vm` is a command-line tool for macOS on Apple Silicon. It builds a
 Windows 11 ARM64 virtual machine in [UTM](https://mac.getutm.app), runs a Go
 `.exe` inside it, and returns the program's output and exit status. It also
 serves the same commands to agents over the Model Context Protocol.
@@ -61,7 +61,7 @@ cache of the Linux image, and remote jobs; the plan and its phases are
 
 The tool itself runs on macOS only. The `linux` builds in CI exist so that it
 compiles for a developer on another OS; Linux as a *host* is
-[issue #7](https://github.com/joeblew999/irgo-windows-vm/issues/7).
+[issue #7](https://github.com/joeblew999/utm-vm/issues/7).
 
 ### The guest description
 
@@ -100,7 +100,7 @@ record: their names say which system they hold (`goldenGuest`).
 Each top-level directory has one job:
 
 ```
-cmd/irgo-winvm/   the CLI: flags, handlers, exit codes. The one thing users install
+cmd/utm-vm/   the CLI: flags, handlers, exit codes. The one thing users install
 internal/         the CLI's packages (see Packages). internal/ so nothing outside can import them
 examples/         conformance, the glaze and native test suite (mise run glaze:mac /
                   glaze:windows), vmconformance, the VM's (vm-check), shots, how
@@ -111,7 +111,7 @@ site/             this repository's site: docsite's config, and hooks for the ge
 worker/           the Cloudflare Worker: the site, live glaze status, golden-image links
 docs/             every document. AGENTS.md and CLAUDE.md at the root only point here
 .plans/           work in progress, one file per plan
-mise.toml         tools, environment, one-line tasks. They run .bin/irgo-winvm, built by go:tool
+mise.toml         tools, environment, one-line tasks. They run .bin/utm-vm, built by go:tool
 mise-tasks/       every task longer than a line, one script each; the path is the name
 Casks/            the Homebrew cask, committed by each release
 ```
@@ -122,7 +122,7 @@ There are four modules. The split controls what reaches the shipped binary.
 
 | module | why it is separate |
 |---|---|
-| root | the tool. `go list -deps ./cmd/irgo-winvm` is what actually reaches a user |
+| root | the tool. `go list -deps ./cmd/utm-vm` is what actually reaches a user |
 | `examples` | builds against **glaze and native**, the libraries under test, which must never reach the shipped binary |
 | `docsite` | the docs site generator. Needs a markdown parser the tool has no business carrying, and imports nothing from this repository, so it can move to its own |
 | `worker` | the [Cloudflare Worker](../worker.md), on workers-go and built to Wasm by TinyGo. Imports the root module's `wire` package only, through `replace … => ../` |
@@ -139,7 +139,7 @@ command reference and the MCP page.
 Everything the tool writes goes in one fixed place, with nothing to configure:
 
 ```
-~/Library/Application Support/irgo-winvm/
+~/Library/Application Support/utm-vm/
   media/    the ISO, the .esd it was built from, and scratch; the pinned
             Ubuntu cloud image, once a Linux VM has been made
   bin/      binaries staged into a VM, one directory per caller
@@ -181,7 +181,7 @@ chosen as documentation are committed under `docs/screens/`, separate from
 | `internal/keeper` | the loop `keeper` runs, behind a `UTM` interface the CLI supplies that cannot quit UTM or stop a VM; the hold on sleep (`Caffeinate`); the VMs written down for claude-rig's report, in fleet-api's shape ([The keeper](#the-keeper)) |
 | `internal/remote` | the client of the Worker's job queue, and the loop `serve` runs, behind an `Executor` the CLI supplies; knows nothing of UTM, so it builds and is tested on every OS ([Remote jobs](#remote-jobs)) |
 | `internal/glazecheck` | the conformance runner: build a suite under `examples/` into a test binary, run it here or through `app-create` (in parts, as SYSTEM and in the session, for the VM), record every test from its test2json events, with pictures. Two suites, each a `Suite` value: `Glaze` (`examples/conformance`, GLAZE-STATUS.md) and `VM` (`examples/vmconformance`, VM-STATUS.md). Needs a checkout of this repository, so it is not in `utmvm`, which must work on a machine that has never seen it |
-| `cmd/irgo-winvm` | wiring: one file per concern (`iso.go`, `vm.go`, `app.go`, `doctor.go`, `status.go`, `mcp.go`, `glaze.go`, `help.go`, `report.go`, `ledger.go`, `capacity.go`, `keeper.go`), each command's flags beside its run func; `main.go` holds dispatch and the table joining `command.All` to those funcs; `exit.go` maps errors to exit codes |
+| `cmd/utm-vm` | wiring: one file per concern (`iso.go`, `vm.go`, `app.go`, `doctor.go`, `status.go`, `mcp.go`, `glaze.go`, `help.go`, `report.go`, `ledger.go`, `capacity.go`, `keeper.go`), each command's flags beside its run func; `main.go` holds dispatch and the table joining `command.All` to those funcs; `exit.go` maps errors to exit codes |
 
 ### Dependency direction
 
@@ -196,20 +196,20 @@ Dependencies run one way:
 
 Two edits: declare it in `command.All` (name, summary, undo, whether it
 mutates, the locks it takes), and add a `<name>Flags` func and a `run<Name>`
-func in the matching file in `cmd/irgo-winvm`, joined by one row in the table in
+func in the matching file in `cmd/utm-vm`, joined by one row in the table in
 `main.go`. The binary panics at start if the two lists disagree, and the MCP
 tool, its schema, the usage text and the site's reference follow on their own.
 
-Two commands exist for tooling rather than for people. **`irgo-winvm
+Two commands exist for tooling rather than for people. **`utm-vm
 commands`** prints one command name per line; the reference generator and the
 documentation test both read it, so neither scrapes the usage text or drifts
-from what the binary accepts. **`irgo-winvm version`** prints the version
+from what the binary accepts. **`utm-vm version`** prints the version
 stamped in at build time, or `dev` when built by hand; `doctor` shows the same
 value in its first row.
 
 ## The MCP server
 
-`irgo-winvm mcp` serves the same commands over the Model Context Protocol, on
+`utm-vm mcp` serves the same commands over the Model Context Protocol, on
 stdin/stdout or over HTTP (`-http`, loopback by default). How an agent uses it
 is in [For agents](../guides/agents.md); how it is built:
 
@@ -218,10 +218,10 @@ is in [For agents](../guides/agents.md); how it is built:
   summary plus what the declaration says an agent must know first: that it
   returns a job, that it needs `-force`, its undo (`describe`). Each tool's
   flags are typed schema properties generated from the same `flag.FlagSet` the
-  command line parses (`cmd/irgo-winvm/flags.go`).
+  command line parses (`cmd/utm-vm/flags.go`).
 - **The server sends instructions** with its initialize response
   (`internal/mcpserver/instructions.go`): the order of the steps, jobs, which
-  failures to retry. `irgo-winvm mcp -h` prints them after how to register the
+  failures to retry. `utm-vm mcp -h` prints them after how to register the
   server, and the site's MCP page captures that, so the three cannot differ. A
   test fails if they name a command or status that does not exist.
 - **The server holds no logic.** Behaviour reachable only over MCP is a second
@@ -229,16 +229,16 @@ is in [For agents](../guides/agents.md); how it is built:
   and developers both drive the CLI. If a tool needs logic, it goes in `utmvm`,
   where both callers get it. The reasons, and why nothing may print to stdout
   while it runs, are in `internal/mcpserver/doc.go`.
-- **The reference resource** `irgo-winvm://reference` is generated from the
+- **The reference resource** `utm-vm://reference` is generated from the
   running binary's flag definitions; why it is generated rather than embedded is
   in `internal/mcpserver/resource.go`.
 - **Over HTTP** it is stateless Streamable HTTP with cross-origin protection in
   middleware, a 10 s read-header timeout and DNS-rebinding protection left on;
-  binding wider than loopback requires `-allow-remote` and `IRGO_WINVM_TOKEN`.
+  binding wider than loopback requires `-allow-remote` and `UTM_VM_TOKEN`.
   Read the [threat model](threat-model.md) first; the SDK options this depends
   on are in [the roadmap's notes](../roadmap.md#notes-for-whoever-works-on-the-http-transport).
-- **In this repository**, `.mcp.json` registers `irgo-winvm mcp` for any agent
-  working here, rebuilding `.bin/irgo-winvm` first. mise's output goes to
+- **In this repository**, `.mcp.json` registers `utm-vm mcp` for any agent
+  working here, rebuilding `.bin/utm-vm` first. mise's output goes to
   `/dev/null`, because stdout is the JSON-RPC channel. Before 30 Sep 2026 there
   was no `.mcp.json`, so no agent working here was connected to the server.
 
@@ -294,7 +294,7 @@ How a binary from another machine is run here; how to send one is in
 queue it comes through in [the Worker](../worker.md#the-remote-job-queue).
 
 ```
- client (any OS, MCP, GitHub)          Worker (/api/jobs, R2 irgo-jobs)          Mac (irgo-winvm serve)
+ client (any OS, MCP, GitHub)          Worker (/api/jobs, R2 irgo-jobs)          Mac (utm-vm serve)
  remote-submit app.exe ──── POST spec ──▶ job: uploading
                        ──── PUT bytes ──▶ R2 checks SHA-256 → queued
                                           ◀──── POST /api/runner/claim, every 3 s ──
@@ -310,7 +310,7 @@ queue it comes through in [the Worker](../worker.md#the-remote-job-queue).
 `Executor` under a heartbeat every 20 s (which also carries cancellation),
 upload the log every 3 s and the files, then finish. It knows nothing of UTM,
 so it builds and is tested on every OS against a fake Worker. The `Executor`
-is `macExecutor` in `cmd/irgo-winvm/serve.go`:
+is `macExecutor` in `cmd/utm-vm/serve.go`:
 
 1. **Admit**: `BeginCreate`, the shared Mac's room check and owner record, the
    owner being `remote:<caller>/<job>`. No room is exit 7.
@@ -318,7 +318,7 @@ is `macExecutor` in `cmd/irgo-winvm/serve.go`:
    means the job is not run; `serve` refuses to start without one, and never
    installs Windows for a job.
 3. **Run** with app-create's library call, as `glaze-check -windows` does: the
-   job's `-gui` and timeout, `{out}` replaced by `C:\Users\Public\irgo-job-out`,
+   job's `-gui` and timeout, `{out}` replaced by `C:\Users\Public\utmvm-job-out`,
    and for a test binary `-test.v=test2json` and a `-test.timeout` 30 s inside
    the job's.
 4. **Collect** `stdout.txt`, `test2json.json` (`go tool test2json` on the
@@ -348,7 +348,7 @@ still answers), pointing at `remote-submit`.
 ## The keeper
 
 What it does for its user is in [Using it](../guides/using.md#the-keeper-vms-that-stay-up).
-`internal/keeper` is the loop; `cmd/irgo-winvm/keeper.go` supplies UTM
+`internal/keeper` is the loop; `cmd/utm-vm/keeper.go` supplies UTM
 (`macUTM`, over `utmvm`) and the five commands. A pass:
 
 1. **Records** (`utmvm.VMRecords`): which VMs are marked
@@ -378,7 +378,7 @@ keeper cannot, whatever it decides. It is tested against fakes of UTM and
 the hold, with the file it writes (`internal/keeper/keeper_test.go`), and
 `pmset`'s output from this Mac (`internal/device/testdata/`).
 
-**`keeper-create`** writes `[daemons.irgo-winvm-keeper]` into pitchfork's
+**`keeper-create`** writes `[daemons.utm-vm-keeper]` into pitchfork's
 machine-wide `~/.config/pitchfork/config.toml` (claude-rig's session is there
 too, and is never touched: the section is found by its header and ends at the
 next), checks pitchfork lists it, runs `pitchfork boot enable` if boot start is
@@ -428,8 +428,8 @@ free for VMs already here. The guard's disk test is
             another vm-create is making that UTM does not list yet) + 10 GiB
 
 and the quota test, for a new VM, is the owner's VMs + 1 against
-`IRGO_WINVM_QUOTA_VMS` and its held bytes + the new reserve against
-`IRGO_WINVM_QUOTA_GIB`, both from the VM records. The memory test is
+`UTM_VM_QUOTA_VMS` and its held bytes + the new reserve against
+`UTM_VM_QUOTA_GIB`, both from the VM records. The memory test is
 [the one users see](../guides/using.md#is-there-room). `capacity`'s "more clones fit" is
 `(free - promised - 10 GiB) / 4 GiB`, and "more can run" is
 `(memory - configured for running VMs - 4 GiB) / 4 GiB`, in clones.
@@ -443,8 +443,8 @@ guard, so the tool's own files are never what refuses a VM.
 **Hooks for the rest of the system:**
 
 - *Reaping when space is short* is `vm-reap`'s `Reap`, unchanged, called by
-  `vm-create` only when `IRGO_WINVM_AUTO_REAP` is set, then the guard asked
-  again (`beginCreateReaping`, `cmd/irgo-winvm/capacity.go`).
+  `vm-create` only when `UTM_VM_AUTO_REAP` is set, then the guard asked
+  again (`beginCreateReaping`, `cmd/utm-vm/capacity.go`).
 - *The ledger*: `capacity`, and the end of `vm-create`, `vm-delete`, `vm-reap`
   and `prune -force`, emit a `capacity` event whose `detail` is a compact JSON
   snapshot (free and total disk, memory and running memory, VMs, running, stale,
@@ -466,19 +466,19 @@ can be read from anywhere: which agent used which VM, on which machine, doing
 what, and what was started and never finished. It decides nothing. Where it is
 stored and how it is read is in [the Worker](../worker.md#the-ledger).
 
-**The tool** (`internal/ledger`, wired in `cmd/irgo-winvm/ledger.go`) reports
+**The tool** (`internal/ledger`, wired in `cmd/utm-vm/ledger.go`) reports
 the start and end of every command (exit code, duration, the error text)
 except `mcp` and `serve` (they serve for hours; what they serve is recorded
 on its own), `help`, `version`, `commands` and `glaze-status` (the site build
 runs it as `glaze-status -h` a dozen times). Over MCP it records the client's
 name from its `initialize`, and so does a detached job an MCP client started:
-the server hands the name to the job's process in `IRGO_WINVM_JOB_CLIENT`
+the server hands the name to the job's process in `UTM_VM_JOB_CLIENT`
 (`job.ClientEnv`), which `runTool` reads. Each event carries a machine id, the hostname, the
-owner (`IRGO_WINVM_OWNER`, else the login name), the repository
-(`IRGO_WINVM_REPO`, else the checkout it runs in, read from its git config),
-the VM and the tool version. It is **off** unless `IRGO_LEDGER_URL` and
-`IRGO_LEDGER_TOKEN` are both set; on this Mac they are in `.env.r2`, with
-`IRGO_LEDGER_READ_TOKEN`.
+owner (`UTM_VM_OWNER`, else the login name), the repository
+(`UTM_VM_REPO`, else the checkout it runs in, read from its git config),
+the VM and the tool version. It is **off** unless `UTM_VM_LEDGER_URL` and
+`UTM_VM_LEDGER_TOKEN` are both set; on this Mac they are in `.env.r2`, with
+`UTM_VM_LEDGER_READ_TOKEN`.
 
 - **It never blocks or fails a command.** An event is appended to
   `ledger/spool.jsonl` (instant, works offline) and sent in the background.
@@ -536,7 +536,7 @@ Finder.
 2. **Log in** as `dev`/`dev` over NTLMv2, with signing required. Windows 11 24H2
    requires signing by default anyway (`RequireSecuritySignature: True` on
    build 26100), and requiring it on our side refuses a guest-access fallback.
-3. **Write** the file into `\\<guest>\irgo-drop` as `irgo-<name>.part`, hashing
+3. **Write** the file into `\\<guest>\irgo-drop` as `utmvm-<name>.part`, hashing
    it as it goes.
 4. **Move and hash in the guest**, one batch as SYSTEM: `move /y` to the real
    destination (a rename, on the same volume) and `certutil -hashfile … SHA256`.
@@ -557,7 +557,7 @@ nothing. It creates:
 - `C:\irgo-drop`, with Modify granted to `dev`. The grant is explicit because a
   network logon is not `INTERACTIVE`.
 - the share `irgo-drop` on that folder, Full access for `dev` only.
-- the firewall rule `irgo-winvm: SMB from the host`: TCP 445, remote address
+- the firewall rule `utm-vm: SMB from the host`: TCP 445, remote address
   `LocalSubnet` (the UTM shared network, where the Mac is `192.168.64.1`), any
   profile, because Windows files that network as Public.
 
@@ -818,7 +818,7 @@ How to use and set up the cache, and the licence that keeps it private, are in
 [Using it](../guides/using.md#the-private-r2-cache).
 
 **One format, two transports.** Through [the Worker](../worker.md#the-api)
-(`internal/utmvm/vm_golden_worker.go`, when `IRGO_GOLDEN_URL` is set) or R2's
+(`internal/utmvm/vm_golden_worker.go`, when `UTM_VM_GOLDEN_URL` is set) or R2's
 S3 API with an access key (`vm_golden_r2.go`). Both are one `goldenStore`
 interface under the same code: the same manifest, the same checks, the same
 resume and delta, and every test in `vm_golden_cache_test.go` runs through both.

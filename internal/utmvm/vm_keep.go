@@ -1,6 +1,6 @@
 package utmvm
 
-// VMs that must keep running, and what the keeper (`irgo-winvm keeper`,
+// VMs that must keep running, and what the keeper (`utm-vm keeper`,
 // internal/keeper) needs from UTM to keep them so: whether UTM is running,
 // asked of macOS; opening it by the two-second rule; listing its VMs only
 // while it is already running; and a start that never restarts UTM.

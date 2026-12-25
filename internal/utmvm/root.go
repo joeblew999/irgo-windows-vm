@@ -96,16 +96,36 @@ func appRoot() string {
 	if err != nil {
 		home = "."
 	}
-	return filepath.Join(home, "Library", "Application Support", "irgo-winvm")
+	root := filepath.Join(home, "Library", "Application Support", "utm-vm")
+	moveOldRoot(filepath.Join(home, "Library", "Application Support", oldRootName), root)
+	return root
+}
+
+// oldRootName is the data folder's name until 25 Dec 2026, when the tool was
+// renamed. It holds the VM records, the golden image's manifest and the ISO.
+const oldRootName = "irgo-winvm"
+
+// moveOldRoot moves the old data folder to the new name, once: only when the
+// new one does not exist. A failed rename leaves the old one whole.
+func moveOldRoot(old, root string) {
+	if _, err := os.Lstat(root); !os.IsNotExist(err) {
+		return
+	}
+	if _, err := os.Stat(old); err != nil {
+		return
+	}
+	if err := os.Rename(old, root); err != nil && !os.IsNotExist(err) {
+		fmt.Fprintf(os.Stderr, "could not move %s to %s: %v\n", Home(old), Home(root), err)
+	}
 }
 
 // SiteURL is the published documentation, ending in a slash. Messages point
 // there rather than at docs/ paths, which mean nothing to someone who has the
 // release binary and no checkout.
-const SiteURL = "https://joeblew999.github.io/irgo-windows-vm/"
+const SiteURL = "https://joeblew999.github.io/utm-vm/"
 
 // RepoURL is the source repository, for what needs a checkout.
-const RepoURL = "https://github.com/joeblew999/irgo-windows-vm"
+const RepoURL = "https://github.com/joeblew999/utm-vm"
 
 // ThreatModelURL is what to read before serving MCP over HTTP.
 const ThreatModelURL = SiteURL + "threat-model.html"

@@ -23,7 +23,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 // mcpProtocol is the newest MCP revision this answers as; a client asking
@@ -116,7 +116,7 @@ func (env Env) mcp(w http.ResponseWriter, r *http.Request, _ []string) {
 		writeJSON(w, http.StatusOK, rpcResult(req.ID, map[string]any{
 			"protocolVersion": mcpProtocol,
 			"capabilities":    map[string]any{"tools": map[string]any{}},
-			"serverInfo":      map[string]any{"name": "irgo-windows-vm", "version": "1"},
+			"serverInfo":      map[string]any{"name": "utm-vm", "version": "1"},
 			"instructions":    "Run Windows ARM64 binaries on a real Windows 11 VM on a Mac. submit_job, then job_status until it is final, then job_result.",
 		}))
 	case "ping":
@@ -187,7 +187,7 @@ func (env Env) mcpCall(auth, name string, a map[string]any) ([]mcpContent, bool)
 		}
 		var made struct {
 			Job    wire.JobView `json:"job"`
-			Upload string  `json:"upload"`
+			Upload string       `json:"upload"`
 		}
 		if err := json.Unmarshal(out, &made); err != nil {
 			return text(string(out)), true

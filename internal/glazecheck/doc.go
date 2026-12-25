@@ -26,7 +26,7 @@
 // # Why it is in the shipped binary
 //
 // It needs the repository's source (examples/) and a Go toolchain, which a
-// user who downloaded irgo-winvm to run their own .exe has neither of. It is
+// user who downloaded utm-vm to run their own .exe has neither of. It is
 // here anyway, for three reasons:
 //
 //   - docs/rules.md: logic belongs in the binary, not in mise.toml. The
@@ -41,7 +41,7 @@
 //
 // It does not link glaze or native. The examples are built by running `go` as
 // a subprocess, so the libraries under test stay out of the tool's dependency
-// graph (cmd/irgo-winvm/deps_test.go guards that). Outside a checkout, both
+// graph (cmd/utm-vm/deps_test.go guards that). Outside a checkout, both
 // commands fail at once and say where they looked — see ErrNoRepo.
 //
 // # Why not in utmvm

@@ -4,12 +4,12 @@
 // and examples/ are separate. The root module is required, through the
 // replace below, for package wire alone: the route table, standard library
 // only (docs/worker.md, "The route table").
-module github.com/joeblew999/irgo-windows-vm/worker
+module github.com/joeblew999/utm-vm/worker
 
 go 1.27.1
 
 require (
-	github.com/joeblew999/irgo-windows-vm v0.0.0
+	github.com/joeblew999/utm-vm v0.0.0
 	github.com/syumai/workers-go v0.36.0
 	modernc.org/sqlite v1.59.0
 )
@@ -28,4 +28,4 @@ require (
 
 tool github.com/syumai/workers-go/cmd/workers-assets-gen
 
-replace github.com/joeblew999/irgo-windows-vm => ../
+replace github.com/joeblew999/utm-vm => ../

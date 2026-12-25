@@ -190,9 +190,9 @@ func TestGoldenCacheFromEnv(t *testing.T) {
 		missing string // "" is no error
 	}{
 		{"nothing set", nil, false, ""},
-		{"the Worker", map[string]string{"IRGO_GOLDEN_URL": "https://x.example.workers.dev", "IRGO_GOLDEN_TOKEN": "r"}, true, ""},
-		{"URL only", map[string]string{"IRGO_GOLDEN_URL": "https://x.example.workers.dev"}, false, "IRGO_GOLDEN_TOKEN"},
-		{"token only", map[string]string{"IRGO_GOLDEN_TOKEN": "r"}, false, "IRGO_GOLDEN_URL"},
+		{"the Worker", map[string]string{"UTM_VM_GOLDEN_URL": "https://x.example.workers.dev", "UTM_VM_GOLDEN_TOKEN": "r"}, true, ""},
+		{"URL only", map[string]string{"UTM_VM_GOLDEN_URL": "https://x.example.workers.dev"}, false, "UTM_VM_GOLDEN_TOKEN"},
+		{"token only", map[string]string{"UTM_VM_GOLDEN_TOKEN": "r"}, false, "UTM_VM_GOLDEN_URL"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			clearGoldenEnv(t)

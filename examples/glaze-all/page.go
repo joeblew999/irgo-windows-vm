@@ -13,7 +13,7 @@ package main
 // the program — arrives on the events bridge and goes to the log.
 const interactiveHTML = `<!doctype html>
 <meta charset="utf-8">
-<title>irgo — native capabilities</title>
+<title>utm-vm — native capabilities</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -89,7 +89,7 @@ const interactiveHTML = `<!doctype html>
     <h2>Clipboard <code>native/clipboard</code></h2>
     <p class="why">Round trip through the real system clipboard — paste into any other app to check.</p>
     <div class="row">
-      <input id="clip" value="hello from irgo">
+      <input id="clip" value="hello from utm-vm">
       <button onclick="go(this,'clipWrite',val('clip'))">Write</button>
       <button class="plain" onclick="go(this,'clipRead')">Read</button>
     </div>
@@ -100,7 +100,7 @@ const interactiveHTML = `<!doctype html>
     <h2>Keep awake <code>native/power</code></h2>
     <p class="why">Holds a system sleep assertion. Leave it held and the machine will not doze off.</p>
     <div class="row">
-      <input id="reason" value="irgo example is busy">
+      <input id="reason" value="utm-vm example is busy">
       <button onclick="go(this,'powerHold',val('reason'))">Hold</button>
       <button class="plain" onclick="go(this,'powerRelease')">Release</button>
     </div>

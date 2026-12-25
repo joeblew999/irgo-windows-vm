@@ -1,4 +1,4 @@
-module github.com/joeblew999/irgo-windows-vm
+module github.com/joeblew999/utm-vm
 
 go 1.27.1
 

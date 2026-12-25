@@ -1,6 +1,6 @@
 # The GitHub action (.github/actions/run) proved from both client OSes: a
 # hosted Linux and a hosted Windows runner each build a small Windows ARM64
-# program and send it to the Mac running `irgo-winvm serve`, which runs it on
+# program and send it to the Mac running `utm-vm serve`, which runs it on
 # a fresh clone and deletes it. It needs the Mac serving, so it never runs on
 # its own: by hand (workflow_dispatch), or on a push to a scratch/remote-*
 # branch. The example for another repository is .github/actions/run/example.yml.

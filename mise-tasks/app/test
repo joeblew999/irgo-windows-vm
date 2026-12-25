@@ -18,15 +18,15 @@ GOOS=windows GOARCH=arm64 CGO_ENABLED=0 go -C examples test -c -trimpath -ldflag
 # checked, and the headless path of app-create at the same time. Its exit code
 # is the verdict, and app-create passes a non-zero one back as exit 1.
 echo "=== create: push it and run it ==="
-irgo-winvm app-create "$exe" -test.short -test.v
+utm-vm app-create "$exe" -test.short -test.v
 
 echo
 echo "=== delete: take it off again ==="
-irgo-winvm app-delete "$exe"
+utm-vm app-delete "$exe"
 
 echo
 echo "=== deleting again is success, not an error ==="
-irgo-winvm app-delete "$exe"
+utm-vm app-delete "$exe"
 
 echo
 echo "app create and delete cycle complete"

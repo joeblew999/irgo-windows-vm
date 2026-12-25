@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/joeblew999/irgo-windows-vm/internal/utmvm"
+	"github.com/joeblew999/utm-vm/internal/utmvm"
 )
 
 // Options is one check.

@@ -15,7 +15,7 @@ import (
 	"github.com/syumai/workers-go/cloudflare/d1"
 	"github.com/syumai/workers-go/cloudflare/r2"
 
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 // ledgerDB is the D1 binding LEDGER (wrangler.toml), through workers-go's

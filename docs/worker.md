@@ -28,7 +28,7 @@ before until the owner switches.
   unchanged.
 - **The golden image** (`worker/golden.go`), the private bucket bound as
   `GOLDEN`, and the only way `vm-golden-push` and `vm-golden-pull` reach it
-  when `IRGO_GOLDEN_URL` is set ([the private R2 cache](guides/using.md#the-private-r2-cache)).
+  when `UTM_VM_GOLDEN_URL` is set ([the private R2 cache](guides/using.md#the-private-r2-cache)).
   A key is exactly one the cache writes: `golden/latest`,
   `golden/manifests/<sha256>.json` or `golden/chunks/<sha256>.zst`. Anything
   else is 404 with any token.
@@ -38,7 +38,7 @@ before until the owner switches.
   database bound as `LEDGER`: see [The ledger](#the-ledger).
 
 Every route, its token, its body limit and its answers are on the
-[Worker API](https://joeblew999.github.io/irgo-windows-vm/api.html) page, generated from the route table (see
+[Worker API](https://joeblew999.github.io/utm-vm/api.html) page, generated from the route table (see
 [The route table](#the-route-table)); no document lists them by hand. All of
 the handler is plain Go behind small interfaces (`worker/api.go`). `go:check`
 builds and tests it for the host, where `workers.Serve` is an ordinary HTTP
@@ -56,11 +56,11 @@ serves or calls it is derived from that table:
 | `worker/` | `Handler` matches each request with `wire.Match` and calls the handler registered under the route's name in `handlers` (`worker/api.go`); before it, the dispatcher checks the route's token scope (401, or 503 when its secret is unset; a `Page` route also takes the token as a Basic password), `NeedLength` (411) and `MaxBody` (413). It panics at start if `handlers` and the table disagree |
 | `internal/workerclient` | the one client. A call names a route; the URL is `wire.Route.URL`, the token is the one for the route's scope, success is the route's status, and anything else is a `*workerclient.Error` with the Worker's `wire.Code`. `vm-golden-push`/`-pull` (`internal/utmvm/vm_golden_worker.go`), the ledger (`internal/ledger`, which keeps its spool and sends each batch once through it) and CI's glaze post (`glaze-check -post`) all go through it |
 | `/api/openapi.json` | the OpenAPI 3.1 document, from `wire/openapi` (reflection over the request and response types, so not in the TinyGo build), written to `worker/openapi.json` by `mise run worker:wasm` and embedded |
-| the site | the [Worker API](https://joeblew999.github.io/irgo-windows-vm/api.html) page (`site/api.go`), and the path the Glaze status page fetches (`site/main.go`) |
+| the site | the [Worker API](https://joeblew999.github.io/utm-vm/api.html) page (`site/api.go`), and the path the Glaze status page fetches (`site/main.go`) |
 | MCP | a tool whose command calls a route (`Route.Commands`) names it in its description |
 
 `wire` is a package of the root module, not a module of its own: a replace
-directive in the root `go.mod` would break `go install …/cmd/irgo-winvm@latest`,
+directive in the root `go.mod` would break `go install …/cmd/utm-vm@latest`,
 which refuses a module that has one. `worker/` requires the root module with
 `replace … => ../`; module graph pruning keeps its `go.sum`
 free of the tool's dependencies, and only `wire`'s standard-library imports
@@ -96,7 +96,7 @@ Three edits and a regenerate:
    the rest), `Scope`, summary, `Params`, request and response types (the zero
    value of a Go type in `wire`, or a media type for a body that is not
    JSON), `Success`, the handler's own `Errors`, `MaxBody` for a body, and
-   `Commands` if an `irgo-winvm` command calls it. A new token is a new
+   `Commands` if an `utm-vm` command calls it. A new token is a new
    `Scope` and a row in `wire.Scopes` (the Worker secret and the client's
    variable). Shared constants, key patterns, limits and the request and
    response types go in `wire` too, so the Worker and the client share them.
@@ -244,9 +244,9 @@ simulated bucket (no Cloudflare account, no API token, so the public-access
 check says it was not done):
 
 ```
-export IRGO_GOLDEN_URL=http://localhost:8787 IRGO_GOLDEN_TOKEN=local-gold IRGO_GOLDEN_PUSH_TOKEN=local-push
-irgo-winvm vm-golden-push -bundle <a test bundle> && irgo-winvm vm-golden-pull -dir /tmp/pull
-irgo-winvm vm-golden-push -delete -force
+export UTM_VM_GOLDEN_URL=http://localhost:8787 UTM_VM_GOLDEN_TOKEN=local-gold UTM_VM_GOLDEN_PUSH_TOKEN=local-push
+utm-vm vm-golden-push -bundle <a test bundle> && utm-vm vm-golden-pull -dir /tmp/pull
+utm-vm vm-golden-push -delete -force
 ```
 
 Then open `http://localhost:8787/glaze-status`: the live box sits above the
@@ -275,7 +275,7 @@ Done on 1 Oct 2026 by these steps. In order:
 4. **Build the site, then deploy**: `mise run site:build`, then
    `cd worker && wrangler deploy`. The deploy runs `mise run worker:wasm` and
    uploads `site/dist/` as the Worker's assets. Its output names the URL,
-   `https://irgo-windows-vm.<subdomain>.workers.dev`, and `startup_time_ms`.
+   `https://utm-vm.<subdomain>.workers.dev`, and `startup_time_ms`.
 5. **Set the secrets** from `worker/`, one `wrangler secret put <NAME>`
    each, each a different `openssl rand -hex 32`. Until one is set, its
    endpoints answer 503.
@@ -283,25 +283,25 @@ Done on 1 Oct 2026 by these steps. In order:
    | secret | for |
    |---|---|
    | `GLAZE_STATUS_TOKEN` | CI posting glaze runs |
-   | `GOLDEN_TOKEN` | reading the golden image (`IRGO_GOLDEN_TOKEN`) |
-   | `GOLDEN_PUSH_TOKEN` | writing and deleting it (`IRGO_GOLDEN_PUSH_TOKEN`) |
-   | `LEDGER_TOKEN` | the tool posting to [the ledger](#the-ledger) (`IRGO_LEDGER_TOKEN`) |
-   | `LEDGER_READ_TOKEN` | reading the ledger: its page and JSON (`IRGO_LEDGER_READ_TOKEN`) |
-   | `JOBS_TOKENS` | [the job queue](#the-remote-job-queue)'s callers, `name=token,…` (`IRGO_REMOTE_TOKEN`) |
-   | `JOBS_ADMIN_TOKEN` | listing every job and reading its result files (`IRGO_REMOTE_ADMIN_TOKEN`) |
-   | `JOBS_RUNNER_TOKEN` | the Mac running `serve` (`IRGO_REMOTE_RUNNER_TOKEN`) |
+   | `GOLDEN_TOKEN` | reading the golden image (`UTM_VM_GOLDEN_TOKEN`) |
+   | `GOLDEN_PUSH_TOKEN` | writing and deleting it (`UTM_VM_GOLDEN_PUSH_TOKEN`) |
+   | `LEDGER_TOKEN` | the tool posting to [the ledger](#the-ledger) (`UTM_VM_LEDGER_TOKEN`) |
+   | `LEDGER_READ_TOKEN` | reading the ledger: its page and JSON (`UTM_VM_LEDGER_READ_TOKEN`) |
+   | `JOBS_TOKENS` | [the job queue](#the-remote-job-queue)'s callers, `name=token,…` (`UTM_VM_REMOTE_TOKEN`) |
+   | `JOBS_ADMIN_TOKEN` | listing every job and reading its result files (`UTM_VM_REMOTE_ADMIN_TOKEN`) |
+   | `JOBS_RUNNER_TOKEN` | the Mac running `serve` (`UTM_VM_REMOTE_RUNNER_TOKEN`) |
 
    Keep the golden pair in `.env.r2` too (see
    [Setting up the bucket](guides/using.md#setting-up-the-bucket)).
 
 6. **Point CI at it**:
-   `gh variable set GLAZE_STATUS_URL --body https://irgo-windows-vm.<subdomain>.workers.dev`
+   `gh variable set GLAZE_STATUS_URL --body https://utm-vm.<subdomain>.workers.dev`
    and `gh secret set GLAZE_STATUS_TOKEN` with the same value as step 5. The
    conformance job's last step then posts on every push to main. Until both
    are set, that step prints that it is not posting and succeeds.
 7. **Check the deployment** with the curls above, using the real URL and
    tokens. Every route with a token must answer 401 without one (the
-   [Worker API](https://joeblew999.github.io/irgo-windows-vm/api.html) page lists them), the read token must get 401 on a PUT, and
+   [Worker API](https://joeblew999.github.io/utm-vm/api.html) page lists them), the read token must get 401 on a PUT, and
    `/api/openapi.json` must be the committed `worker/openapi.json`.
 
 Switching the public site from GitHub Pages to the Worker (a custom domain on
@@ -311,11 +311,11 @@ of these steps.
 ## The remote job queue
 
 `worker/jobs.go`, routes in `wire/jobs.go`: how a developer, an agent or a
-workflow on any OS hands a Windows binary to a Mac running `irgo-winvm serve`
+workflow on any OS hands a Windows binary to a Mac running `utm-vm serve`
 ([how to use it](guides/agents.md#from-another-machine-linux-windows-github),
 [what the Mac does](concepts/architecture.md#remote-jobs)). The Mac accepts no
 connection, so the queue lives here and the Mac polls for work. Every route,
-its body and its answers are on the [Worker API](https://joeblew999.github.io/irgo-windows-vm/api.html) page; in short:
+its body and its answers are on the [Worker API](https://joeblew999.github.io/utm-vm/api.html) page; in short:
 
 | scope (secret) | routes |
 |---|---|
@@ -366,9 +366,9 @@ token cannot do by curl, and there is one implementation of each operation.
 **Set up on 1 Oct 2026**: `wrangler r2 bucket create irgo-jobs` (no public
 access), `wrangler r2 bucket lifecycle add irgo-jobs expire-jobs jobs/
 --expire-days 7`, the three secrets, a deploy. `.env.r2` on the owner's Mac
-holds `IRGO_REMOTE_URL`, `IRGO_REMOTE_TOKEN` (the owner's caller token),
-`IRGO_REMOTE_LINUX_TOKEN` and `IRGO_REMOTE_CI_TOKEN` (two more callers),
-`IRGO_REMOTE_ADMIN_TOKEN` and `IRGO_REMOTE_RUNNER_TOKEN`.
+holds `UTM_VM_REMOTE_URL`, `UTM_VM_REMOTE_TOKEN` (the owner's caller token),
+`UTM_VM_REMOTE_LINUX_TOKEN` and `UTM_VM_REMOTE_CI_TOKEN` (two more callers),
+`UTM_VM_REMOTE_ADMIN_TOKEN` and `UTM_VM_REMOTE_RUNNER_TOKEN`.
 
 ## The ledger
 
@@ -387,7 +387,7 @@ before it was used: inserts, nulls, `RowsAffected` for duplicates.
 
 Its routes (`ledger-post`, `ledger-events`, `ledger-vms`, `ledger-page`,
 and `ledger-bare`, which redirects `/api/ledger` to the page) and their
-filters are on the [Worker API](https://joeblew999.github.io/irgo-windows-vm/api.html) page. Posting needs `LEDGER_TOKEN`; reading
+filters are on the [Worker API](https://joeblew999.github.io/utm-vm/api.html) page. Posting needs `LEDGER_TOKEN`; reading
 needs `LEDGER_READ_TOKEN`, which the page also takes as an HTTP Basic password
 (`Route.Page`).
 

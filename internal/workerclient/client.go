@@ -25,7 +25,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/wire"
 )
 
 // Client talks to one Worker.
@@ -58,7 +58,7 @@ func CheckOrigin(s string) error {
 	case err != nil:
 		return err
 	case u.Host == "" || (u.Path != "" && u.Path != "/") || u.RawQuery != "":
-		return fmt.Errorf("%q is not an origin such as https://irgo-windows-vm.example.workers.dev", s)
+		return fmt.Errorf("%q is not an origin such as https://utm-vm.example.workers.dev", s)
 	case u.Scheme == "https":
 		return nil
 	case u.Scheme == "http" && (u.Hostname() == "localhost" || u.Hostname() == "127.0.0.1" || u.Hostname() == "::1"):

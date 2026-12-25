@@ -77,7 +77,7 @@ func windowID(vmName string) (int, error) {
 	// was never opened, which is what `utmctl start` does. Say so, because the
 	// symptom otherwise looks like the VM being absent.
 	return 0, fmt.Errorf("no UTM window titled %q (found: %s).\n"+
-		"A VM started with `utmctl start` has no display window — use `irgo-winvm vm`, "+
+		"A VM started with `utmctl start` has no display window — use `utm-vm vm`, "+
 		"which starts it through UTM so a window exists", vmName, strings.Join(titles, ", "))
 }
 

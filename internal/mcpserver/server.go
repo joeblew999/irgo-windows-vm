@@ -5,13 +5,11 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"strings"
 
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/joeblew999/irgo-windows-vm/internal/command"
-	"github.com/joeblew999/irgo-windows-vm/wire"
+	"github.com/joeblew999/utm-vm/internal/command"
 )
 
 // Deps is what the server needs from the program that wires it.
@@ -173,7 +171,7 @@ func readArgs(name string, raw []byte, d Deps) ([]string, error) {
 // the one that silently lacks whatever gets added next.
 func New(d Deps) *mcp.Server {
 	s := mcp.NewServer(&mcp.Implementation{
-		Name:    "irgo-winvm",
+		Name:    "utm-vm",
 		Title:   "Windows 11 ARM64 VM on Apple Silicon",
 		Version: d.Version,
 		Description: "Build a Go program on a Mac and run it on real Windows. " +
@@ -238,25 +236,7 @@ func describe(c command.Command) string {
 	if c.Undo != "" {
 		d += " Undo: " + c.Undo + "."
 	}
-	if rs := workerRoutes(c.Name); rs != "" {
-		d += " Through the project's Worker when configured: " + rs + "."
-	}
 	return d
-}
-
-// workerRoutes names the Worker routes a command calls, from wire's table
-// (Route.Commands), so a tool's description points at the route rather than
-// restating what it does.
-func workerRoutes(name string) string {
-	var out []string
-	for _, r := range wire.Routes {
-		for _, c := range r.Commands {
-			if c == name {
-				out = append(out, r.Name+" ("+r.Method+" "+r.Path+")")
-			}
-		}
-	}
-	return strings.Join(out, ", ")
 }
 
 // handler runs one command and returns what it printed.
@@ -319,9 +299,7 @@ func screenHandler(d Deps) mcp.ToolHandler {
 			return failure(screenCommand, out, err, d.Classify), nil
 		}
 		if len(png) == 0 {
-			// -promote publishes shots already taken and photographs nothing.
-			// Reporting "here is the screen" with no screen would be a lie the
-			// caller cannot detect.
+			// "Here is the screen" with no screen would be a lie.
 			return textResult(out), nil
 		}
 		return &mcp.CallToolResult{Content: []mcp.Content{
@@ -420,7 +398,7 @@ func errorResult(s string) *mcp.CallToolResult {
 //
 // It exists so the documentation can be captured from the binary rather than
 // transcribed, the way the command reference already is. The site generator
-// calls `irgo-winvm mcp -list` and renders this; it does not import this
+// calls `utm-vm mcp -list` and renders this; it does not import this
 // package, which would drag the protocol SDK and its eight dependencies into a
 // module that requires only a markdown parser.
 //
@@ -434,11 +412,11 @@ func Describe(d Deps) ([]*mcp.Tool, error) {
 	done := make(chan error, 1)
 	go func() { done <- server.Run(ctx, st) }()
 
-	cs, err := mcp.NewClient(&mcp.Implementation{Name: "irgo-winvm-describe", Version: d.Version}, nil).Connect(ctx, ct, nil)
+	cs, err := mcp.NewClient(&mcp.Implementation{Name: "utm-vm-describe", Version: d.Version}, nil).Connect(ctx, ct, nil)
 	if err != nil {
 		return nil, err
 	}
-	defer func() { _ = cs.Close(); <-done }()
+	defer func() { _ = cs.Close(); <-done }() //nolint:errcheck // only waited for
 
 	// Listed over the protocol rather than read out of the Go values, so what
 	// is documented is what a client actually receives — including whatever the

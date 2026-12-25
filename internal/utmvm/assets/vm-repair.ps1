@@ -1,5 +1,5 @@
 # vm-repair: fix what silently breaks -gui runs on a VM that has lived a while.
-# Pushed and run as SYSTEM by `irgo-winvm vm-repair`. Idempotent: on a healthy
+# Pushed and run as SYSTEM by `utm-vm vm-repair`. Idempotent: on a healthy
 # VM every check prints "ok" and changes nothing. One line per check.
 #
 # Both failures were found the hard way on 2026-09-30
@@ -29,7 +29,7 @@ Set-ItemProperty -Path $au -Name AUOptions -Value 2 -Type DWord
 #    desktop through every run and screenshot. No update notifications at all,
 #    restart warnings included (UpdateNotificationLevel 2, which needs
 #    SetUpdateNotificationLevel 1), and no auto-restart notifications. The
-#    desktop reset irgo-winvm runs afterwards closes a prompt already up.
+#    desktop reset utm-vm runs afterwards closes a prompt already up.
 $wu = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
 Set-ItemProperty -Path $wu -Name SetUpdateNotificationLevel -Value 1 -Type DWord
 Set-ItemProperty -Path $wu -Name UpdateNotificationLevel -Value 2 -Type DWord
@@ -64,7 +64,7 @@ if (Test-Path "Registry::HKEY_USERS\$sid") {
 $kl = 'HKLM:\SYSTEM\CurrentControlSet\Control\Keyboard Layout'
 $want = [byte[]](0,0,0,0, 0,0,0,0, 3,0,0,0, 0,0,0x5B,0xE0, 0,0,0x5C,0xE0, 0,0,0,0)
 $have = (Get-ItemProperty -Path $kl -Name 'Scancode Map' -ErrorAction SilentlyContinue).'Scancode Map'
-$mark = 'HKLM:\SOFTWARE\irgo-winvm'
+$mark = 'HKLM:\SOFTWARE\utm-vm'
 $boot = (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
 if ($have -and (@(Compare-Object $have $want -SyncWindow 0).Count -eq 0)) {
   $setAt = (Get-ItemProperty -Path $mark -Name ScancodeMapSetAt -ErrorAction SilentlyContinue).ScancodeMapSetAt
@@ -127,7 +127,7 @@ if (-not $vol) {
   }
 }
 
-# 9. Hibernation: hiberfil.sys is gigabytes a VM never uses (3.4 GB on irgo-win11).
+# 9. Hibernation: hiberfil.sys is gigabytes a VM never uses (3.4 GB on the first Windows VM).
 powercfg /h off
 if ($LASTEXITCODE -ne 0) { throw "powercfg /h off exited $LASTEXITCODE" }
 'hibernation: ok (off)'

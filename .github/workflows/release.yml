@@ -128,7 +128,7 @@ jobs:
       - uses: actions/upload-artifact@v7.0.1
         if: github.ref_type != 'tag'
         with:
-          name: irgo-winvm-dev
+          name: utm-vm-dev
           path: |
-            dist/irgo-winvm_darwin_*/irgo-winvm
+            dist/utm-vm_darwin_*/utm-vm
             dist/SHA256SUMS

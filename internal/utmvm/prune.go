@@ -1,16 +1,10 @@
 package utmvm
 
-// Retention for everything the tool writes under Root that grows with use:
-// runtime screenshots, glaze run logs, staged binaries, and what interrupted
-// work leaves behind (golden-pull/.parts, vm/staging, media scratch). Each
-// kind has an age and, where it accumulates, a size bound; `prune` lists what
-// is past them and removes it with -force, and vm-create removes it on the
-// way in, so nothing grows without limit between prunes.
-//
-// It never touches a VM (vm-reap), the media (iso-delete), the golden image
-// or its pull (vm-golden-*), the VM records, the jobs (package job keeps 20)
-// or the ledger spool (capped by package ledger). On 1 Oct 2026 shots/ held
-// 239 MB, unbounded, and logs/ 5 MB.
+// Retention for what the tool writes under Root that grows with use: runtime
+// screenshots, staged binaries, and what interrupted work leaves behind. Each
+// kind has an age and, where it accumulates, a size bound, and vm-create
+// removes what is past them on its way in. It never touches a VM, the media,
+// the golden image or the VM records.
 
 import (
 	"errors"
@@ -27,22 +21,18 @@ import (
 type PrunePolicy struct {
 	ShotsAge   time.Duration
 	ShotsBytes int64
-	LogsAge    time.Duration
-	LogsBytes  int64
 	StageAge   time.Duration // staged binaries unused this long
 	LeftAge    time.Duration // what interrupted work left behind
 }
 
-// DefaultPrunePolicy is the policy prune and vm-create use. Two weeks of
+// DefaultPrunePolicy is the policy vm-create uses. Two weeks of
 // screenshots is longer than any investigation has needed one, and 200 MiB is
-// more than a fortnight of them (239 MB had built up over seven weeks); glaze
-// logs are a month, because GLAZE-STATUS.md points at the last run's; a
+// more than a fortnight of them (239 MB had built up over seven weeks); a
 // staged binary unused for a week is a build nobody will rerun; a part file
 // or a staged bundle a day old belongs to work that died, since its owner
 // holds the machine lock while it runs and prune takes it first.
 var DefaultPrunePolicy = PrunePolicy{
 	ShotsAge: 14 * 24 * time.Hour, ShotsBytes: 200 << 20,
-	LogsAge: 30 * 24 * time.Hour, LogsBytes: 100 << 20,
 	StageAge: 7 * 24 * time.Hour,
 	LeftAge:  24 * time.Hour,
 }
@@ -105,8 +95,7 @@ func humanAge(d time.Duration) string {
 func PrunePlan(p PrunePolicy, now time.Time) []PruneItem {
 	var out []PruneItem
 
-	// Screenshots: the newest of each stage is what vm-screen -promote
-	// copies into docs/screens, so it is kept whatever its age.
+	// Screenshots: the newest of each stage is kept whatever its age.
 	var shots []pruneFile
 	for _, f := range listFiles(ShotDir(), false) {
 		g := "?"
@@ -117,20 +106,6 @@ func PrunePlan(p PrunePolicy, now time.Time) []PruneItem {
 		shots = append(shots, f)
 	}
 	out = append(out, selectByBounds("screenshots", shots, p.ShotsAge, p.ShotsBytes, now)...)
-
-	// glaze run logs and their test2json events, the newest of each target
-	// and extension kept. The command log rotates itself.
-	var logs []pruneFile
-	for _, f := range listFiles(LogDir(), false) {
-		b := filepath.Base(f.path)
-		if !strings.HasPrefix(b, "glaze-") {
-			continue
-		}
-		target, _, _ := strings.Cut(strings.TrimPrefix(b, "glaze-"), "-")
-		f.group = target + filepath.Ext(b)
-		logs = append(logs, f)
-	}
-	out = append(out, selectByBounds("glaze logs", logs, p.LogsAge, p.LogsBytes, now)...)
 
 	// Staged binaries, per caller, each under that caller's stage lock.
 	// Every file is its own group: none is kept for being the newest.
@@ -151,7 +126,6 @@ func PrunePlan(p PrunePolicy, now time.Time) []PruneItem {
 
 	// What interrupted work left, each a directory under the machine lock.
 	left := []struct{ kind, path string }{
-		{"golden pull parts", filepath.Join(GoldenPullDir(), ".parts")},
 		{"media scratch", ISOWorkDir()},
 	}
 	if es, err := os.ReadDir(stagingDir()); err == nil {

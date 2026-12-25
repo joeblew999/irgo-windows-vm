@@ -14,7 +14,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -77,7 +76,7 @@ func windowID(vmName string) (int, error) {
 	// was never opened, which is what `utmctl start` does. Say so, because the
 	// symptom otherwise looks like the VM being absent.
 	return 0, fmt.Errorf("no UTM window titled %q (found: %s).\n"+
-		"A VM started with `utmctl start` has no display window — use `irgo-winvm vm`, "+
+		"A VM started with `utmctl start` has no display window — use `utm-vm vm`, "+
 		"which starts it through UTM so a window exists", vmName, strings.Join(titles, ", "))
 }
 
@@ -106,105 +105,6 @@ func ShotDir() string { return filepath.Join(appRoot(), shotDirName) }
 // The stage is everything after the timestamp, so one containing a dash —
 // running-no-agent, booting-1 — survives intact.
 var shotName = regexp.MustCompile(`-\d{8}-\d{6}-(.+)\.png$`)
-
-// notAStage names the captures that are not points in a VM's lifecycle.
-//
-// Everything else here is somewhere a VM passed through on its own — booting,
-// copying, ready, stalled. These two are not: `vm-screen` is a person asking
-// for a picture, and `probe` is a console window from an app run. Publishing
-// them as stages put two files in the documentation that document nothing, and
-// they came back every time the task was run.
-//
-// A skip list rather than an allow list, so a stage added to the boot or
-// install path is published without anyone remembering to come here.
-var notAStage = map[string]bool{
-	"vm-screen": true,
-	"probe":     true,
-
-	// booting is retired. The boot wait is photographed every few seconds now,
-	// as booting-1, booting-2 and so on, and plain "booting" is the single shot
-	// the old code took when the window opened. The runtime directory still
-	// holds four of them, so without this line `vm:shots` republishes a file
-	// that duplicates booting-1 — the same UEFI "Start boot option" screen,
-	// 338,933 bytes against 339,589 — and nothing in the README captions it.
-	"booting": true,
-
-	// app-running belongs to a program, not to the machine. It is worth taking
-	// — a detached GUI app returns while its window is on a desktop nobody is
-	// watching — but docs/screens/vm documents the VM's own lifecycle, and what
-	// it catches depends entirely on what the guest happened to have open.
-	"app-running": true,
-}
-
-// Promote copies the most recent shot of each stage into dstDir, named for the
-// stage alone.
-//
-// Runtime shots are timestamped, which is right for a record of every run and
-// useless for documentation: nothing can reference
-// windows-test-20260813-201225-booting-1.png, because the next boot writes a
-// different name. So the pictures in the README were being copied across by
-// hand, which is a manual step nobody will remember and which quietly goes
-// stale the moment the tool's behaviour changes.
-//
-// Newest per stage, so a run that ends in `ready` replaces the previous run's
-// `ready` and a stage that stopped happening keeps its last known picture
-// rather than vanishing.
-func Promote(dstDir string) ([]string, error) {
-	entries, err := os.ReadDir(ShotDir())
-	if err != nil {
-		return nil, err
-	}
-	// Filename is <vm>-<date>-<time>-<stage>.png, and the stage is what matters.
-	// Read back to front: a VM name may contain dashes, a stage does not.
-	newest := map[string]string{}
-	for _, e := range entries {
-		name := e.Name()
-		if e.IsDir() || !strings.HasSuffix(name, ".png") {
-			continue
-		}
-		// Anchored on the timestamp, which is the only fixed-width part of the
-		// name. Counting dashes from the end does not work: it took the last
-		// segment as the stage, so `running-no-agent` was published as
-		// `agent.png` and `vm-screen` as `screen.png` — two files named after
-		// the tail of a word.
-		m := shotName.FindStringSubmatch(name)
-		if m == nil {
-			continue
-		}
-		stage := m[1]
-		if notAStage[stage] {
-			continue
-		}
-		// Names sort chronologically because the timestamp is fixed-width, so
-		// the greatest string is the most recent without stat'ing anything.
-		if name > newest[stage] {
-			newest[stage] = name
-		}
-	}
-	if err := os.MkdirAll(dstDir, 0o755); err != nil {
-		return nil, err
-	}
-	var done []string
-	for stage, src := range newest {
-		dst := filepath.Join(dstDir, stage+".png")
-		if cErr := copyShot(filepath.Join(ShotDir(), src), dst); cErr != nil {
-			return nil, cErr
-		}
-		done = append(done, stage)
-	}
-	sort.Strings(done)
-	return done, nil
-}
-
-func copyShot(src, dst string) error {
-	b, err := os.ReadFile(src)
-	if err != nil {
-		return err
-	}
-	// Checked: a short write leaves a truncated PNG, which renders as a broken
-	// image in the README rather than as an error anybody sees.
-	return os.WriteFile(dst, b, 0o644)
-}
 
 // Shot photographs a VM at a named point in a run and returns the path.
 //

@@ -31,17 +31,17 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/joeblew999/irgo-windows-vm/internal/command"
+	"github.com/joeblew999/utm-vm/internal/command"
 )
 
 const (
 	// referenceURI is the command reference, generated in this process.
-	referenceURI = "irgo-winvm://reference"
+	referenceURI = "utm-vm://reference"
 
 	// corpusURL is the whole documentation, which the site publishes and this
 	// binary does not carry. Named here rather than described vaguely, so an
 	// agent can go and fetch it.
-	corpusURL = "https://joeblew999.github.io/irgo-windows-vm/llms-full.txt"
+	corpusURL = "https://joeblew999.github.io/utm-vm/llms-full.txt"
 
 	// referenceTTL is how long a client may cache the reference.
 	//
@@ -55,7 +55,7 @@ const (
 func addResources(s *mcp.Server, d Deps) {
 	s.AddResource(&mcp.Resource{
 		URI:      referenceURI,
-		Name:     "irgo-winvm command reference",
+		Name:     "utm-vm command reference",
 		Title:    "Every command, every flag, and what they default to",
 		MIMEType: "text/markdown",
 		Description: "Generated from this binary's own flag definitions, so no default is " +
@@ -84,7 +84,7 @@ func referenceHandler(d Deps) mcp.ResourceHandler {
 // default it does not use.
 func reference(d Deps) string {
 	var b strings.Builder
-	b.WriteString("# irgo-winvm\n\n")
+	b.WriteString("# utm-vm\n\n")
 	b.WriteString("Build a Go program on a Mac and run it on real Windows 11 ARM64, in a VM on\n")
 	b.WriteString("this machine. Generated from the running binary: every flag and default below\n")
 	b.WriteString("is read from the same definitions the command line parses.\n\n")

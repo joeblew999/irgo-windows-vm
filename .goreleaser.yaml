@@ -7,19 +7,19 @@
 # those hosts, not to ship them.
 version: 2
 
-project_name: irgo-winvm
+project_name: utm-vm
 
 builds:
-  - id: irgo-winvm
-    main: ./cmd/irgo-winvm
-    # Built as irgo-winvm, the command's name, in dist/irgo-winvm_darwin_<arch>/;
-    # the archive below publishes it as irgo-winvm-darwin-<arch>, and
+  - id: utm-vm
+    main: ./cmd/utm-vm
+    # Built as utm-vm, the command's name, in dist/utm-vm_darwin_<arch>/;
+    # the archive below publishes it as utm-vm-darwin-<arch>, and
     # SHA256SUMS names it that way. The build's name is what the Homebrew cask
-    # links onto PATH (`binary "irgo-winvm-darwin-arm64", target: "irgo-winvm"`):
+    # links onto PATH (`binary "utm-vm-darwin-arm64", target: "utm-vm"`):
     # built under its download name, as until v0.4.1, brew installed a command
-    # called irgo-winvm-darwin-arm64. Same bytes either way — the checksums of
+    # called utm-vm-darwin-arm64. Same bytes either way — the checksums of
     # one commit were compared before and after this change, and matched.
-    binary: irgo-winvm
+    binary: utm-vm
     env:
       - CGO_ENABLED=0
     # macOS runs everything. Linux and Windows get the same binary as a client:
@@ -52,22 +52,6 @@ builds:
     # commit are identical on disk as well as in content.
     mod_timestamp: "{{ .CommitTimestamp }}"
 
-  # docsite: the docs site generator, its own module (docsite/), for any
-  # project with a docs/ folder. Pure Go, so every OS.
-  - id: docsite
-    dir: docsite
-    main: ./cmd/docsite
-    binary: docsite
-    env:
-      - CGO_ENABLED=0
-    goos: [darwin, linux, windows]
-    goarch: [arm64, amd64]
-    flags:
-      - -trimpath
-      - -buildvcs=false
-    ldflags:
-      - -s -w
-    mod_timestamp: "{{ .CommitTimestamp }}"
 
 archives:
   # The binary itself, not a tarball of it. A user who downloads one thing
@@ -77,16 +61,12 @@ archives:
   # a timestamp into the archive and no two builds of identical code produced
   # the same tar.
   #
-  # Named as every release before GoReleaser named them -- irgo-winvm-darwin-arm64
+  # Named as every release before GoReleaser named them -- utm-vm-darwin-arm64
   # -- so the README's download and releases/latest links keep working.
-  - id: irgo-winvm
-    ids: [irgo-winvm]
+  - id: utm-vm
+    ids: [utm-vm]
     formats: [binary]
     name_template: "{{ .ProjectName }}-{{ .Os }}-{{ .Arch }}"
-  - id: docsite
-    ids: [docsite]
-    formats: [binary]
-    name_template: "docsite-{{ .Os }}-{{ .Arch }}"
 
 checksum:
   name_template: SHA256SUMS
@@ -96,24 +76,24 @@ checksum:
 # prebuilt binaries in v2.10, and a cask installs the binary as published,
 # with the checksum GoReleaser computed.
 homebrew_casks:
-  - name: irgo-winvm
-    ids: [irgo-winvm]
+  - name: utm-vm
+    ids: [utm-vm]
     # The cask lives in this repository (Casks/), pushed with the release
     # workflow's own GITHUB_TOKEN: no second repository and no extra token.
     # Users tap it once by URL (the repository is not named homebrew-*).
     repository:
       owner: joeblew999
-      name: irgo-windows-vm
+      name: utm-vm
       branch: main
       token: '{{ .Env.GITHUB_TOKEN }}'
     directory: Casks
-    homepage: https://joeblew999.github.io/irgo-windows-vm/
+    homepage: https://github.com/joeblew999/utm-vm
     description: Run a Go program built on your Mac on a real Windows 11 ARM64 VM
     license: MIT
     commit_author:
       name: joeblew999
       email: joeblew999@users.noreply.github.com
-    commit_msg_template: "irgo-winvm {{ .Tag }}"
+    commit_msg_template: "utm-vm {{ .Tag }}"
     # The binary is not signed by a Developer ID, and Homebrew quarantines
     # what a cask downloads, so Gatekeeper would refuse to run it. This is
     # the same step the manual install asks of you.
@@ -124,8 +104,8 @@ homebrew_casks:
             system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", staged_path.to_s]
           end
     caveats: |
-      Next: irgo-winvm doctor
-      For an AI agent: claude mcp add irgo-winvm -- irgo-winvm mcp
+      Next: utm-vm doctor
+      For an AI agent: claude mcp add utm-vm -- utm-vm mcp
 
 snapshot:
   # Anything that is not a clean checkout of a tag. Before GoReleaser a
@@ -133,10 +113,6 @@ snapshot:
   # whatever is uncommitted is not what any commit says.
   version_template: "dev{{ if .IsGitDirty }}-dirty{{ end }}"
 
-# The commits since the last tag, grouped. Conventional prefixes (feat:, fix:,
-# docs:) are matched first; the rest by the area this repository's subjects
-# start with. Merges, plans and the recorded glaze verdicts are not changes a
-# user can see.
 changelog:
   use: git
   sort: asc
@@ -146,24 +122,6 @@ changelog:
       - '^plans?:'
       - '^GLAZE-STATUS'
       - '^gofmt '
-  groups:
-    - title: New
-      regexp: '^feat(\(.+\))?!?:'
-      order: 0
-    - title: Fixes
-      regexp: '^(?i:fix)(\(.+\))?!?[: ]'
-      order: 1
-    - title: The tool
-      regexp: '^(vm-|iso-|app|doctor|mcp|status|glaze-check|golden|utmvm|cmd|internal|RunInstall|registerBundle|autounattend|desktop reset|Desktop reset|first run|Split|join|Push|The server|Mutation lock|RestartUTM|Windows keys|file-share|utm-|lock.go)'
-      order: 2
-    - title: Documentation
-      regexp: '^(docs(\(.+\))?:|README|RESULTS|ROADMAP|CONTRIBUTING|THREAT-MODEL|DEVELOPMENT|UPSTREAM|GETTING-STARTED|USING|FOR-AGENTS|TESTING|ARCHITECTURE|WORKER|CONVENTIONS|TRAPS|AGENTS|CLAUDE|site)'
-      order: 3
-    - title: Tests, CI and examples
-      regexp: '^(test|tests|ci|CI|release|pages|conformance|examples|drive|glazecheck|glaze|worker|mise|vm:test|iso:test|upstream)'
-      order: 4
-    - title: Other
-      order: 999
 
 release:
   # The asset list's install script, so `curl | sh` can be pinned to a release.
@@ -176,28 +134,25 @@ release:
     ## Install
 
     ```sh
-    curl -fsSL https://github.com/joeblew999/irgo-windows-vm/releases/download/{{ .Tag }}/install.sh | sh
+    curl -fsSL https://github.com/joeblew999/utm-vm/releases/download/{{ .Tag }}/install.sh | sh
     ```
 
     It downloads the binary for your Mac, checks it against `SHA256SUMS`, and
-    installs it as `~/.local/bin/irgo-winvm` (`IRGO_WINVM_DIR` to put it elsewhere).
-    Or with Homebrew: `brew tap joeblew999/irgo-windows-vm https://github.com/joeblew999/irgo-windows-vm && brew install --cask irgo-winvm`.
-    Or with Go: `go install github.com/joeblew999/irgo-windows-vm/cmd/irgo-winvm@{{ .Tag }}`.
+    installs it as `~/.local/bin/utm-vm` (`UTM_VM_DIR` to put it elsewhere).
+    Or with Homebrew: `brew tap joeblew999/utm-vm https://github.com/joeblew999/utm-vm && brew install --cask utm-vm`.
+    Or with Go: `go install github.com/joeblew999/utm-vm/cmd/utm-vm@{{ .Tag }}`.
 
-    **On Linux or Windows?** Download `irgo-winvm-linux-<arch>` or `irgo-winvm-windows-<arch>.exe`
-    below: the same binary as a client. `irgo-winvm remote-submit` sends a Windows build to a Mac
-    running `irgo-winvm serve` and brings back its output, test results and screenshots. A GitHub
+    **On Linux or Windows?** Download `utm-vm-linux-<arch>` or `utm-vm-windows-<arch>.exe`
+    below: the same binary as a client. `utm-vm remote-submit` sends a Windows build to a Mac
+    running `utm-vm serve` and brings back its output, test results and screenshots. A GitHub
     workflow can do the same with the action in `.github/actions/run`.
 
-    **New: `docsite`**, the generator behind this project's docs site, for any project with a
-    `docs/` folder: download `docsite-<os>-<arch>` below and run `docsite build` (no config needed;
-    `docsite check` fails on broken links and anchors). See docsite/README.md.
 
-    Or download `irgo-winvm-darwin-arm64` (Apple Silicon) below, then:
+    Or download `utm-vm-darwin-arm64` (Apple Silicon) below, then:
 
-        chmod +x irgo-winvm-darwin-arm64
-        xattr -d com.apple.quarantine irgo-winvm-darwin-arm64
-        mv irgo-winvm-darwin-arm64 ~/.local/bin/irgo-winvm    # or anywhere on your PATH
+        chmod +x utm-vm-darwin-arm64
+        xattr -d com.apple.quarantine utm-vm-darwin-arm64
+        mv utm-vm-darwin-arm64 ~/.local/bin/utm-vm    # or anywhere on your PATH
 
     The binary is not signed with an Apple Developer ID. Downloaded with a
     browser it carries macOS's quarantine flag, and Gatekeeper refuses to run it
@@ -207,7 +162,7 @@ release:
     ## First run
 
     ```sh
-    irgo-winvm doctor
+    utm-vm doctor
     ```
 
     It says what is set up and what to run next, in order: UTM (installed for
@@ -219,20 +174,20 @@ release:
     ## For AI agents
 
     ```sh
-    claude mcp add irgo-winvm -- irgo-winvm mcp
+    claude mcp add utm-vm -- utm-vm mcp
     ```
 
     Other clients, every tool, the typical session and the exit codes:
-    <https://joeblew999.github.io/irgo-windows-vm/mcp.html> (`irgo-winvm mcp -h`
+    <https://github.com/joeblew999/utm-vmmcp.html> (`utm-vm mcp -h`
     prints the essentials). It serves stdin and stdout; read the
-    [threat model](https://joeblew999.github.io/irgo-windows-vm/threat-model.html)
+    [threat model](https://github.com/joeblew999/utm-vmthreat-model.html)
     before `-http`.
 
     ## A VM in seconds: the golden image
 
     After one install, `vm-golden-create -vm <that VM>` seals it, and every
     `vm-create` after that is a clone that answers in about 23 seconds. With a
-    private R2 cache of your own (`IRGO_GOLDEN_URL` and `IRGO_GOLDEN_TOKEN`),
+    private R2 cache of your own (`UTM_VM_GOLDEN_URL` and `UTM_VM_GOLDEN_TOKEN`),
     `vm-create -install` on another of your Macs pulls the golden image (8.4 GB,
     under 5 minutes measured) instead of installing. The cache is for your own
     licensed machines and CI only: the Windows licence forbids sharing the image,

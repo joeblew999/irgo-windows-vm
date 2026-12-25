@@ -1,6 +1,6 @@
 #!/bin/sh
 # vm-ssh: the OpenSSH server in a Linux guest, and one public key allowed in.
-# Pushed and run as root by `irgo-winvm vm-ssh-create`; -Remove is
+# Pushed and run as root by `utm-vm vm-ssh-create`; -Remove is
 # `vm-ssh-delete`. Idempotent: on a VM that has it, every line says "ok" and
 # the last says nothing changed. The same arguments as vm-ssh.ps1.
 #
@@ -24,7 +24,7 @@ fail() { echo "$1"; exit 1; }
 
 # Read before the image's 60-cloudimg-settings.conf: sshd keeps the first
 # value it sees for a keyword.
-conf=/etc/ssh/sshd_config.d/00-irgo-winvm.conf
+conf=/etc/ssh/sshd_config.d/00-utm-vm.conf
 
 # Ubuntu since 22.10 listens with ssh.socket and starts sshd on the first
 # connection; where there is no such unit, the service listens itself.

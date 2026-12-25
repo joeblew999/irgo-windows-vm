@@ -1,8 +1,7 @@
 package utmvm
 
 // What this Mac's disk and memory hold, by whom, and how many more VMs fit:
-// `irgo-winvm capacity`, doctor's summary row, and the snapshot sent to the
-// ledger. It reads the same model and the same decision as vm-create's guard
+// doctor's summary row. It reads the same model and the same decision as vm-create's guard
 // (capacity_model.go, vm_capacity.go), so "room for another clone: yes" here
 // is what vm-create would answer now for a caller with no VMs.
 //
@@ -20,8 +19,7 @@ import (
 	"time"
 )
 
-// reportLease is the idle time after which `capacity` calls a clone stale:
-// vm-reap's default -stale.
+// reportLease is the idle time after which a clone counts as stale.
 const reportLease = 24 * time.Hour
 
 // CapacityReport is the whole answer. Every field that could not be read has
@@ -116,18 +114,15 @@ type Room struct {
 var dataBounds = map[string]string{
 	"media":             "kept: iso-delete removes the Windows media; the pinned Linux image stays; prune removes left-over scratch and Linux images of an older pin",
 	"bin":               "prune: staged binaries unused for 7 days",
-	"logs":              "irgo-winvm.log rotates at 8 MiB; prune: glaze run logs past 30 days or 100 MiB",
+	"logs":              "utm-vm.log rotates at 8 MiB",
 	"shots":             "prune: past 14 days or 200 MiB, the newest of each stage kept",
 	"jobs":              "the 20 newest finished jobs are kept",
 	"vm":                "the guest tools ISO; prune: staging/ left over for a day",
-	"golden-pull":       "kept: an APFS clone of the golden image; vm-golden-pull -delete -force removes it; prune: .parts/ left for a day",
-	"vms":               "one record per VM; vm-delete and vm-reap remove them",
-	"ledger":            "the spool is capped at 4 MiB",
+	"vms":               "one record per VM; vm-delete removes them",
 	"net":               "one small file per VM",
 	"screens":           "not written by this version",
 	"golden.json":       "one file",
 	"utm-releases.json": "one file, doctor's cache of UTM's releases",
-	"golden-export":     "not written by this tool: a copy made by hand for vm-golden-push -bundle",
 }
 
 // Capacity measures everything now.

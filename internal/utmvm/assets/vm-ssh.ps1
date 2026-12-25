@@ -1,5 +1,5 @@
 # vm-ssh: the OpenSSH server in the guest, and one public key allowed in.
-# Pushed and run as SYSTEM by `irgo-winvm vm-ssh-create`; -Remove is
+# Pushed and run as SYSTEM by `utm-vm vm-ssh-create`; -Remove is
 # `vm-ssh-delete`. Idempotent: on a VM that has it, every line says "ok" and the
 # last says nothing changed.
 #
@@ -13,7 +13,7 @@ param([string]$User = 'dev', [string]$KeyFile = '', [switch]$Remove)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$rule = 'irgo-winvm: SSH from the host'
+$rule = 'utm-vm: SSH from the host'
 # sshd reads an administrator's keys from here, not from the profile, and
 # ignores the file unless only Administrators and SYSTEM can write it.
 $keys = "$env:ProgramData\ssh\administrators_authorized_keys"

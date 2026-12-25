@@ -13,8 +13,7 @@ package utmvm
 // this process ls, cat and touch in UTM's container, and UTM can do all three.
 //
 // Built locally only: the Windows licence forbids redistribution, and every
-// running clone needs its own licence. docs/concepts/architecture.md, "The golden
-// image: sealing and cloning", has the rest.
+// running clone needs its own licence.
 
 import (
 	_ "embed"
@@ -34,11 +33,6 @@ import (
 const (
 	GoldenVMName      = "windows-golden"
 	GoldenLinuxVMName = "linux-golden"
-
-	// oldGoldenVMName is what the Windows image was called until 25 Dec 2026.
-	// An image pushed to a private cache before then still carries it, so a
-	// pull renames it (pullGolden) instead of refusing it.
-	oldGoldenVMName = "irgo-golden"
 )
 
 // goldenOf is the description of the system os names, for the golden image
@@ -85,7 +79,7 @@ type GoldenManifest struct {
 	Source      string    `json:"source"`           // the VM it was sealed from
 	OS          string    `json:"os,omitempty"`     // the system; empty is Windows, as in a VM record
 	Created     time.Time `json:"created"`          // when sealing finished
-	ToolVersion string    `json:"tool_version"`     // the irgo-winvm that sealed it
+	ToolVersion string    `json:"tool_version"`     // the utm-vm that sealed it
 	Windows     string    `json:"windows"`          // CurrentBuild.UBR
 	WebView2    string    `json:"webview2"`         // the runtime's version, or "none"
 	System      string    `json:"system,omitempty"` // a Linux image's PRETTY_NAME and kernel

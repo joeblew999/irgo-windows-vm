@@ -64,7 +64,7 @@ const testCatalogXML = `<MCT>
 // shows the same build twenty times and "how many matched?" stops meaning
 // anything, which is what guards the refusal to download an ambiguous match.
 func TestParseCatalogDeduplicates(t *testing.T) {
-	all, err := ISOParseCatalog([]byte(testCatalogXML))
+	all, err := isoParseCatalog([]byte(testCatalogXML))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,7 +74,7 @@ func TestParseCatalogDeduplicates(t *testing.T) {
 }
 
 func TestFilterCatalog(t *testing.T) {
-	all, err := ISOParseCatalog([]byte(testCatalogXML))
+	all, err := isoParseCatalog([]byte(testCatalogXML))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -104,7 +104,7 @@ func TestFilterCatalog(t *testing.T) {
 // Build is how one release is told from another, and there is no field for it —
 // only the filename.
 func TestCatalogEntryBuild(t *testing.T) {
-	all, _ := ISOParseCatalog([]byte(testCatalogXML))
+	all, _ := isoParseCatalog([]byte(testCatalogXML))
 	const want = "26100.4349.250607-1500"
 	if got := all[0].Build(); got != want {
 		t.Errorf("Build() = %q, want %q", got, want)
@@ -131,10 +131,10 @@ func TestCatalogURLIsWindows11(t *testing.T) {
 // meaningfully — the point is what THEY serve today, not what they served when
 // a test file was captured.
 //
-// Skipped by default: it needs the network. IRGO_TEST_NETWORK=1 runs it.
+// Skipped by default: it needs the network. UTM_VM_TEST_NETWORK=1 runs it.
 func TestFetchCatalogLive(t *testing.T) {
-	if os.Getenv("IRGO_TEST_NETWORK") == "" {
-		t.Skip("set IRGO_TEST_NETWORK=1 to fetch the real catalog")
+	if os.Getenv("UTM_VM_TEST_NETWORK") == "" {
+		t.Skip("set UTM_VM_TEST_NETWORK=1 to fetch the real catalog")
 	}
 	all, err := ISOFetchCatalog(2 * time.Minute)
 	if err != nil {

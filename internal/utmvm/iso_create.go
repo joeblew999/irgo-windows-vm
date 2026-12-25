@@ -76,10 +76,6 @@ func ISOFetchCatalog(timeout time.Duration) ([]ISOCatalogEntry, error) {
 	return isoParseCatalog(xmlBytes)
 }
 
-// ISOParseCatalog exposes the parser for a products.xml already on disk, so a
-// cached copy (CrystalFetch keeps one) can be used without a network call.
-func ISOParseCatalog(b []byte) ([]ISOCatalogEntry, error) { return isoParseCatalog(b) }
-
 func isoParseCatalog(b []byte) ([]ISOCatalogEntry, error) {
 	var doc struct {
 		Files []ISOCatalogEntry `xml:"Catalogs>Catalog>PublishedMedia>Files>File"`
@@ -161,7 +157,7 @@ func isoExtractCABWithLibarchive(cab []byte) ([]byte, error) {
 		return nil, fmt.Errorf("bsdtar not found; it ships with macOS at /usr/bin/bsdtar")
 	}
 	bsdtar := tar.Path
-	dir, err := os.MkdirTemp("", "irgo-catalog-*")
+	dir, err := os.MkdirTemp("", "utmvm-catalog-*")
 	if err != nil {
 		return nil, err
 	}
@@ -283,28 +279,6 @@ func isoCompressionName(t uint16) string {
 		return "LZX"
 	default:
 		return "type " + strconv.Itoa(int(t))
-	}
-}
-
-// ISOCachedCatalogPaths are products.xml files another tool has already extracted.
-//
-// CrystalFetch — UTM's own authors' ISO downloader — keeps one, which is both
-// the fallback while LZX is unimplemented and the evidence that this catalog is
-// the right source: the ISO this project uses is the entry it lists.
-// crystalFetchCatalog is where CrystalFetch leaves the catalog it downloaded.
-// Read as a last resort, never written.
-var crystalFetchCatalog = []string{
-	"Library", "Containers", "llc.turing.CrystalFetch",
-	"Data", "Library", "Caches", "products.xml",
-}
-
-func ISOCachedCatalogPaths() []string {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return nil
-	}
-	return []string{
-		filepath.Join(append([]string{home}, crystalFetchCatalog...)...),
 	}
 }
 

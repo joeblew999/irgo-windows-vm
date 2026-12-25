@@ -1,27 +1,15 @@
 # For agents
 
-Everything about this repo is in [docs/](docs/README.md), the same pages people
-read. Nothing is kept here, so there is one source of truth. The same index for
-machines: https://joeblew999.github.io/irgo-windows-vm/llms.txt
+`utm-vm` makes and drives VMs in UTM. [README.md](README.md) is the only
+documentation; keep it one short page.
 
-Read, in this order:
-
-1. [docs/README.md](docs/README.md): what the tool is for, what is what, and
-   the index of every page.
-2. [docs/rules.md](docs/rules.md): how code here is written, and the defect
-   behind each rule. They are binding.
-3. [docs/concepts/architecture.md](docs/concepts/architecture.md) and
-   [docs/reference/traps.md](docs/reference/traps.md), before changing code.
-   Check what already exists before adding anything: most of the duplication
-   this project has had to clean up was written by an agent that did not check.
-4. The page for the part you are changing, from the index.
-5. [docs/writing.md](docs/writing.md) before you write or change a page in
-   `docs/`, and [docs/contributing.md](docs/contributing.md) before you push or
-   release.
-
-When you learn or change something, write it in the page in `docs/` it belongs
-to, and run `mise run docs:check` and `mise run site:check`. Don't add README
-files elsewhere.
-
-Using `irgo-winvm` from another repository, and filing an issue here:
-[For agents](docs/guides/agents.md).
+- Check with `mise run go:check` and `mise run go:lint`.
+- Prove a change to VM code on a throwaway VM: `vm-create -vm <name>`,
+  `app-create -vm <name> <exe>`, `vm-delete -vm <name> -force`.
+- Never start, stop or delete `windows-golden`. Never use `windows-test`
+  without being asked: it is the owner's.
+- Changing the answer file, the plist template or the scripts in
+  `internal/utmvm/assets` needs a real Windows install to prove.
+- `irgo-drop` is the name of the file share inside existing Windows images.
+  Renaming it makes every push slow.
+- Add nothing the README's table does not need.

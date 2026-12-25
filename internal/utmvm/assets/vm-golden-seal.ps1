@@ -1,11 +1,11 @@
 # vm-golden-seal: make an installed Windows fit to be copied.
-# Pushed and run as SYSTEM by `irgo-winvm vm-golden-create`, one -Step at a
+# Pushed and run as SYSTEM by `utm-vm vm-golden-create`, one -Step at a
 # time, so the host can measure the disk between steps and say which one is
 # running. Idempotent: every step on a VM already sealed prints what it found
 # and changes nothing. One line per fact, "name: value", which the host reads.
 #
 # Why each step, from .plans/2026-09-30_1700_vm-golden-image.md (measured on
-# irgo-win11, 30 Sep 2026):
+# the first Windows VM, 30 Sep 2026):
 #  decrypt    Windows 11 24H2 turned on Device Encryption by itself: "Used
 #             Space Only Encrypted, 100 %". Ciphertext does not compress, and a
 #             TPM protector added later would lock a copy out. Through WMI

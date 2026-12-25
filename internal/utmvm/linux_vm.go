@@ -7,7 +7,7 @@ package utmvm
 // which reads a seed CD for the account to make and the packages to add. So
 // "install" is a download, a conversion of seconds and one boot of about half
 // a minute, and nothing is typed at any point: UTM's firmware boots the disk
-// by itself (docs/findings.md, "A Linux guest by hand").
+// by itself.
 //
 // The host side is what Windows uses, unchanged: a bundle written to staging
 // and imported by UTM, started with a display, waited for through the guest
@@ -224,7 +224,7 @@ func seedHostname(name string) string {
 // The image is what isoBuildImage writes for the answer file, under the label
 // cloud-init looks for. Measured 2 Oct 2026: read from a VirtIO CD.
 func buildSeed(imagePath, instance, hostname string) error {
-	stage, err := os.MkdirTemp("", "irgo-winvm-seed-*")
+	stage, err := os.MkdirTemp("", "utm-vm-seed-*")
 	if err != nil {
 		return err
 	}
@@ -278,7 +278,7 @@ func createLinuxBundle(name, outDir, image string) (string, error) {
 	// The seed is a VirtIO CD, not a USB one like the Windows CDs. As a USB
 	// CD cloud-init never ran: no account, no network, two minutes waiting
 	// for one, then a login prompt nobody can use (measured twice, 2 Oct
-	// 2026; docs/reference/traps.md). As VirtIO it is /dev/vdb and is read.
+	// 2026). As VirtIO it is /dev/vdb and is read.
 	cfg.Drives = []Drive{
 		{ID: newUUID(), ImageName: diskImage, Type: DriveDisk, Interface: g.diskIface},
 		{ID: newUUID(), ImageName: seedISO, Type: DriveCD, Interface: IfaceVirtIO, ReadOnly: true},
@@ -431,7 +431,7 @@ func vmCreateLinux(opts VMCreateOptions, res *VMCreateResult, steps *int,
 // vm-ssh-create may since have turned SSH on, so there it only says which.
 func linuxCheck(vmRef string, made bool, say func(string, ...any)) error {
 	g := linuxGuest
-	script := g.publicPath("irgo-vm-linux-check.sh")
+	script := g.publicPath("utmvm-vm-linux-check.sh")
 	if err := pushScript(vmRef, script, linuxCheckScript); err != nil {
 		return fmt.Errorf("pushing the check script: %w", err)
 	}

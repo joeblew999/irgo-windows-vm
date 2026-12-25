@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/joeblew999/irgo-windows-vm/internal/command"
+	"github.com/joeblew999/utm-vm/internal/command"
 )
 
 // TestInstructionsReachTheClient: a connecting agent is told how the tools fit
@@ -52,7 +52,7 @@ func TestDescriptionsSayWhatToKnowFirst(t *testing.T) {
 // Negative control, run by hand: write "vm-golden-pulls" in Instructions and
 // this names it.
 func TestInstructionsNameOnlyRealCommands(t *testing.T) {
-	known := map[string]bool{"irgo-winvm": true, "irgo-windows-vm": true, "mcp.html": true}
+	known := map[string]bool{"utm-vm": true, "mcp.html": true}
 	for _, c := range command.All {
 		known[c.Name] = true
 	}

@@ -1,6 +1,6 @@
 #!/bin/sh
 # vm-golden-seal: make a Linux VM fit to be copied. Pushed and run as root by
-# `irgo-winvm vm-golden-create`, one step at a time, so the host can measure
+# `utm-vm vm-golden-create`, one step at a time, so the host can measure
 # the disk between steps and say which one is running. Idempotent: every step
 # on a VM already sealed changes nothing that matters. One line per fact,
 # "name: value", which the host reads.
@@ -22,7 +22,7 @@ case " $steps " in
   *) echo "seal: unknown step '$step' (one of: $steps)"; exit 2 ;;
 esac
 fail() { echo "$1"; exit 1; }
-netplan=/etc/netplan/01-irgo-winvm.yaml
+netplan=/etc/netplan/01-utm-vm.yaml
 
 case "$step" in
   facts)
@@ -39,12 +39,12 @@ case "$step" in
     # Nothing listens, and nothing lets anyone in. A VM that had
     # vm-ssh-create run on it loses its keys and its configuration too.
     systemctl disable --now ssh.socket ssh.service >/dev/null 2>&1
-    rm -f /etc/ssh/ssh_host_* /etc/ssh/sshd_config.d/00-irgo-winvm.conf \
+    rm -f /etc/ssh/ssh_host_* /etc/ssh/sshd_config.d/00-utm-vm.conf \
       /root/.ssh/authorized_keys /home/*/.ssh/authorized_keys
     if ls /etc/ssh/ssh_host_* /home/*/.ssh/authorized_keys >/dev/null 2>&1; then
       fail 'ssh: a host key or an authorized key is still there'
     fi
-    echo 'ssh: off; host keys, authorized keys and 00-irgo-winvm.conf removed'
+    echo 'ssh: off; host keys, authorized keys and 00-utm-vm.conf removed'
 
     printf '%s\n' 'network:' '  version: 2' '  ethernets:' '    primary:' \
       '      match:' '        name: "en*"' '      dhcp4: true' '      dhcp-identifier: mac' > "$netplan" ||

@@ -3,7 +3,7 @@
 # connects OUT to the guest, so nothing on the Mac changes: its firewall (in
 # stealth mode) drops connections to it, not from it.
 #
-# Run as SYSTEM by `irgo-winvm vm-repair` (through vm-repair.ps1), and at first
+# Run as SYSTEM by `utm-vm vm-repair` (through vm-repair.ps1), and at first
 # logon from the unattend CD. Idempotent: on a VM that has it, every line says
 # "ok" and nothing changes. -Remove takes all of it away again.
 #
@@ -18,7 +18,7 @@ $ErrorActionPreference = 'Stop'
 
 $name = 'irgo-drop'
 $path = 'C:\irgo-drop'
-$rule = 'irgo-winvm: SMB from the host'
+$rule = 'utm-vm: SMB from the host'
 
 # Windows 11 24H2 enables this group itself when a share is created, open to
 # any address, and leaves it on when the share is removed (measured 30 Sep
@@ -52,7 +52,7 @@ if ($LASTEXITCODE -ne 0) { throw "icacls could not grant $User on $path" }
 $s = Get-SmbShare -Name $name -ErrorAction SilentlyContinue
 if ($s -and $s.Path -ne $path) { Remove-SmbShare -Name $name -Force; $s = $null }
 if (-not $s) {
-  New-SmbShare -Name $name -Path $path -FullAccess $User -Description 'irgo-winvm push' | Out-Null
+  New-SmbShare -Name $name -Path $path -FullAccess $User -Description 'utm-vm push' | Out-Null
 } else {
   Grant-SmbShareAccess -Name $name -AccountName $User -AccessRight Full -Force | Out-Null
 }

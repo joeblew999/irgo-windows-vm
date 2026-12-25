@@ -142,10 +142,10 @@ func appExecInteractive(vmRef, guestExe string, args []string, user string, time
 		timeout = 5 * time.Minute
 	}
 	stamp := strconv.FormatInt(time.Now().UnixNano(), 36)
-	task := "irgo" + stamp
-	inner := guestPublic + `\irgo-i-` + stamp + `.bat`
-	outFile := guestPublic + `\irgo-io-` + stamp + `.txt`
-	rcFile := guestPublic + `\irgo-ir-` + stamp + `.txt`
+	task := "utmvm" + stamp
+	inner := guestPublic + `\utmvm-i-` + stamp + `.bat`
+	outFile := guestPublic + `\utmvm-io-` + stamp + `.txt`
+	rcFile := guestPublic + `\utmvm-ir-` + stamp + `.txt`
 
 	// The task runs this; it captures output and exit code the same way the
 	// headless path does.
@@ -173,7 +173,7 @@ func appExecInteractive(vmRef, guestExe string, args []string, user string, time
 		"schtasks /create /tn " + task + " /tr " + quoteForCmd([]string{"cmd /c " + inner}) +
 		" /sc once /st 23:59 /ru " + quoteForCmd([]string{user}) + " /it /f\r\n" +
 		"schtasks /run /tn " + task + "\r\n"
-	launcherGuest := guestPublic + `\irgo-l-` + stamp + `.bat`
+	launcherGuest := guestPublic + `\utmvm-l-` + stamp + `.bat`
 	if perr := pushScript(vmRef, launcherGuest, launcher); perr != nil {
 		return res, perr
 	}

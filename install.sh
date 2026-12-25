@@ -1,24 +1,24 @@
 #!/bin/sh
-# Install irgo-winvm from a GitHub release, checked against its SHA256SUMS.
+# Install utm-vm from a GitHub release, checked against its SHA256SUMS.
 #
-#   curl -fsSL https://raw.githubusercontent.com/joeblew999/irgo-windows-vm/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/joeblew999/utm-vm/main/install.sh | sh
 #
 # Settings, all optional, from the environment:
-#   IRGO_WINVM_VERSION  a tag such as v0.5.0 (default: the latest release)
-#   IRGO_WINVM_DIR      where to put it (default: ~/.local/bin)
-#   IRGO_WINVM_BASE     where the release files are (default: GitHub; the
+#   UTM_VM_VERSION  a tag such as v0.5.0 (default: the latest release)
+#   UTM_VM_DIR      where to put it (default: ~/.local/bin)
+#   UTM_VM_BASE     where the release files are (default: GitHub; the
 #                       snapshot test points it at a local dist/)
 #
 # It refuses anything but macOS, and a binary whose SHA-256 is not the one
 # SHA256SUMS names. Nothing is run as root.
 set -eu
 
-repo=joeblew999/irgo-windows-vm
-version=${IRGO_WINVM_VERSION:-latest}
-dir=${IRGO_WINVM_DIR:-$HOME/.local/bin}
+repo=joeblew999/utm-vm
+version=${UTM_VM_VERSION:-latest}
+dir=${UTM_VM_DIR:-$HOME/.local/bin}
 
-say() { printf 'irgo-winvm install: %s\n' "$*"; }
-die() { printf 'irgo-winvm install: %s\n' "$*" >&2; exit 1; }
+say() { printf 'utm-vm install: %s\n' "$*"; }
+die() { printf 'utm-vm install: %s\n' "$*" >&2; exit 1; }
 
 [ "$(uname -s)" = Darwin ] || die "macOS only: it drives UTM, which runs only on a Mac (this is $(uname -s))"
 case "$(uname -m)" in
@@ -26,10 +26,10 @@ case "$(uname -m)" in
   x86_64) arch=amd64 ;;
   *) die "no build for $(uname -m)" ;;
 esac
-asset=irgo-winvm-darwin-$arch
+asset=utm-vm-darwin-$arch
 
-if [ -n "${IRGO_WINVM_BASE:-}" ]; then
-  base=$IRGO_WINVM_BASE
+if [ -n "${UTM_VM_BASE:-}" ]; then
+  base=$UTM_VM_BASE
 elif [ "$version" = latest ]; then
   base=https://github.com/$repo/releases/latest/download
 else
@@ -55,11 +55,11 @@ chmod +x "$tmp/$asset"
 xattr -d com.apple.quarantine "$tmp/$asset" 2>/dev/null || true
 
 mkdir -p "$dir"
-mv -f "$tmp/$asset" "$dir/irgo-winvm"
-say "installed $("$dir/irgo-winvm" version) at $dir/irgo-winvm"
+mv -f "$tmp/$asset" "$dir/utm-vm"
+say "installed $("$dir/utm-vm" version) at $dir/utm-vm"
 
 case ":$PATH:" in
   *":$dir:"*) ;;
   *) say "$dir is not on your PATH; add it, e.g.: echo 'export PATH=\"$dir:\$PATH\"' >> ~/.zshrc" ;;
 esac
-say "next: irgo-winvm doctor"
+say "next: utm-vm doctor"

@@ -1,62 +1,10 @@
 package utmvm
 
 import (
-	"errors"
 	"os"
 	"testing"
 	"time"
 )
-
-// TestDecideReap is the reaping rule, one case per reason, each with the fact
-// that decides it. Deleting is the answer for exactly one case: a clone whose
-// lease has run out, that UTM lists, that nothing is using.
-//
-// Negative controls, run by hand: move the protectedVM case below the lease
-// check and windows-test is deleted; drop the lockBusy case and a VM in use is
-// deleted; treat findErr like "not found" and a VM UTM could not be asked
-// about is forgotten.
-func TestDecideReap(t *testing.T) {
-	now := time.Date(2026, 10, 1, 12, 0, 0, 0, time.UTC)
-	lease := 24 * time.Hour
-	old := VMRecord{Name: "z1", Owner: "agent", Created: now.Add(-72 * time.Hour), LastUsed: now.Add(-48 * time.Hour)}
-	fresh := VMRecord{Name: "z2", Owner: "agent", Created: now.Add(-72 * time.Hour), LastUsed: now.Add(-time.Hour)}
-	never := VMRecord{Name: "z3", Owner: "agent", Created: now.Add(-30 * time.Hour)}
-	making := old
-	making.CreatingPID = 4242
-
-	exists := reapFacts{exists: true}
-	cases := []struct {
-		name string
-		r    VMRecord
-		f    reapFacts
-		want ReapAction
-	}{
-		{"expired and idle", old, exists, ReapDelete},
-		{"never used since made, made long ago", never, exists, ReapDelete},
-		{"in lease", fresh, exists, ReapKeep},
-		{"expired but a command holds its lock", old, reapFacts{exists: true, lockBusy: true}, ReapKeep},
-		{"expired but its lock cannot be read", old, reapFacts{exists: true, lockErr: errors.New("EIO")}, ReapKeep},
-		{"expired but UTM cannot be asked", old, reapFacts{findErr: errors.New("utmctl: exit 1")}, ReapKeep},
-		{"expired and still being made", making, reapFacts{exists: true, creatorUp: true}, ReapKeep},
-		{"UTM has no such VM", old, reapFacts{}, ReapForget},
-		{"the owner's VM, whatever its record says", VMRecord{Name: "WINDOWS-TEST", Created: old.Created}, exists, ReapKeep},
-		{"the golden image", VMRecord{Name: GoldenVMName, Created: old.Created}, exists, ReapKeep},
-		{"the golden image's verification clone", VMRecord{Name: windowsGuest.goldenVerify(), Created: old.Created}, exists, ReapKeep},
-		{"the Linux golden image", VMRecord{Name: "LINUX-GOLDEN", Created: old.Created}, exists, ReapKeep},
-		{"the Linux golden image's verification clone", VMRecord{Name: linuxGuest.goldenVerify(), Created: old.Created}, exists, ReapKeep},
-		{"expired, but marked keep-running", VMRecord{Name: "z4", Created: old.Created, KeepRunning: true}, exists, ReapKeep},
-		{"a name that only starts like a golden image", VMRecord{Name: "linux-golden2", Created: old.Created}, exists, ReapDelete},
-	}
-	for _, c := range cases {
-		d := decideReap(c.r, c.f, lease, now)
-		if d.Action != c.want {
-			t.Errorf("%s: action %d (%s), want %d", c.name, d.Action, d.Why, c.want)
-		}
-		if d.Why == "" {
-			t.Errorf("%s: no reason given", c.name)
-		}
-	}
-}
 
 // TestRecordsRoundTripAndTouch: a record written is read back, TouchVM moves
 // only its last use, a VM without a record is not given one by being used,

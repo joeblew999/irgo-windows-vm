@@ -29,7 +29,7 @@ set -euo pipefail
 # which would have made "the ISO is gone" pass vacuously.
 # (jq ships with macOS since 15; this cycle only runs on a Mac.)
 present() {
-  irgo-winvm doctor -json | jq -er --arg w "$1" \
+  utm-vm doctor -json | jq -er --arg w "$1" \
     '[.[] | select(.what == $w)] | if length == 1 then .[0].present else error("doctor has no row \($w)") end'
 }
 ISO='Windows 11 ARM64 ISO'
@@ -37,19 +37,19 @@ ESD='Windows 11 ARM64 .esd'
 
 if [ "$(present "$ESD")" != true ]; then
   echo "no .esd, so a rebuild would mean downloading 4.2 GB again." >&2
-  echo "run: irgo-winvm iso-create -fetch" >&2
+  echo "run: utm-vm iso-create -fetch" >&2
   exit 1
 fi
 
 echo "=== create: idempotent, so this starts from a known-good ISO ==="
-irgo-winvm iso-create
+utm-vm iso-create
 
 echo
 echo "=== delete without -force lists, changes nothing, and does NOT report success ==="
 # Non-zero on purpose, and asserted rather than tolerated: a dry run that exited
 # 0 would be indistinguishable from a delete that had happened, and every
 # `set -e` script treating it as one. vm-delete does the same.
-if irgo-winvm iso-delete; then
+if utm-vm iso-delete; then
   echo "a dry run exited 0; a script cannot tell that from a real delete" >&2
   exit 1
 fi
@@ -57,17 +57,17 @@ fi
 
 echo
 echo "=== delete: the ISO goes, the .esd stays ==="
-irgo-winvm iso-delete -force
+utm-vm iso-delete -force
 [ "$(present "$ISO")" = false ] || { echo "ISO survived the delete" >&2; exit 1; }
 [ "$(present "$ESD")" = true ] || { echo "the .esd was deleted; only -all may do that" >&2; exit 1; }
 
 echo
 echo "=== deleting again is success, not an error ==="
-irgo-winvm iso-delete -force
+utm-vm iso-delete -force
 
 echo
 echo "=== create: rebuilt from the .esd, no download ==="
-irgo-winvm iso-create
+utm-vm iso-create
 [ "$(present "$ISO")" = true ] || { echo "the ISO was not rebuilt" >&2; exit 1; }
 
 echo

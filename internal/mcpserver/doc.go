@@ -1,4 +1,4 @@
-// Package mcpserver exposes irgo-winvm's commands over the Model Context
+// Package mcpserver exposes utm-vm's commands over the Model Context
 // Protocol, so an agent can drive a real Windows guest instead of guessing.
 //
 // That is the whole reason it exists. An agent writing a Go desktop app on a
@@ -21,7 +21,7 @@
 //
 // # Why it is not inside utmvm
 //
-// docs/rules.md says do not split utmvm, because iso, vm and app are coupled and
+// utmvm is not split, because iso, vm and app are coupled and
 // separating them means one reaching into another's paths. That rule protects
 // those three stages. It is not an argument for putting a protocol server in
 // with them: the server depends on utmvm and on package command, and neither

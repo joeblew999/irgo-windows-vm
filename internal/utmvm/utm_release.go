@@ -151,7 +151,7 @@ func fetchUTMReleaseList(ctx context.Context, timeout time.Duration) ([]ghReleas
 //
 // Also never a new major version: only releases with VerifiedVersion's major
 // are installed, so the day UTM 5.0 goes stable a fresh machine still gets
-// 4.x until 5.x has passed the trial in .plans/2026-09-30_2000_utm-5.md and
+// 4.x until 5.x has passed a trial and
 // VerifiedVersion is moved.
 func latestStableUTMDMG() (UTMRelease, error) {
 	list, err := fetchUTMReleaseList(context.Background(), 30*time.Second)

@@ -29,7 +29,7 @@ const (
 	// logFileName is one file, appended to. Not one per run: the interesting
 	// question is almost always "what happened before this", and hunting for
 	// the previous file is friction at exactly the wrong moment.
-	logFileName = "irgo-winvm.log"
+	logFileName = "utm-vm.log"
 
 	// logRotateBytes is when the file is moved aside. An unattended install
 	// writes a few hundred lines, so this is months of use.
@@ -208,31 +208,4 @@ func Reporter(command string) func(string, ...any) {
 		printf("%s\n", msg)
 		log.Info(msg)
 	}
-}
-
-// Tee runs fn with command output copied to w as well as going wherever it
-// already goes, and restores the destination afterwards.
-//
-// Capture replaces the destination, so a caller sees nothing until fn returns;
-// that is right for an MCP result and wrong for a glaze check, which runs for a
-// minute and a half and must keep saying what it is doing while it also keeps
-// every line for a log file. Tee adds rather than replaces, so it composes
-// with Capture: inside an MCP call the output still reaches the tool result,
-// and the copy still reaches w.
-//
-// It does not take captureMu. A Tee inside a Capture — glaze-check driven over
-// MCP — would deadlock on it, and Tee cannot mis-restore a Capture's buffer:
-// it restores exactly what it found, which is the Capture's buffer.
-func Tee(w io.Writer, fn func() error) error {
-	outMu.Lock()
-	prev := out
-	out = io.MultiWriter(prev, w)
-	outMu.Unlock()
-
-	defer func() {
-		outMu.Lock()
-		out = prev
-		outMu.Unlock()
-	}()
-	return fn()
 }

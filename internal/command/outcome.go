@@ -6,7 +6,7 @@ package command
 type Code int
 
 // The exit codes. utmctl exits 0 when it fails, so these are the only reliable
-// signal a caller gets; docs/guides/using.md documents them for people.
+// signal a caller gets; the README documents them for people.
 const (
 	CodeOK Code = 0
 
@@ -29,11 +29,6 @@ const (
 	// leave the Mac too little memory or disk, or because it could not find
 	// out. Retryable once a VM stops.
 	CodeNoRoom Code = 7
-
-	// CodeNotRun is a remote job that never ran or never finished: cancelled,
-	// expired in the queue with no Mac to take it, or its Mac stopped
-	// reporting. Retryable: submit it again.
-	CodeNotRun Code = 8
 )
 
 // Outcome describes a code to whoever has to act on it.
@@ -64,7 +59,6 @@ var Outcomes = []Outcome{
 	{CodeNeedForce, "need-force", "refused: a destructive command without -force", false},
 	{CodeBusy, "busy", "another mutation is in progress — wait and try again", true},
 	{CodeNoRoom, "no-room", "refused: another VM would leave this Mac too little memory or disk, or that could not be determined — try again once a VM stops", true},
-	{CodeNotRun, "not-run", "a remote job did not run to the end — cancelled, no Mac took it in time, or its Mac went away; submit it again", true},
 }
 
 // Classify returns the outcome for a code. An undeclared code is reported as

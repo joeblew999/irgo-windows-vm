@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// TestResolveCallerPrecedence: -owner beats IRGO_WINVM_OWNER beats the MCP
+// TestResolveCallerPrecedence: -owner beats UTM_VM_OWNER beats the MCP
 // client beats the person at the terminal, and only the last is the owner.
 //
 // Negative control, run by hand: swap the flag and env cases in ResolveCaller
@@ -71,7 +71,7 @@ func TestCheckVMChoice(t *testing.T) {
 	}{
 		{"the owner, no -vm", human, DefaultVMName, false, false},
 		{"an agent, no -vm", agent, DefaultVMName, false, true},
-		{"IRGO_WINVM_OWNER set, no -vm", named, DefaultVMName, false, true},
+		{"UTM_VM_OWNER set, no -vm", named, DefaultVMName, false, true},
 		{"an agent naming the owner's VM", agent, DefaultVMName, true, false},
 		{"an agent naming the owner's VM in capitals", agent, "WINDOWS-TEST", true, false},
 		{"an agent naming its own VM", agent, "z1", true, false},
@@ -97,8 +97,8 @@ func TestOwnerKeyIsReadableAndUnique(t *testing.T) {
 	if got := ownerKey("ci-runner"); got != "ci-runner" {
 		t.Errorf("a plain name became %q", got)
 	}
-	k := ownerKey("claude-code/apple@mac:irgo-windows-vm")
-	if !strings.HasPrefix(k, "claude-code-apple-mac-irgo-windows-vm-") {
+	k := ownerKey("claude-code/apple@mac:utm-vm")
+	if !strings.HasPrefix(k, "claude-code-apple-mac-utm-vm-") {
 		t.Errorf("an MCP identity became %q, which a person cannot read", k)
 	}
 	if ownerKey("a:b") == ownerKey("a@b") {

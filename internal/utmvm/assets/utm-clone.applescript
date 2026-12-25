@@ -20,7 +20,7 @@
 --    and deletes its file from Data/ when it saves. Only the system disk is
 --    kept: the first drive on its interface, which is where every bundle this
 --    tool writes puts it. On Windows the install ISO (5.26 GB, and a separate
---    copy on irgo-win11), the answer-file CD and the guest-tools CD are done
+--    copy on the first Windows VM), the answer-file CD and the guest-tools CD are done
 --    with once Windows and the agent are installed. On Linux the seed CD is
 --    on VirtIO too, second; UTM reports it, like the disk, as not removable,
 --    and its scripting has no disk-or-CD property (measured 3 Oct 2026).

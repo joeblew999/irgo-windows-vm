@@ -160,38 +160,8 @@ func VMCreate(opts VMCreateOptions, log func(string)) (VMCreateResult, error) {
 			_ = stage("clone the golden image", false, "cloned, booted, agent answering", nil)
 			return res, nil
 		} else {
-			switch r, cached, cErr := GoldenCacheFromEnv(); {
-			case cErr != nil:
-				return res, stage("the golden image", false, "", fmt.Errorf(
-					"%w\n  vm-create -golden=false installs from the ISO instead", cErr))
-			case cached && opts.Install:
-				steps = 3
-				begin("the golden image, from your private cache")
-				say("          no golden image here; pulling it from %s instead of installing Windows", r.Where())
-				if pErr := importer.pullGolden(context.Background(), r, say); pErr != nil {
-					return res, stage("pull the golden image", false, "", pErr)
-				}
-				_ = stage("pull the golden image", false, "pulled and imported as "+GoldenVMName, nil)
-				begin("a clone of the golden image, " + GoldenVMName)
-				if _, cErr := CloneFromGolden(opts.VMName, GuestWindows, say); cErr != nil {
-					return res, stage("clone the golden image", false, "", cErr)
-				}
-				res.Ready = true
-				_ = stage("clone the golden image", false, "cloned, booted, agent answering", nil)
-				return res, nil
-			case cached:
-				// Stopped here rather than going on to write a bundle: a VM
-				// that exists is never cloned, so the next -install would
-				// install after all.
-				say("          no golden image here, and your private cache is configured (%s).", r.Where())
-				say("          re-run with -install to pull it (minutes) and clone it, instead of installing Windows")
-				return res, nil
-			default:
-				say("          no golden image (%s) — falling back to a full install from the ISO.", GoldenVMName)
-				say("          To make every later VM take seconds instead: install one under a throwaway")
-				say("          name (vm-create -vm g1 -install), then vm-golden-create -vm g1. Or set")
-				say("          IRGO_GOLDEN_URL and IRGO_GOLDEN_TOKEN to pull one from your private cache.")
-			}
+			say("          no golden image (%s): installing from the ISO.", GoldenVMName)
+			say("          To make every later VM take seconds: vm-golden-create -vm <an installed VM>")
 		}
 	}
 
@@ -220,7 +190,7 @@ func VMCreate(opts VMCreateOptions, log func(string)) (VMCreateResult, error) {
 	}
 	if _, sErr := os.Stat(iso); sErr != nil {
 		return res, stage("the Windows media", false, "", fmt.Errorf(
-			"no media at %s\n  AppCreate `irgo-winvm iso-create` first", Home(ISODir())))
+			"no media at %s\n  AppCreate `utm-vm iso-create` first", Home(ISODir())))
 	}
 	_ = stage("the Windows media", true, filepath.Base(iso), nil)
 	res.ISO = iso
@@ -561,7 +531,7 @@ func createSparse(path string, size int64) error {
 //     copies BSD flags — measured), and later deletes the ISO when the medium
 //     is ejected, which an immutable file refuses. A clone is its own inode,
 //     and its flag is cleared here.
-//   - The link never survived anyway: irgo-win11's install.iso has one link,
+//   - The link never survived anyway: the first Windows VM's install.iso has one link,
 //     a separate 5.26 GB copy (the .plans golden-image measurements).
 func cloneOrCopy(src, dst string) error {
 	if err := cloneFile(src, dst); err == nil {
@@ -835,7 +805,7 @@ func BuildPayload(imagePath string, opts PayloadOptions) error {
 	// autounattend.xml from a FAT removable disk and silently fell back to an
 	// interactive install; from a CD it applies. See isoBuildImage.
 
-	stage, err := os.MkdirTemp("", "irgo-winvm-payload-*")
+	stage, err := os.MkdirTemp("", "utm-vm-payload-*")
 	if err != nil {
 		return err
 	}
@@ -984,7 +954,7 @@ func RunInstall(opts InstallOptions) error {
 	// So the media is asked whether it needs driving, rather than assumed to.
 	// Asked of the media the bundle was made from, by inode. It was asked of
 	// the bundle's install.iso, a hardlink to the media — except that it had
-	// not been one on irgo-win11 (links=1, a separate 5 GB copy), and is not
+	// not been one on the first Windows VM (links=1, a separate 5 GB copy), and is not
 	// one now that UTM imports the bundle as a clone. A different inode made
 	// this answer "not self-booting", which is the answer that types at Setup.
 	media := opts.Media

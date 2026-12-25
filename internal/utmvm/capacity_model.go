@@ -2,10 +2,9 @@ package utmvm
 
 // The capacity model: what a VM costs this Mac in memory and disk, what is
 // kept back for macOS, and how much one caller may hold. One place, read by
-// vm-create's guard (vm_capacity.go), `capacity` (capacity.go) and doctor, so
+// vm-create's guard (vm_capacity.go), and doctor (capacity.go), so
 // the answer to "is there room?" and the report of "how much room is there"
-// cannot disagree. docs/guides/using.md, "Is there room?", and docs/concepts/architecture.md, "The capacity model", have the reasoning; the
-// measurements are in docs/findings.md.
+// cannot disagree.
 
 import (
 	"errors"
@@ -25,12 +24,11 @@ const vmMemoryMiB = 8192
 // (cloneVM). windows-test and installs keep vmMemoryMiB. On a 16 GiB Mac that
 // is the difference between no clone while windows-test runs (16 - 8 - 8 = 0
 // left, want 4) and one (16 - 8 - 4 = 4). A 4 GiB clone passed glaze-check
-// -windows and vm-check (docs/findings.md, "VM capacity").
+// -windows and vm-check.
 const cloneMemoryMiB = 4096
 
 // linuxMemoryMiB is what a Linux VM is made with. A server image with no
-// desktop: 275 MiB in use after its first boot (docs/findings.md, "A Linux
-// guest by hand"). On a 16 GiB Mac one fits beside windows-test and a Windows
+// desktop: 275 MiB in use after its first boot. On a 16 GiB Mac one fits beside windows-test and a Windows
 // clone both stopped or either running, and beside both running it does not
 // (16 - 8 - 4 - 2 = 2 left, want 4).
 const linuxMemoryMiB = 2048
@@ -81,8 +79,8 @@ type Quota struct {
 	Bytes int64 `json:"bytes"` // held: each VM's private bytes or its reserve, whichever is more
 }
 
-// The quota every caller gets unless IRGO_WINVM_QUOTA_VMS or
-// IRGO_WINVM_QUOTA_GIB says otherwise. Two VMs: one to work in and one to try
+// The quota every caller gets unless UTM_VM_QUOTA_VMS or
+// UTM_VM_QUOTA_GIB says otherwise. Two VMs: one to work in and one to try
 // something in, which is what the agents on this Mac have asked for; a third
 // is usually a forgotten one. 16 GiB: two fresh clones hold 8 GiB, so each can
 // grow by another 4 before the owner has to delete one.
@@ -93,8 +91,8 @@ const (
 
 // Quota environment variables. 0 turns a limit off.
 const (
-	QuotaVMsEnv = "IRGO_WINVM_QUOTA_VMS"
-	QuotaGiBEnv = "IRGO_WINVM_QUOTA_GIB"
+	QuotaVMsEnv = "UTM_VM_QUOTA_VMS"
+	QuotaGiBEnv = "UTM_VM_QUOTA_GIB"
 )
 
 // QuotaFromEnv is the quota in force, and an error naming the variable when

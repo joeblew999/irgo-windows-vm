@@ -6,8 +6,8 @@ import (
 )
 
 func TestHasDesktopSession(t *testing.T) {
-	loggedIn := `"explorer.exe","5212","Console","1","98,440 K","Running","IRGO-WIN11\dev","0:00:03","N/A"` + "\r\n"
-	other := `"explorer.exe","5212","Console","1","98,440 K","Running","IRGO-WIN11\developer","0:00:03","N/A"` + "\r\n"
+	loggedIn := `"explorer.exe","5212","Console","1","98,440 K","Running","WINDOWS-TEST\dev","0:00:03","N/A"` + "\r\n"
+	other := `"explorer.exe","5212","Console","1","98,440 K","Running","WINDOWS-TEST\developer","0:00:03","N/A"` + "\r\n"
 	for _, c := range []struct {
 		name, out, user string
 		want            bool

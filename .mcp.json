@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "irgo-winvm": {
+    "utm-vm": {
       "command": "sh",
-      "args": ["-c", "mise run -q go:tool >/dev/null 2>&1 && exec .bin/irgo-winvm mcp"]
+      "args": ["-c", "mise run -q go:tool >/dev/null 2>&1 && exec .bin/utm-vm mcp"]
     }
   }
 }

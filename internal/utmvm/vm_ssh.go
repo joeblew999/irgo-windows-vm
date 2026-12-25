@@ -129,7 +129,7 @@ func VMSSHCreate(vmRef, user string, key SSHKey, timeout time.Duration, say func
 	if err := pushScript(vmRef, script, g.sshScript); err != nil {
 		return "", fmt.Errorf("pushing the ssh script: %w", err)
 	}
-	keyGuest := g.publicPath("irgo-vm-ssh-key.pub")
+	keyGuest := g.publicPath("utmvm-vm-ssh-key.pub")
 	if err := pushScript(vmRef, keyGuest, key.Line()+g.eol); err != nil {
 		return "", fmt.Errorf("pushing the public key: %w", err)
 	}

@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// ipconfigOut is irgo-win11's ipconfig, 30 Sep 2026, with an APIPA adapter
+// ipconfigOut is the first Windows VM's ipconfig, 30 Sep 2026, with an APIPA adapter
 // added: the address a NIC gives itself when DHCP never answered, which the
 // Mac cannot reach.
 const ipconfigOut = "\r\nWindows IP Configuration\r\n\r\n\r\n" +
@@ -36,7 +36,7 @@ func TestIpconfigIPv4(t *testing.T) {
 	}
 }
 
-// The first form is what irgo-win11's certutil printed, 30 Sep 2026. The hash
+// The first form is what the first Windows VM's certutil printed, 30 Sep 2026. The hash
 // is what Push trusts, so a line that merely looks hex-ish must not match.
 //
 // Negative control, run by hand: removing the length check makes "deadbeef"

@@ -9,7 +9,7 @@ package utmvm
 //
 // The identity is a label, not an authentication: anyone can claim any name
 // with -owner. It exists so callers who mean well do not collide, and so a
-// person can see whose VM is whose. docs/guides/using.md, "Sharing one Mac".
+// person can see whose VM is whose.
 
 import (
 	"crypto/sha256"
@@ -24,7 +24,7 @@ import (
 
 // OwnerEnv names the caller when no -owner flag does. An agent from another
 // repository sets it once in its environment.
-const OwnerEnv = "IRGO_WINVM_OWNER"
+const OwnerEnv = "UTM_VM_OWNER"
 
 // Where a caller's identity came from, in order of precedence.
 const (
@@ -48,7 +48,7 @@ func (c Caller) Human() bool { return c.Source == SourceDefault }
 func (c Caller) String() string { return fmt.Sprintf("%s (from %s)", c.ID, c.Source) }
 
 // ResolveCaller decides who is calling: an explicit -owner flag, else
-// IRGO_WINVM_OWNER, else the MCP client's name from its initialize request,
+// UTM_VM_OWNER, else the MCP client's name from its initialize request,
 // else user@host:repo for a person at a terminal.
 //
 // The MCP client's name alone is not enough: every Claude Code session calls
@@ -148,7 +148,7 @@ func CheckVMChoice(c Caller, vm string, given bool) error {
 	}
 	return fmt.Errorf("%w: you are %s, and %s is the owner's.\n"+
 		"  Make a VM of your own, about 23 s from the golden image:\n"+
-		"      irgo-winvm vm-create -vm <name>\n"+
+		"      utm-vm vm-create -vm <name>\n"+
 		"  then pass -vm <name> to every command. To use %s anyway, pass -vm %s",
 		ErrDefaultVMReserved, c, DefaultVMName, DefaultVMName, DefaultVMName)
 }

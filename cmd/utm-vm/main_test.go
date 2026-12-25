@@ -211,16 +211,3 @@ func TestFlagSetsAreNamedForTheirCommand(t *testing.T) {
 		}
 	}
 }
-
-// TestMCPHTTPRefusesANonLoopbackBind goes through the real CLI path. It reads
-// -allow-remote, so if mcpFlags stops declaring it, values.Bool panics here
-// rather than in a running server.
-func TestMCPHTTPRefusesANonLoopbackBind(t *testing.T) {
-	err := runTool("mcp", []string{"-http", "0.0.0.0:8129"})
-	if err == nil {
-		t.Fatal("mcp -http accepted a non-loopback address without -allow-remote")
-	}
-	if !strings.Contains(err.Error(), "threat-model") {
-		t.Errorf("the refusal does not point at the threat model: %v", err)
-	}
-}

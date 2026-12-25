@@ -13,14 +13,10 @@ import (
 	"regexp"
 	"runtime"
 	"runtime/debug"
-	"strings"
-	"time"
 
 	"github.com/joeblew999/utm-vm/internal/command"
 	"github.com/joeblew999/utm-vm/internal/job"
-	"github.com/joeblew999/utm-vm/internal/ledger"
 	"github.com/joeblew999/utm-vm/internal/utmvm"
-	"github.com/joeblew999/utm-vm/wire"
 )
 
 // version is set at build time by .goreleaser.yaml: the tag for a release,
@@ -31,7 +27,7 @@ func init() { version = moduleVersion(version, debug.ReadBuildInfo) }
 
 // moduleVersion is the tag `go install ...@v0.5.0` records in the binary, for
 // a build GoReleaser did not stamp. A local build's VCS pseudo-version is not
-// a release and stays "dev", as docs/contributing.md says it does.
+// a release and stays "dev".
 func moduleVersion(stamped string, read func() (*debug.BuildInfo, bool)) string {
 	if stamped != "dev" {
 		return stamped
@@ -47,12 +43,7 @@ func moduleVersion(stamped string, read func() (*debug.BuildInfo, bool)) string 
 var releaseTag = regexp.MustCompile(`^v\d+\.\d+\.\d+$`)
 
 func main() {
-	// The ledger (docs/concepts/architecture.md, "The ledger client"): off unless
-	// UTM_VM_LEDGER_URL and UTM_VM_LEDGER_TOKEN are set. At exit it gets at most
-	// 2 s to send; what it cannot send stays spooled for the next run.
-	ledger.Configure(ledger.FromEnv(utmvm.Root(), version))
 	err := run(os.Args[1:])
-	ledger.DrainDefault(2 * time.Second)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(int(exitCode(err)))
@@ -67,7 +58,6 @@ func run(args []string) error {
 		fmt.Print(command.UsageText())
 		return nil
 	}
-	args = remoteSpelling(args)
 	if _, ok := find(args[0]); !ok {
 		fmt.Fprint(os.Stderr, command.UsageText())
 		return fmt.Errorf("unknown subcommand %q", args[0])
@@ -80,7 +70,7 @@ func run(args []string) error {
 
 // runTool is the command line, and the detached job child, which re-runs
 // this binary: with no MCP client, except in a job child started over MCP,
-// which is told its client's name (job.ClientEnv) so the ledger records it.
+// which is told its client's name (job.ClientEnv).
 func runTool(name string, args []string) error { return runToolFor(job.Client(), name, args) }
 
 // runToolFor is the one path every command takes: the CLI, an MCP tool call
@@ -95,19 +85,11 @@ func runToolFor(mcpClient, name string, args []string) (err error) {
 	if !ok {
 		return fmt.Errorf("%w: no such command %q", errUsage, name)
 	}
-	if c.OverMCP && recordExits {
-		// Recorded for `report`, which names the last commands and how they
-		// ended. Before this, an error reached stderr and nowhere else.
-		defer func() { logExit(utmvm.Logger(), name, args, err) }()
-	}
 	v, rest, err := c.parse(args)
 	if err != nil {
 		return err
 	}
 	v.caller = callerFor(v, mcpClient)
-	// Recorded before admission, so a refusal is in the ledger too.
-	ended := recordCommand(mcpClient, c.Command, v)
-	defer func() { ended(err) }()
 	if err := macOnly(c.Command, runtime.GOOS); err != nil {
 		return err
 	}
@@ -148,16 +130,13 @@ func callerFor(v values, mcpClient string) utmvm.Caller {
 
 // vmFlag is the VM a command's -vm flag names, the default VM when it was
 // left empty, and whether it was passed at all. ok is false for a command
-// with no -vm flag, and for glaze-check without -windows, which touches no VM.
+// with no -vm flag.
 func vmFlag(c cmd, v values) (vm string, given, ok bool) {
 	if v.fs == nil {
 		return "", false, false
 	}
 	f := v.fs.Lookup("vm")
 	if f == nil {
-		return "", false, false
-	}
-	if c.Name == "glaze-check" && !v.Bool("windows") {
 		return "", false, false
 	}
 	v.fs.Visit(func(set *flag.Flag) { given = given || set.Name == "vm" })
@@ -294,9 +273,6 @@ func init() {
 		"app-create": {flags: appCreateFlags, run: runAppCreate},
 		"app-upload": {flags: appUploadFlags, run: runAppUpload},
 
-		"vm-golden-push": {flags: vmGoldenPushFlags, run: runVMGoldenPush},
-		"vm-golden-pull": {flags: vmGoldenPullFlags, run: runVMGoldenPull},
-
 		"iso-delete": {flags: isoDeleteFlags, run: runISODelete},
 		"vm-delete":  {flags: vmDeleteFlags, run: runVMDelete},
 		"app-delete": {flags: appDeleteFlags, run: runAppDelete},
@@ -306,36 +282,15 @@ func init() {
 
 		"vm-golden-create": {flags: vmGoldenCreateFlags, run: runVMGoldenCreate},
 		"vm-golden-delete": {flags: vmGoldenDeleteFlags, run: runVMGoldenDelete},
-		"vm-reap":          {flags: vmReapFlags, run: runVMReap},
-		"prune":            {flags: pruneFlags, about: pruneAbout, run: runPrune},
 
-		"vm-screen":    {flags: vmScreenFlags, run: runVMScreen},
-		"vm-repair":    {flags: vmRepairFlags, run: runVMRepair},
-		"doctor":       {flags: doctorFlags, run: runDoctor},
-		"capacity":     {flags: capacityFlags, run: runCapacity},
-		"report":       {flags: reportFlags, about: reportAbout, run: runReport},
-		"status":       {flags: statusFlags, about: statusAbout, run: runStatus},
-		"glaze-check":  {flags: glazeCheckFlags, run: runGlazeCheck},
-		"glaze-status": {run: runGlazeStatus},
-		"vm-check":     {flags: vmCheckFlags, run: runVMCheck},
-		"vm-status":    {flags: vmStatusFlags, run: runVMStatus},
-		"help":         {run: runHelp},
-		"version":      {run: runVersion},
-		"commands":     {run: runCommands},
-		"mcp":          {flags: mcpFlags, about: mcpAbout, run: runMCP},
-
-		"remote-submit": {flags: remoteSubmitFlags, about: remoteSubmitAbout, run: runRemoteSubmit},
-		"remote-cancel": {flags: remoteIDFlags("remote-cancel"), run: runRemoteCancel},
-		"remote-status": {flags: remoteIDFlags("remote-status"), run: runRemoteStatus},
-		"remote-logs":   {flags: remoteLogsFlags, run: runRemoteLogs},
-		"remote-result": {flags: remoteResultFlags, run: runRemoteResult},
-		"serve":         {flags: serveFlags, about: serveAbout, run: runServe},
-
-		"keeper":         {flags: keeperFlags, about: keeperAbout, run: runKeeper},
-		"keeper-create":  {flags: keeperCreateFlags, run: runKeeperCreate},
-		"keeper-delete":  {flags: keeperDeleteFlags, run: runKeeperDelete},
-		"vm-keep-create": {flags: vmKeepFlags("vm-keep-create"), run: runVMKeepCreate},
-		"vm-keep-delete": {flags: vmKeepFlags("vm-keep-delete"), run: runVMKeepDelete},
+		"vm-screen": {flags: vmScreenFlags, run: runVMScreen},
+		"vm-repair": {flags: vmRepairFlags, run: runVMRepair},
+		"doctor":    {flags: doctorFlags, run: runDoctor},
+		"status":    {flags: statusFlags, about: statusAbout, run: runStatus},
+		"help":      {run: runHelp},
+		"version":   {run: runVersion},
+		"commands":  {run: runCommands},
+		"mcp":       {flags: mcpFlags, about: mcpAbout, run: runMCP},
 	}
 	var err error
 	if commands, err = join(command.All, impls); err != nil {
@@ -378,28 +333,11 @@ func find(name string) (cmd, bool) {
 	return cmd{}, false
 }
 
-// remoteSpelling lets `utm-vm remote submit ...` mean `remote-submit
-// ...`, the spelling a person reaches for; the commands themselves, and the
-// MCP tools, are the hyphenated names. Only the remote-* commands, so
-// `remote` alone still prints the usage as unknown.
-func remoteSpelling(args []string) []string {
-	if len(args) >= 2 && args[0] == "remote" && !strings.HasPrefix(args[1], "-") {
-		if _, ok := find("remote-" + args[1]); ok {
-			return append([]string{"remote-" + args[1]}, args[2:]...)
-		}
-	}
-	return args
-}
-
 // macOnly refuses a command that drives UTM anywhere but macOS, after its
-// flags parse (so -h still answers) and before it touches anything. It says
-// what to do instead, because the person on Linux or Windows who typed it
-// wants the work done, not a lecture on UTM.
+// flags parse, so -h still answers.
 func macOnly(c command.Command, goos string) error {
 	if !c.MacOnly || goos == "darwin" {
 		return nil
 	}
-	return fmt.Errorf("%w: %s drives UTM, which needs macOS on Apple Silicon, and this is %s. "+
-		"To run a Windows binary from here on a Mac elsewhere: utm-vm remote submit [-gui] <app.exe> [args...] "+
-		"(with %s and %s set; utm-vm remote-submit -h)", errUsage, c.Name, goos, wire.EnvRemoteURL, "UTM_VM_REMOTE_TOKEN")
+	return fmt.Errorf("%w: %s drives UTM, which needs macOS on Apple Silicon, and this is %s", errUsage, c.Name, goos)
 }

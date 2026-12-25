@@ -4,14 +4,11 @@ package utmvm
 //
 // Every VM vm-create makes gets a record under vms/ in the runtime data: who
 // made it (owner.go), when, and when a command last used it. status lists
-// them, and vm-reap removes clones nobody has used for longer than a lease, so
-// an agent that went away does not leave 8 GiB of RAM and a growing disk
-// behind on a machine others share.
+// them.
 //
 // A record is ours, not UTM's: the bundle is in UTM's container, which this
 // process cannot write. A VM with no record (windows-test, the golden image, or
-// anything made before records existed) has no known owner and is never
-// reaped.
+// anything made before records existed) has no known owner.
 
 import (
 	"encoding/json"
@@ -40,10 +37,6 @@ type VMRecord struct {
 	// capacity check counts the memory of a VM still being made (see
 	// BeginCreate), and a dead pid is a create that was killed.
 	CreatingPID int `json:"creating_pid,omitempty"`
-
-	// KeepRunning marks a VM the keeper starts again whenever it stops
-	// (vm-keep-create; vm_keep.go). vm-reap never removes one.
-	KeepRunning bool `json:"keep_running,omitempty"`
 }
 
 // recordsDirName holds one record per VM, named by the VM's key.
@@ -181,148 +174,6 @@ func protectedVM(name string) bool {
 	return golden
 }
 
-// ReapAction is what vm-reap does about one record.
-type ReapAction int
-
-const (
-	ReapKeep   ReapAction = iota // in lease, protected, in use, or cannot tell
-	ReapDelete                   // lease expired and nothing is using it
-	ReapForget                   // UTM has no such VM: only the record goes
-)
-
-// ReapDecision is the verdict on one record, and why.
-type ReapDecision struct {
-	Record VMRecord
-	Action ReapAction
-	Why    string
-}
-
-// reapFacts is what deciding needs to know about one record's VM, gathered by
-// the caller so the decision can be tested without UTM.
-type reapFacts struct {
-	exists    bool  // UTM lists it
-	findErr   error // UTM could not be asked: cannot tell
-	lockBusy  bool  // a command holds its VM lock
-	lockErr   error // the lock's state could not be read: cannot tell
-	creatorUp bool  // the vm-create making it is still alive
-}
-
-// decideReap is the rule. It keeps anything it cannot be sure of: deleting a
-// VM somebody is using is the failure, and keeping a stale one for another
-// run of vm-reap costs only memory and disk until then.
-func decideReap(r VMRecord, f reapFacts, lease time.Duration, now time.Time) ReapDecision {
-	d := ReapDecision{Record: r, Action: ReapKeep}
-	idle := r.Idle(now)
-	switch {
-	case protectedVM(r.Name):
-		d.Why = "protected: never reaped"
-	case r.KeepRunning:
-		d.Why = "marked keep-running: vm-keep-delete clears the mark"
-	case f.creatorUp:
-		d.Why = fmt.Sprintf("being made by vm-create (pid %d)", r.CreatingPID)
-	case f.lockErr != nil:
-		d.Why = "cannot tell whether it is in use: " + f.lockErr.Error()
-	case f.lockBusy:
-		d.Why = "in use: a command holds its lock"
-	case f.findErr != nil:
-		d.Why = "cannot tell whether it exists: " + f.findErr.Error()
-	case !f.exists:
-		d.Action, d.Why = ReapForget, "UTM has no such VM; the record is left over"
-	case idle < lease:
-		d.Why = fmt.Sprintf("in lease: last used %s ago, lease %s", roundIdle(idle), lease)
-	default:
-		d.Action, d.Why = ReapDelete, fmt.Sprintf("lease expired: last used %s ago, lease %s", roundIdle(idle), lease)
-	}
-	return d
-}
-
-func roundIdle(d time.Duration) time.Duration {
-	if d > time.Hour {
-		return d.Round(time.Minute)
-	}
-	return d.Round(time.Second)
-}
-
-// Reap decides about every record and, with force, carries the decisions
-// out: deletes each expired VM through UTM and forgets each left-over
-// record. Without force it changes nothing, so the decisions are a dry run.
-//
-// Each VM is decided and deleted under its own lock, taken without waiting:
-// a VM a command is using is busy, and is kept. So vm-reap takes no lock of
-// its own, and never holds up a VM it is not deleting.
-func Reap(lease time.Duration, force bool, say func(string, ...any)) ([]ReapDecision, []string, error) {
-	records, bad, err := VMRecords()
-	if err != nil {
-		return nil, nil, err
-	}
-	now := time.Now()
-	var out []ReapDecision
-	var failed []error
-	for _, r := range records {
-		d, release := decideOne(r, lease, now)
-		if force && d.Action != ReapKeep {
-			if err := carryOut(d, say); err != nil {
-				failed = append(failed, fmt.Errorf("%s: %w", r.Name, err))
-				d.Why += "; FAILED: " + err.Error()
-			}
-		}
-		if release != nil {
-			release()
-		}
-		out = append(out, d)
-	}
-	return out, bad, errors.Join(failed...)
-}
-
-// decideOne gathers the facts about r and decides. When the verdict is to act,
-// it returns holding r's VM lock, so nothing can start using the VM between
-// the decision and the delete.
-func decideOne(r VMRecord, lease time.Duration, now time.Time) (ReapDecision, func()) {
-	var f reapFacts
-	if protectedVM(r.Name) || r.KeepRunning {
-		// Decided without its lock: taking even briefly the lock of a VM
-		// that is never reaped could refuse its owner's command (exit 6).
-		return decideReap(r, f, lease, now), nil
-	}
-	if r.CreatingPID != 0 && r.CreatingPID != os.Getpid() && processAlive(r.CreatingPID) {
-		f.creatorUp = true
-		return decideReap(r, f, lease, now), nil
-	}
-	release, err := Acquire(VMLock(r.Name))
-	switch {
-	case errors.Is(err, ErrMutationInProgress):
-		f.lockBusy = true
-	case err != nil:
-		f.lockErr = err
-	}
-	if err == nil {
-		_, fErr := Find(r.Name)
-		f.exists = fErr == nil
-		if fErr != nil && !errors.Is(fErr, ErrNoVM) {
-			f.findErr = fErr
-		}
-	}
-	d := decideReap(r, f, lease, now)
-	if d.Action == ReapKeep && release != nil {
-		release()
-		release = nil
-	}
-	return d, release
-}
-
-func carryOut(d ReapDecision, say func(string, ...any)) error {
-	if d.Action == ReapDelete {
-		e, err := Find(d.Record.Name)
-		if err != nil {
-			return err
-		}
-		if _, err := Delete(e.UUID, true, say); err != nil {
-			return err
-		}
-	}
-	return ForgetVM(d.Record.Name)
-}
-
 // BeginCreate is called by vm-create before it makes or boots name. It
 // decides whether there is room (CheckCapacity) and, for a VM that does not
 // exist yet, records c as its owner with this process as its creator, all
@@ -399,7 +250,7 @@ func BeginCreate(name string, c Caller, osName string, noGolden, overcommit bool
 
 // finishCreate clears the creator from name's record, or removes the record
 // when UTM has no such VM after all (the create failed before making it).
-// Best effort: the record is ours, and vm-reap forgets one whose VM is gone.
+// Best effort: the record is ours.
 func finishCreate(name string) {
 	if _, err := Find(name); errors.Is(err, ErrNoVM) {
 		_ = ForgetVM(name)

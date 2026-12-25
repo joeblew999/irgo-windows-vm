@@ -46,12 +46,6 @@ A VM in seconds, once one has been installed the slow way:
                        the clone instead of installing, and other VMs keep
                        running. Each agent takes its own -vm name.
      vm-golden-delete  remove the golden image
-     vm-golden-push    keep it in your own private R2 bucket; on another of
-     vm-golden-pull    your Macs, vm-create -install then pulls it (minutes)
-                       instead of installing, when UTM_VM_GOLDEN_URL and
-                       UTM_VM_GOLDEN_TOKEN are set. Private only: the Windows
-                       licence forbids sharing it, and every clone needs its
-                       own licence
 
 A Linux VM beside the Windows ones, for a machine to SSH into:
 
@@ -78,8 +72,6 @@ When something is wrong:
                   WebView2 registration; -reboot restarts it afterwards
      doctor       what is installed, what is missing, and where this run
                   wrote its log and screenshots
-     report       all of that and the last errors, redacted, as markdown
-                  to paste into an issue
 
 Your .exe is anything you built with GOOS=windows GOARCH=arm64 CGO_ENABLED=0.
 
@@ -88,14 +80,7 @@ For an AI agent, the same commands over MCP:
      mcp          claude mcp add utm-vm -- utm-vm mcp
                   (mcp -h: other clients, and what the agent is told)
 
-Only in a checkout of the source (%s),
-which they build and record into:
-
-     glaze-check  does glaze work? run its conformance suite here
-                  (-windows: on the VM) and record every test
-     glaze-status print that record, and whether it still holds
-
 Every command takes -h for its flags. More: %s
-`, utmvm.ISODownloadSize(), utmvm.LinuxImageDownloadSize(), utmvm.RepoURL, utmvm.SiteURL)
+`, utmvm.ISODownloadSize(), utmvm.LinuxImageDownloadSize(), utmvm.SiteURL)
 	return nil
 }

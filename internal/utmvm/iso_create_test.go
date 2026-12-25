@@ -64,7 +64,7 @@ const testCatalogXML = `<MCT>
 // shows the same build twenty times and "how many matched?" stops meaning
 // anything, which is what guards the refusal to download an ambiguous match.
 func TestParseCatalogDeduplicates(t *testing.T) {
-	all, err := ISOParseCatalog([]byte(testCatalogXML))
+	all, err := isoParseCatalog([]byte(testCatalogXML))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,7 +74,7 @@ func TestParseCatalogDeduplicates(t *testing.T) {
 }
 
 func TestFilterCatalog(t *testing.T) {
-	all, err := ISOParseCatalog([]byte(testCatalogXML))
+	all, err := isoParseCatalog([]byte(testCatalogXML))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -104,7 +104,7 @@ func TestFilterCatalog(t *testing.T) {
 // Build is how one release is told from another, and there is no field for it —
 // only the filename.
 func TestCatalogEntryBuild(t *testing.T) {
-	all, _ := ISOParseCatalog([]byte(testCatalogXML))
+	all, _ := isoParseCatalog([]byte(testCatalogXML))
 	const want = "26100.4349.250607-1500"
 	if got := all[0].Build(); got != want {
 		t.Errorf("Build() = %q, want %q", got, want)

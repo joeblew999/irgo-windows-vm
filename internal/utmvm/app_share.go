@@ -34,7 +34,7 @@ import (
 // the script spells them the same way.
 //
 // The account is dev with the password dev, from autounattend.xml: a throwaway
-// VM's obvious credentials, reachable only from this Mac (see docs/guides/using.md).
+// VM's obvious credentials, reachable only from this Mac.
 const (
 	// The share keeps the tool's old name: it is inside every Windows image
 	// already made, and a push that does not find it falls back to 0.4 MB/s.

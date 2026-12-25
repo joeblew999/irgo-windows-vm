@@ -32,14 +32,6 @@ func DesktopReset(vmRef, user string, say func(string, ...any)) error {
 	return desktop(vmRef, user, false, say)
 }
 
-// DesktopCheck is DesktopReset's detection with nothing closed: it reports
-// what is on user's desktop and returns ErrDesktopNotClean if anything but
-// the shell is, any other window included. For vm-check, which must not
-// change the VM it checks.
-func DesktopCheck(vmRef, user string, say func(string, ...any)) error {
-	return desktop(vmRef, user, true, say)
-}
-
 func desktop(vmRef, user string, checkOnly bool, say func(string, ...any)) error {
 	if err := requireDesktopSession(vmRef, user, say); err != nil {
 		return err

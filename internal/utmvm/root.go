@@ -119,13 +119,8 @@ func moveOldRoot(old, root string) {
 	}
 }
 
-// SiteURL is the published documentation, ending in a slash. Messages point
-// there rather than at docs/ paths, which mean nothing to someone who has the
-// release binary and no checkout.
-const SiteURL = "https://joeblew999.github.io/utm-vm/"
+// SiteURL is where messages send someone who has the binary and no checkout.
+const SiteURL = RepoURL + "#readme"
 
 // RepoURL is the source repository, for what needs a checkout.
 const RepoURL = "https://github.com/joeblew999/utm-vm"
-
-// ThreatModelURL is what to read before serving MCP over HTTP.
-const ThreatModelURL = SiteURL + "threat-model.html"

@@ -20,7 +20,6 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/joeblew999/utm-vm/internal/command"
-	"github.com/joeblew999/utm-vm/wire"
 )
 
 // connect starts a server with the given runner and returns a connected client
@@ -314,9 +313,7 @@ func TestTheFailureIsMachineReadable(t *testing.T) {
 // permanent code retryable — "no such VM", say — would have it retry forever
 // against a VM that will never exist. The retryable outcomes are the transient
 // ones: a guest agent that is away, a mutation lock someone else holds, no
-// room for another VM until one stops, and a remote job that never ran to
-// the end (no Mac took it, or its Mac went away), which submitting again
-// can change.
+// room for another VM until one stops.
 func TestOnlyTransientOutcomesAreRetryable(t *testing.T) {
 	var retryable []string
 	for _, o := range command.Outcomes {
@@ -324,8 +321,8 @@ func TestOnlyTransientOutcomesAreRetryable(t *testing.T) {
 			retryable = append(retryable, o.Name)
 		}
 	}
-	if strings.Join(retryable, " ") != "no-agent busy no-room not-run" {
-		t.Errorf("retryable outcomes are %v; want exactly [no-agent busy no-room not-run] — only "+
+	if strings.Join(retryable, " ") != "no-agent busy no-room" {
+		t.Errorf("retryable outcomes are %v; want exactly [no-agent busy no-room] — only "+
 			"transient states, where waiting changes the answer", retryable)
 	}
 }
@@ -393,42 +390,6 @@ func TestVMScreenReturnsThePicture(t *testing.T) {
 	}
 	if !strings.Contains(text(res), "shot:") {
 		t.Error("the command's own output was dropped; it names where the file went on the host")
-	}
-}
-
-// TestPromoteReturnsNoPicture — -promote publishes shots already taken and
-// photographs nothing. A result claiming to show the screen when it shows a
-// copy operation is a lie the caller cannot detect.
-func TestPromoteReturnsNoPicture(t *testing.T) {
-	ctx := context.Background()
-	server := New(Deps{
-		Version: "test",
-		Run:     func(context.Context, string, []string) (string, error) { return "", nil },
-		Screenshot: func(_ context.Context, args []string) ([]byte, string, error) {
-			return nil, "2 stage(s) published\n", nil
-		},
-	})
-	ct, st := mcp.NewInMemoryTransports()
-	done := make(chan error, 1)
-	go func() { done <- server.Run(ctx, st) }()
-	cs, err := mcp.NewClient(&mcp.Implementation{Name: "t", Version: "t"}, nil).Connect(ctx, ct, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = cs.Close(); <-done }() //nolint:errcheck // only waited for
-
-	res, err := cs.CallTool(ctx, &mcp.CallToolParams{
-		Name: "vm-screen", Arguments: map[string]any{"args": []string{"-promote", "docs/screens/vm"}}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, c := range res.Content {
-		if _, ok := c.(*mcp.ImageContent); ok {
-			t.Error("-promote returned an image; it takes no picture")
-		}
-	}
-	if !strings.Contains(text(res), "published") {
-		t.Errorf("the output was lost: %q", text(res))
 	}
 }
 
@@ -668,30 +629,5 @@ func TestTheClientNameReachesTheProgram(t *testing.T) {
 	}
 	if ClientName(context.Background()) != "" {
 		t.Fatal("a context from outside a tool call names a client")
-	}
-}
-
-// TestWorkerRoutesNameRealCommands: every command wire's table says calls a
-// route exists, and its tool's description names the route.
-//
-// Negative control (by hand, 1 Oct 2026): naming "vm-golden-pul" in
-// golden-get's Commands fails this; restored.
-func TestWorkerRoutesNameRealCommands(t *testing.T) {
-	n := 0
-	for _, r := range wire.Routes {
-		for _, name := range r.Commands {
-			c, ok := command.Find(name)
-			if !ok {
-				t.Errorf("route %s names command %q, which does not exist", r.Name, name)
-				continue
-			}
-			if !strings.Contains(describe(c), r.Name+" ("+r.Method+" "+r.Path+")") {
-				t.Errorf("%s's description does not name route %s: %s", name, r.Name, describe(c))
-			}
-			n++
-		}
-	}
-	if n == 0 {
-		t.Fatal("no route names a command; this would pass vacuously")
 	}
 }

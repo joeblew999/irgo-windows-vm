@@ -102,7 +102,7 @@ func TestWindowsOnlyCommandsRefuseALinuxVM(t *testing.T) {
 		}
 		return windowsGuest(c, v)
 	}
-	for _, name := range []string{"app-create", "app-delete", "vm-repair", "vm-check"} {
+	for _, name := range []string{"app-create", "app-delete", "vm-repair"} {
 		err := check(name, "-vm", "l1")
 		if !errors.Is(err, errUsage) || !strings.Contains(err.Error(), "l1 is a linux VM") {
 			t.Errorf("%s on a Linux VM: %v, want a usage error naming it", name, err)
@@ -116,12 +116,6 @@ func TestWindowsOnlyCommandsRefuseALinuxVM(t *testing.T) {
 		if err := check(name, "-vm", "q1"); !errors.Is(err, utmvm.ErrGuestOS) {
 			t.Errorf("%s on a VM whose system cannot be told: %v, want ErrGuestOS", name, err)
 		}
-	}
-	if err := check("glaze-check", "-windows", "-vm", "l1"); !errors.Is(err, errUsage) {
-		t.Errorf("glaze-check -windows on a Linux VM: %v, want refused", err)
-	}
-	if err := check("glaze-check", "-vm", "l1"); err != nil {
-		t.Errorf("glaze-check on the Mac touches no VM: %v", err)
 	}
 	for _, name := range []string{"vm-ssh-create", "vm-ssh-delete", "vm-delete", "vm-screen", "vm-create", "vm-golden-create"} {
 		if err := check(name, "-vm", "l1"); err != nil {

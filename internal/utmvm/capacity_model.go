@@ -2,10 +2,9 @@ package utmvm
 
 // The capacity model: what a VM costs this Mac in memory and disk, what is
 // kept back for macOS, and how much one caller may hold. One place, read by
-// vm-create's guard (vm_capacity.go), `capacity` (capacity.go) and doctor, so
+// vm-create's guard (vm_capacity.go), and doctor (capacity.go), so
 // the answer to "is there room?" and the report of "how much room is there"
-// cannot disagree. docs/guides/using.md, "Is there room?", and docs/concepts/architecture.md, "The capacity model", have the reasoning; the
-// measurements are in docs/findings.md.
+// cannot disagree.
 
 import (
 	"errors"
@@ -25,12 +24,11 @@ const vmMemoryMiB = 8192
 // (cloneVM). windows-test and installs keep vmMemoryMiB. On a 16 GiB Mac that
 // is the difference between no clone while windows-test runs (16 - 8 - 8 = 0
 // left, want 4) and one (16 - 8 - 4 = 4). A 4 GiB clone passed glaze-check
-// -windows and vm-check (docs/findings.md, "VM capacity").
+// -windows and vm-check.
 const cloneMemoryMiB = 4096
 
 // linuxMemoryMiB is what a Linux VM is made with. A server image with no
-// desktop: 275 MiB in use after its first boot (docs/findings.md, "A Linux
-// guest by hand"). On a 16 GiB Mac one fits beside windows-test and a Windows
+// desktop: 275 MiB in use after its first boot. On a 16 GiB Mac one fits beside windows-test and a Windows
 // clone both stopped or either running, and beside both running it does not
 // (16 - 8 - 4 - 2 = 2 left, want 4).
 const linuxMemoryMiB = 2048

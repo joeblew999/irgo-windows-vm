@@ -27,7 +27,7 @@ import (
 // the refused cases reach errUsage instead.
 func TestNonOwnersAreRefusedTheDefaultVM(t *testing.T) {
 	// The rule guards the Mac's VMs. Elsewhere app-create and vm-screen are
-	// refused before it, as macOS-only (pointing at remote-submit).
+	// refused before it, as macOS-only.
 	if runtime.GOOS != "darwin" {
 		t.Skip("app-create and vm-screen are macOS-only; on " + runtime.GOOS + " they are refused before the sharing rule")
 	}
@@ -57,16 +57,6 @@ func TestNonOwnersAreRefusedTheDefaultVM(t *testing.T) {
 	}
 	if err := runTool("app-create", []string{"-vm", "z1"}); !errors.Is(err, errUsage) {
 		t.Fatalf("UTM_VM_OWNER set, its own VM: %v, want admitted", err)
-	}
-	// glaze-check on the Mac touches no VM, so it is no business of the rule.
-	c, _ := find("glaze-check")
-	v, _, perr := c.parse(nil)
-	if perr != nil {
-		t.Fatal(perr)
-	}
-	v.caller = utmvm.Caller{ID: "agent", Source: utmvm.SourceEnv}
-	if err := admit(c, v); err != nil {
-		t.Fatalf("glaze-check without -windows was refused: %v", err)
 	}
 }
 

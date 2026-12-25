@@ -81,23 +81,15 @@ func TestPrunePlanAndPrune(t *testing.T) {
 	write(filepath.Join(shots, "a1-20260802-100000-ready.png"), old.Add(time.Hour)) // newest ready: kept
 	write(filepath.Join(shots, "a1-20260930-100000-booting-1.png"), now)
 	write(filepath.Join(logs, "utm-vm.log"), old) // the command log: never
-	write(filepath.Join(logs, "glaze-windows-20260801-100000.log"), old)
-	write(filepath.Join(logs, "glaze-windows-20260930-100000.log"), now)
 	write(filepath.Join(bin, "agent-a", "aaaa.exe"), old)
 	write(filepath.Join(bin, "agent-b", "bbbb.exe"), old)
 	write(filepath.Join(bin, "agent-b", "cccc.exe"), now)
 	write(filepath.Join(bin, "legacy.exe"), old) // the owner's to clear
-	write(filepath.Join(GoldenPullDir(), ".parts", "x.zst"), old)
-	if err := os.Chtimes(filepath.Join(GoldenPullDir(), ".parts"), old, old); err != nil {
-		t.Fatal(err)
-	}
 
 	want := map[string]bool{
-		filepath.Join(shots, "a1-20260801-100000-ready.png"):     true,
-		filepath.Join(logs, "glaze-windows-20260801-100000.log"): true,
-		filepath.Join(bin, "agent-a", "aaaa.exe"):                true,
-		filepath.Join(bin, "agent-b", "bbbb.exe"):                true,
-		filepath.Join(GoldenPullDir(), ".parts"):                 true,
+		filepath.Join(shots, "a1-20260801-100000-ready.png"): true,
+		filepath.Join(bin, "agent-a", "aaaa.exe"):            true,
+		filepath.Join(bin, "agent-b", "bbbb.exe"):            true,
 	}
 	plan := PrunePlan(DefaultPrunePolicy, now)
 	got := map[string]bool{}

@@ -5,7 +5,6 @@ import (
 	"flag"
 
 	"github.com/joeblew999/utm-vm/internal/command"
-	"github.com/joeblew999/utm-vm/internal/remote"
 	"github.com/joeblew999/utm-vm/internal/utmvm"
 )
 
@@ -24,12 +23,6 @@ var (
 // It matches sentinels, never message text: messages are for people and get
 // reworded.
 func exitCode(err error) command.Code {
-	// A remote job's own code, decided on the Mac and already mapped onto
-	// this table by internal/remote.
-	var je *remote.JobError
-	if errors.As(err, &je) {
-		return je.Code
-	}
 	switch {
 	case err == nil, errors.Is(err, flag.ErrHelp):
 		return command.CodeOK
@@ -43,7 +36,7 @@ func exitCode(err error) command.Code {
 		return command.CodeBusy
 	case errors.Is(err, utmvm.ErrNoRoom):
 		return command.CodeNoRoom
-	case errors.Is(err, errUsage), errors.Is(err, utmvm.ErrDefaultVMReserved), errors.Is(err, utmvm.ErrSSHKey), errors.Is(err, utmvm.ErrNoRecord):
+	case errors.Is(err, errUsage), errors.Is(err, utmvm.ErrDefaultVMReserved), errors.Is(err, utmvm.ErrSSHKey):
 		return command.CodeUsage
 	default:
 		return command.CodeFailed

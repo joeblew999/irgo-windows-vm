@@ -52,22 +52,6 @@ builds:
     # commit are identical on disk as well as in content.
     mod_timestamp: "{{ .CommitTimestamp }}"
 
-  # docsite: the docs site generator, its own module (docsite/), for any
-  # project with a docs/ folder. Pure Go, so every OS.
-  - id: docsite
-    dir: docsite
-    main: ./cmd/docsite
-    binary: docsite
-    env:
-      - CGO_ENABLED=0
-    goos: [darwin, linux, windows]
-    goarch: [arm64, amd64]
-    flags:
-      - -trimpath
-      - -buildvcs=false
-    ldflags:
-      - -s -w
-    mod_timestamp: "{{ .CommitTimestamp }}"
 
 archives:
   # The binary itself, not a tarball of it. A user who downloads one thing
@@ -83,10 +67,6 @@ archives:
     ids: [utm-vm]
     formats: [binary]
     name_template: "{{ .ProjectName }}-{{ .Os }}-{{ .Arch }}"
-  - id: docsite
-    ids: [docsite]
-    formats: [binary]
-    name_template: "docsite-{{ .Os }}-{{ .Arch }}"
 
 checksum:
   name_template: SHA256SUMS
@@ -107,7 +87,7 @@ homebrew_casks:
       branch: main
       token: '{{ .Env.GITHUB_TOKEN }}'
     directory: Casks
-    homepage: https://joeblew999.github.io/utm-vm/
+    homepage: https://github.com/joeblew999/utm-vm
     description: Run a Go program built on your Mac on a real Windows 11 ARM64 VM
     license: MIT
     commit_author:
@@ -133,10 +113,6 @@ snapshot:
   # whatever is uncommitted is not what any commit says.
   version_template: "dev{{ if .IsGitDirty }}-dirty{{ end }}"
 
-# The commits since the last tag, grouped. Conventional prefixes (feat:, fix:,
-# docs:) are matched first; the rest by the area this repository's subjects
-# start with. Merges, plans and the recorded glaze verdicts are not changes a
-# user can see.
 changelog:
   use: git
   sort: asc
@@ -146,24 +122,6 @@ changelog:
       - '^plans?:'
       - '^GLAZE-STATUS'
       - '^gofmt '
-  groups:
-    - title: New
-      regexp: '^feat(\(.+\))?!?:'
-      order: 0
-    - title: Fixes
-      regexp: '^(?i:fix)(\(.+\))?!?[: ]'
-      order: 1
-    - title: The tool
-      regexp: '^(vm-|iso-|app|doctor|mcp|status|glaze-check|golden|utmvm|cmd|internal|RunInstall|registerBundle|autounattend|desktop reset|Desktop reset|first run|Split|join|Push|The server|Mutation lock|RestartUTM|Windows keys|file-share|utm-|lock.go)'
-      order: 2
-    - title: Documentation
-      regexp: '^(docs(\(.+\))?:|README|RESULTS|ROADMAP|CONTRIBUTING|THREAT-MODEL|DEVELOPMENT|UPSTREAM|GETTING-STARTED|USING|FOR-AGENTS|TESTING|ARCHITECTURE|WORKER|CONVENTIONS|TRAPS|AGENTS|CLAUDE|site)'
-      order: 3
-    - title: Tests, CI and examples
-      regexp: '^(test|tests|ci|CI|release|pages|conformance|examples|drive|glazecheck|glaze|worker|mise|vm:test|iso:test|upstream)'
-      order: 4
-    - title: Other
-      order: 999
 
 release:
   # The asset list's install script, so `curl | sh` can be pinned to a release.
@@ -189,9 +147,6 @@ release:
     running `utm-vm serve` and brings back its output, test results and screenshots. A GitHub
     workflow can do the same with the action in `.github/actions/run`.
 
-    **New: `docsite`**, the generator behind this project's docs site, for any project with a
-    `docs/` folder: download `docsite-<os>-<arch>` below and run `docsite build` (no config needed;
-    `docsite check` fails on broken links and anchors). See docsite/README.md.
 
     Or download `utm-vm-darwin-arm64` (Apple Silicon) below, then:
 
@@ -223,9 +178,9 @@ release:
     ```
 
     Other clients, every tool, the typical session and the exit codes:
-    <https://joeblew999.github.io/utm-vm/mcp.html> (`utm-vm mcp -h`
+    <https://github.com/joeblew999/utm-vmmcp.html> (`utm-vm mcp -h`
     prints the essentials). It serves stdin and stdout; read the
-    [threat model](https://joeblew999.github.io/utm-vm/threat-model.html)
+    [threat model](https://github.com/joeblew999/utm-vmthreat-model.html)
     before `-http`.
 
     ## A VM in seconds: the golden image

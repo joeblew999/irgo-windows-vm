@@ -42,103 +42,18 @@ func repoRoot(t *testing.T) string {
 	return root
 }
 
-// intentDocs are the pages site/docsite.toml marks `intent = true`: they name
-// commands that do not exist yet on purpose (a roadmap says what is next, and
-// the threat model names what an attacker could call). Every other page
-// states what is true now, so every other page is checked.
-//
-// Read from the site's config rather than listed again here. The config is
-// read line by line, for its [[page]] blocks' src and intent keys, which is
-// the only layout it uses; finding no intent page at all is a failure, so a
-// layout change cannot quietly exempt nothing and check everything, or the
-// reverse.
-//
-// Negative control (by hand, 1 Oct 2026): `utm-vm frobnicate` appended to
-// docs/roadmap.md passes with its `intent = true` and fails without it.
-func intentDocs(t *testing.T) map[string]bool {
-	t.Helper()
-	b, err := os.ReadFile(filepath.Join(repoRoot(t), "site", "docsite.toml"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	out := map[string]bool{}
-	src, intent := "", false
-	flush := func() {
-		if intent && src != "" {
-			out[src] = true
-		}
-		src, intent = "", false
-	}
-	for _, line := range strings.Split(string(b), "\n") {
-		l := strings.TrimSpace(line)
-		switch {
-		case strings.HasPrefix(l, "["):
-			flush()
-		case strings.HasPrefix(l, "src = "):
-			src, err = strconv.Unquote(strings.TrimPrefix(l, "src = "))
-			if err != nil {
-				t.Fatalf("site/docsite.toml: %q: %v", l, err)
-			}
-		case l == "intent = true":
-			intent = true
-		}
-	}
-	flush()
-	if len(out) == 0 {
-		t.Fatal("site/docsite.toml marks no page intent; its layout changed and this test would check every page")
-	}
-	return out
-}
-
-// markdownFiles returns every .md file at the repository root and anywhere
-// under docs/ (the pages sit in section folders: docs/guides/, ...), keyed by
-// path from the root, minus intentDocs.
+// markdownFiles is the documentation, which is one page.
 func markdownFiles(t *testing.T) map[string]string {
 	t.Helper()
-	root := repoRoot(t)
-	intent := intentDocs(t)
-	out := map[string]string{}
-	add := func(name string) {
-		if !strings.HasSuffix(name, ".md") || intent[name] {
-			return
-		}
-		b, err := os.ReadFile(filepath.Join(root, name))
-		if err != nil {
-			t.Fatal(err)
-		}
-		out[name] = string(b)
-	}
-	entries, err := os.ReadDir(root)
+	b, err := os.ReadFile(filepath.Join(repoRoot(t), "README.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, e := range entries {
-		if !e.IsDir() {
-			add(e.Name())
-		}
-	}
-	err = filepath.WalkDir(filepath.Join(root, "docs"), func(p string, d os.DirEntry, err error) error {
-		if err != nil || d.IsDir() {
-			return err
-		}
-		rel, err := filepath.Rel(root, p)
-		if err != nil {
-			return err
-		}
-		add(filepath.ToSlash(rel))
-		return nil
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(out) < 5 {
-		t.Fatalf("found %d markdown files; the docs moved and this test would pass vacuously", len(out))
-	}
-	return out
+	return map[string]string{"README.md": string(b)}
 }
 
 // TestDocsNameOnlyRealCommands: everything the docs tell a reader to run must
-// exist. (docs/findings.md, then RESULTS.md, once named two commands the binary never had.)
+// exist.
 //
 // Negative control: renaming `iso-create` to `iso-make` in README.md fails
 // this and names the file.
@@ -178,13 +93,10 @@ func TestEveryCommandIsDocumented(t *testing.T) {
 }
 
 // exitCodeDoc holds the exit-code table.
-const exitCodeDoc = "docs/guides/using.md"
+const exitCodeDoc = "README.md"
 
-// exitCodeHeading opens the section the table is read from. Only that section
-// is read: another table in the same file has a `| CPUs | **4** |` row, which
-// once satisfied the check for code 4 on its own (in docs/DEVELOPMENT.md, before
-// the docs were split by audience; the VM table is still on this page).
-const exitCodeHeading = "## What it exits with"
+// exitCodeHeading opens the section the table is read from.
+const exitCodeHeading = "## Exit codes"
 
 // exitCodeSection returns body from exitCodeHeading up to the next level-two
 // heading, or "" if the heading is missing.

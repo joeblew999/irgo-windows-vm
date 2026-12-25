@@ -54,7 +54,7 @@ func path(id string) string { return filepath.Join(Dir(), id+".json") }
 
 // ClientEnv carries the MCP client's name from the server to the job child it
 // starts, which is a new process with no MCP connection: without it the
-// child's ledger events would name the command line ("cli") as the client of
+// child would name the command line ("cli") as the client of
 // work an agent asked for. Empty on the command line.
 const ClientEnv = "UTM_VM_JOB_CLIENT"
 

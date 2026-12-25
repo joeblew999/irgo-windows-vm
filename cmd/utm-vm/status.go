@@ -15,7 +15,7 @@ const statusAbout = `  status          every VM with its owner and last use, the
   status <id>     one job
 
   Several callers can share this Mac, so the VMs come first: whose each one
-  is, when it was last used, and whether vm-reap would take it.
+  is, when it was last used.
 
   Jobs are long-running commands started detached — vm-create -install
   and iso-create -fetch. Started over MCP they outlive the client that
@@ -106,7 +106,7 @@ func reportVMs(say func(string, ...any)) {
 	if lErr == nil {
 		for _, r := range byName {
 			say("%-20s %-8s %-8s %-40s %-17s %s", r.Name, "gone", r.OS, r.Owner,
-				r.LastUsed.Local().Format("2 Jan 15:04"), "record left over; vm-reap forgets it")
+				r.LastUsed.Local().Format("2 Jan 15:04"), "record left over")
 		}
 	}
 	if rErr != nil {
@@ -115,5 +115,5 @@ func reportVMs(say func(string, ...any)) {
 	for _, b := range bad {
 		say("unreadable record: %s", b)
 	}
-	say("records in %s; `utm-vm vm-reap` removes clones idle past their lease", utmvm.Home(utmvm.RecordsDir()))
+	say("records in %s", utmvm.Home(utmvm.RecordsDir()))
 }

@@ -85,7 +85,7 @@ type CapacityPlan struct {
 	// Overcommit starts the VM whatever its memory: the person asking accepts
 	// that the VMs' configured memory exceeds the Mac's and they will swap.
 	// Measured 1 Oct 2026 on 16 GiB: the first Windows VM and two fresh clones (24 GiB
-	// configured) booted, ran app-create at once and passed glaze-check -windows
+	// configured) booted, ran app-create at once
 	// in minutes; a guest commits its memory as it runs, so that does not
 	// last. Disk is still checked: running out of it corrupts a clone.
 	Overcommit bool
@@ -231,7 +231,7 @@ func decideCapacity(f capacityFacts) (Answer, string) {
 	disk := fmt.Sprintf("disk: %s free, want %s for %s, %s still promised to the VMs already here and %s for macOS",
 		gib(f.free), gib(f.plan.Disk.bytes()), f.plan.Disk, gib(f.promised), gib(hostDiskReserveBytes))
 	if f.free < want {
-		return AnswerNo, mem + "; " + disk + ". `utm-vm capacity` says what holds it, and `utm-vm prune` and `vm-reap` what can go"
+		return AnswerNo, mem + "; " + disk + ". `utm-vm status` lists the VMs; stop or delete one"
 	}
 	return AnswerYes, mem + "; " + disk
 }

@@ -16,8 +16,6 @@ import (
 func mcpFlags() *flag.FlagSet {
 	fs := flag.NewFlagSet("mcp", flag.ContinueOnError)
 	fs.Bool("list", false, "print the tools as JSON and exit, instead of serving")
-	fs.String("http", "", "serve over HTTP on this address instead of stdin and stdout; a bare :port means 127.0.0.1. Read "+utmvm.ThreatModelURL+" first")
-	fs.Bool("allow-remote", false, "bind a non-loopback address; requires UTM_VM_TOKEN. Read "+utmvm.ThreatModelURL)
 	return fs
 }
 
@@ -34,8 +32,7 @@ var mcpAbout = `  Serves these commands to an AI agent over the Model Context Pr
                    ~/Library/Application Support/Claude/claude_desktop_config.json
 
   A client that does not see your shell's PATH needs the full path as the
-  command: ` + "`command -v utm-vm`" + ` prints it. -http serves the same tools
-  over HTTP: read ` + utmvm.ThreatModelURL + ` first.
+  command: ` + "`command -v utm-vm`" + ` prints it.
 
   What the server tells the agent when it connects:
 
@@ -76,13 +73,6 @@ func runMCP(v values, _ []string) error {
 		enc := json.NewEncoder(os.Stdout)
 		enc.SetIndent("", "  ")
 		return enc.Encode(tools)
-	}
-	if addr := v.String("http"); addr != "" {
-		return mcpserver.ServeHTTP(context.Background(), mcpserver.ServeHTTPOptions{
-			Addr:        addr,
-			Secret:      os.Getenv("UTM_VM_TOKEN"),
-			AllowRemote: v.Bool("allow-remote"),
-		}, mcpDeps())
 	}
 	return mcpserver.Serve(context.Background(), mcpDeps())
 }
@@ -142,14 +132,6 @@ func mcpDeps() mcpserver.Deps {
 // agent cannot open a path on this machine. The file is removed afterwards
 // unless the caller passed -o and so asked for it.
 func screenshotForMCP(ctx context.Context, args []string) ([]byte, string, error) {
-	// -promote photographs nothing, so there is no image to return.
-	for _, a := range args {
-		if a == "-promote" || strings.HasPrefix(a, "-promote=") {
-			out, err := utmvm.Capture(func() error { return runToolFor(mcpserver.ClientName(ctx), "vm-screen", args) })
-			return nil, out, err
-		}
-	}
-
 	dst, keep := explicitOutput(args)
 	if dst == "" {
 		f, err := os.CreateTemp("", "utmvm-mcp-shot-*.png")

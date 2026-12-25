@@ -71,7 +71,7 @@ func TestGuestOfReadsTheRecord(t *testing.T) {
 // What runs in a Windows guest is what ran before these values moved into the
 // description: the same paths, the same argv for a script, a delete and the
 // ssh script, the same address command. A change here is a change of
-// behaviour in every guest, and is proven on one (docs/findings.md).
+// behaviour in every guest, and is proven on one.
 //
 // Negative control, run by hand 2 Oct 2026: `del /q /f` for `del /q` in
 // windowsGuest.remove fails it.
@@ -83,7 +83,6 @@ func TestWindowsGuestIsWhatTheCodeWrote(t *testing.T) {
 	}{
 		{"a temp path", g.tempPath("utmvmx-1.bat"), `C:\Windows\Temp\utmvmx-1.bat`},
 		{"a public path", g.publicPath(g.sshFile), `C:\Users\Public\utmvm-vm-ssh.ps1`},
-		{"GuestPublicPath", GuestPublicPath("x"), `C:\Users\Public\x`},
 		{"running a script", g.runScript(`C:\a.bat`), []string{"cmd.exe", "/c", `C:\a.bat`}},
 		{"removing files", g.remove(`C:\a`, `C:\b`, `C:\c`), []string{"cmd.exe", "/c", `del /q C:\a C:\b C:\c`}},
 		{"the ssh script's argv", g.sshRun(`C:\s.ps1`, []string{"-Remove"}),

@@ -84,14 +84,12 @@ func runDoctor(v values, _ []string) error {
 // setup is what the next steps depend on, measured by measureSetup and kept
 // apart from it so nextSteps can be tested without a Mac set up each way.
 type setup struct {
-	utm        string // installed version, "" when UTM is not installed
-	media      bool   // the Windows installer is built
-	isoTools   bool   // wimlib and a masterer are installed
-	brew       bool   // Homebrew is here to install them
-	vm         bool   // the default VM's disk exists
-	golden     bool   // a golden image is registered
-	cache      string // the private cache's location, "" when not configured
-	cacheError error  // the cache half configured
+	utm      string // installed version, "" when UTM is not installed
+	media    bool   // the Windows installer is built
+	isoTools bool   // wimlib and a masterer are installed
+	brew     bool   // Homebrew is here to install them
+	vm       bool   // the default VM's disk exists
+	golden   bool   // a golden image is registered
 }
 
 func measureSetup() setup {
@@ -118,11 +116,6 @@ func measureSetup() setup {
 		s.vm = sErr == nil
 	}
 	s.golden = utmvm.Golden(utmvm.GuestWindows).Present
-	r, cached, err := utmvm.GoldenCacheFromEnv()
-	if cached {
-		s.cache = r.Where()
-	}
-	s.cacheError = err
 	return s
 }
 
@@ -154,7 +147,7 @@ func nextSteps(s setup) []string {
 		"vm-create installs it from UTM's signed .dmg on GitHub, or: brew install --cask utm")
 
 	// The installer is only needed when the VM will be installed from it.
-	if !s.vm && !s.golden && s.cache == "" {
+	if !s.vm && !s.golden {
 		how := []string{"utm-vm iso-create -fetch",
 			"downloads Windows 11 ARM64 from Microsoft (4.2 GB) and builds the installer from it"}
 		if !s.isoTools && !s.brew {
@@ -165,12 +158,8 @@ func nextSteps(s setup) []string {
 
 	vm := []string{"utm-vm vm-create -install",
 		"installs Windows unattended, about 45 minutes; you click nothing"}
-	switch {
-	case s.golden:
+	if s.golden {
 		vm = []string{"utm-vm vm-create", "clones the golden image and boots it: seconds"}
-	case s.cache != "":
-		vm = []string{"utm-vm vm-create -install",
-			"pulls the golden image from your private cache (" + s.cache + "), minutes, then clones it"}
 	}
 	vm = append(vm, "macOS asks once whether your terminal may control UTM: click OK",
 		"(if you clicked Don't Allow: System Settings > Privacy & Security > Automation)")
@@ -180,12 +169,9 @@ func nextSteps(s setup) []string {
 		"GOOS=windows GOARCH=arm64 CGO_ENABLED=0 go build -o app.exe .",
 		"utm-vm app-create app.exe        (-gui for anything with a window)")
 
-	if s.cacheError != nil {
-		lines = append(lines, "", "The private golden-image cache is half configured:", "  "+s.cacheError.Error())
-	}
 	lines = append(lines, "",
 		"For an AI agent: claude mcp add utm-vm -- utm-vm mcp",
-		"Guide: "+utmvm.SiteURL+"mcp.html")
+		"Guide: "+utmvm.SiteURL)
 	return lines
 }
 
@@ -320,7 +306,7 @@ func day(t time.Time) string { return t.Format("2 Jan 2006") }
 // notYet is the state of a row whose absence is not a problem: optional, or
 // fetched by the command that needs it.
 var notYet = map[string]string{
-	"Go toolchain":        "optional", // for building your .exe, and glaze-check
+	"Go toolchain":        "optional", // for building your .exe
 	"UTM guest tools ISO": "not yet",  // vm-create downloads it
 	// vm-create -os linux downloads it; a Mac with only Windows VMs never does
 	"Ubuntu 24.04 ARM64 cloud image": "optional",
@@ -393,3 +379,20 @@ func jobsRow() doctorRow {
 	}
 	return doctorRow{What: "jobs", State: state, Path: job.Dir(), Present: true}
 }
+
+// capacitySummary is doctor's one row.
+func capacitySummary(r utmvm.CapacityReport) doctorRow {
+	// No Path: Present says the numbers are known, not that a file exists.
+	row := doctorRow{What: "capacity"}
+	switch {
+	case r.DiskErr != "" || r.MemoryErr != "":
+		row.State = "cannot tell"
+	default:
+		row.State, row.Present = gib(r.DiskFree)+" free", true
+	}
+	row.Note = fmt.Sprintf("on %s: another clone: %s; %d more fit on disk, %d more can run",
+		utmvm.Home(r.Volume), r.Room.Clone, r.Room.MoreClones, r.Room.MoreRunning)
+	return row
+}
+
+func gib(b int64) string { return fmt.Sprintf("%.1f GiB", float64(b)/(1<<30)) }

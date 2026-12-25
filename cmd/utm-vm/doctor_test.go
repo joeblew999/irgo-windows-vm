@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"errors"
 	"os"
 	"strings"
 	"testing"
@@ -12,11 +11,8 @@ import (
 )
 
 // TestMain keeps every test in this package off the network: doctor, run by
-// several of them, would otherwise ask GitHub for UTM's releases. It also
-// keeps their exits out of the log, where report would list them as the
-// user's last commands.
+// several of them, would otherwise ask GitHub for UTM's releases.
 func TestMain(m *testing.M) {
-	recordExits = false
 	checkUTMReleases = func() utmvm.UTMReleaseCheck {
 		return utmvm.UTMReleaseCheck{Err: "network disabled in tests"}
 	}
@@ -141,12 +137,8 @@ func TestNextSteps(t *testing.T) {
 			[]string{"✓ the Windows installer", "vm-create -install"}, nil},
 		{"golden image", setup{utm: "4.7.5", golden: true}, "a Windows VM",
 			[]string{"clones the golden image"}, []string{"iso-create", "45 minutes"}},
-		{"private cache", setup{utm: "4.7.5", cache: "https://x.workers.dev"}, "a Windows VM",
-			[]string{"pulls the golden image from your private cache (https://x.workers.dev)"}, []string{"iso-create"}},
 		{"VM", setup{utm: "4.7.5", media: true, vm: true}, "your program, on Windows",
 			[]string{"✓ a Windows VM", "GOOS=windows GOARCH=arm64"}, []string{"Automation"}},
-		{"half a cache", setup{utm: "4.7.5", cacheError: errors.New("UTM_VM_GOLDEN_TOKEN not set")}, "the Windows installer",
-			[]string{"half configured", "UTM_VM_GOLDEN_TOKEN not set"}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			lines := nextSteps(tc.s)

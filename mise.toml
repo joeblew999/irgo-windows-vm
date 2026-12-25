@@ -1,139 +1,18 @@
-# Tools, environment, and the tasks. A task longer than one line is a script
-# in mise-tasks/ (the path is the name: mise-tasks/go/check is go:check), and
-# its findings are comments in that script. `mise tasks` lists them all; the
-# reasons behind the ones below are in docs/contributing.md under "mise tasks".
-
 [tools]
 go = "latest"
-gh = "latest"  # tasks call gh; it came from the global mise config
+gh = "latest"
 golangci-lint = "latest"
 goreleaser = "latest"
-# The Cloudflare Worker in worker/ (docs/worker.md, "The Cloudflare
-# Worker"): TinyGo builds its Wasm, wrangler runs it locally and deploys it, and
-# wrangler is an npm package, so node is pinned with it. CI installs only the
-# Go tools (install_args, and MISE_TASK_RUN_AUTO_INSTALL=false so `mise run`
-# does not install the rest), so none of these slow a check.
-tinygo = "latest"
-# wasm-opt, which tinygo runs on every -target wasm build and fails without.
-"aqua:WebAssembly/binaryen" = "latest"
-node = "latest"
-"npm:wrangler" = "latest"
-# charter writes and checks docs/ the way every repo of the owner's keeps it
-# (docs/writing.md, written by it). Not in CI: install_args leaves it out.
-# 0.9.0, as claude-rig pins it: 0.9.1's writing guide drops the Concepts and
-# "This repository" sections and caps a guide at about 500 words.
-"github:joeblew999/charter" = "latest"
 
 [env]
-# Local glaze/native clones, for upstream:*. Bugs there are fixed there.
-UPSTREAM_DIR = "{{env.HOME}}/workspace/go/src/github.com/crgimenes"
-# utm-vm on PATH: .bin/utm-vm, built by go:tool.
 _.path = ["{{config_root}}/.bin"]
-# The private R2 cache's credentials, if this machine has them: gitignored,
-# redacted in mise's output, and absent is fine (measured with mise 2026.9.15).
-_.file = { path = ".env.r2", redact = true }
 
 [tasks."go:tool"]
-description = "Build utm-vm into .bin/ — the binary every task here runs"
+description = "Build utm-vm into .bin/"
 sources = ["go.mod", "go.sum", "cmd/**/*", "internal/**/*"]
 outputs = [".bin/utm-vm"]
 run = "go build -o .bin/utm-vm ./cmd/utm-vm"
 
 [tasks."go:lint"]
-description = "The analysers, with everything they found already fixed"
+description = "Run the analysers"
 run = "GOOS=darwin golangci-lint run --no-config -E unused,ineffassign,staticcheck,errcheck ./..."
-
-# docs/ kept the way charter keeps it (docs/writing.md has the rules).
-[tasks."docs:setup"]
-description = "Write docs/_config.yml, docs/writing.md, docs/llms.txt and docs/_sass/ (the same in every repo that uses charter)"
-run = "charter docs"
-
-[tasks."docs:lint"]
-description = "Check docs/ for what a program can check: front matter, links, the index, tasks and paths that don't exist"
-run = "charter docs-lint"
-
-[tasks."docs:check"]
-description = "docs:lint, and fail if the files docs:setup writes are stale"
-run = "charter docs -check && charter docs-lint"
-
-[tasks."docs:review"]
-description = "Have Claude bring docs/ up to date and into line with docs/writing.md"
-run = "charter docs-review"
-
-# STANDING IN FOR AN UPSTREAM FIX: charter's docs-lint (0.9.0) reads task
-# names only from [tasks."..."] headers in mise.toml, so it calls every task in
-# mise-tasks/ "no such task". A header with nothing under it changes nothing:
-# mise merges it with the script of the same name, whose #MISE lines still give
-# the description and dependencies (measured 3 Oct 2026, mise 2026.9.15: `mise
-# tasks --json` the same with and without these lines, but for config_sources).
-# Delete this block when charter's docs-lint reads mise-tasks/.
-[tasks."app:test"]
-[tasks."ci:watch"]
-[tasks."gh:labels"]
-[tasks."go:build"]
-[tasks."go:check"]
-[tasks."iso:test"]
-[tasks."upstream:clone"]
-[tasks."upstream:link"]
-[tasks."upstream:lint"]
-[tasks."upstream:test:windows"]
-[tasks."upstream:verify"]
-[tasks."vm:test"]
-[tasks."worker:wasm"]
-
-# The site is docsite (docsite/, its own module) over site/docsite.toml.
-[tasks."site:build"]
-description = "Render the markdown into site/dist"
-run = "go -C docsite run ./cmd/docsite build -config ../site/docsite.toml"
-
-[tasks."site:serve"]
-description = "Build the site and serve it at http://localhost:8127 to check it"
-run = "go -C docsite run ./cmd/docsite serve -config ../site/docsite.toml -port ${PORT:-8127}"
-
-[tasks."site:check"]
-description = "Build the site into a temporary directory and check every link, anchor, image and page"
-run = "go -C docsite run ./cmd/docsite check -config ../site/docsite.toml"
-
-[tasks."vm:shots"]
-description = "Publish the newest shot of each stage into docs/screens/vm"
-depends = ["go:tool"]
-run = "utm-vm vm-screen -promote {{config_root}}/docs/screens/vm"
-
-[tasks."upstream:unlink"]
-description = "Go back to the released glaze and native modules"
-run = "rm -f go.work go.work.sum && echo 'unlinked — back to the versions in each go.mod'"
-
-[tasks."glaze:hands"]
-description = "glaze-all on the VM with its window left up, to drive by hand"
-depends = ["go:tool"]
-# It opens the window and waits for a person. -detach because of that: a window
-# nobody closes never exits, so waiting for it can only end in the timeout.
-# Without it this sat silent for ten minutes and read as a hang.
-run = [
-  "GOOS=windows GOARCH=arm64 CGO_ENABLED=0 go -C examples build -trimpath -ldflags='-s -w' -o {{config_root}}/.bin/win/glaze-all.exe ./glaze-all",
-  "utm-vm app-create -gui -detach {{config_root}}/.bin/win/glaze-all.exe",
-]
-
-[tasks."glaze:mac"]
-# The inner loop. glaze and native run natively on macOS, cgo-free, so the same
-# conformance suite glaze:windows puts on the VM runs here in seconds, no VM.
-# Windows stays the gate before a commit; this is for every edit before it.
-#
-# A wrapper, which the rule above says a task should not be — kept because the
-# go:tool dependency rebuilds the binary first, and because these two names are
-# what every doc and habit says. The logic (one test binary, test2json events,
-# every test recorded in docs/GLAZE-STATUS.md, known upstream failures told
-# apart from new ones, the full log and the events kept in the log dir) is in
-# internal/glazecheck. It was two shell scripts here that printed YES or NO and
-# threw it away.
-description = "Does glaze work on this Mac? The conformance suite, every test recorded in docs/GLAZE-STATUS.md, ~5s, no VM"
-depends = ["go:tool"]
-run = "utm-vm glaze-check"
-
-[tasks."glaze:windows"]
-# The gate. The same suite, compiled with `go test -c` for Windows ARM64
-# (stripped, since utmctl file push moves ~0.4 MB/s and size is time), run on
-# the VM's desktop through app-create -gui with -test.v=test2json.
-description = "Does glaze work on Windows? The conformance suite on the VM, every test recorded in docs/GLAZE-STATUS.md"
-depends = ["go:tool"]
-run = "utm-vm glaze-check -windows"

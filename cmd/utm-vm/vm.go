@@ -8,7 +8,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/joeblew999/utm-vm/internal/glazecheck"
 	"github.com/joeblew999/utm-vm/internal/utmvm"
 )
 
@@ -48,14 +47,11 @@ func runVMCreate(v values, _ []string) error {
 	// What the tool wrote that is past its bounds goes first, so it never
 	// counts against the room (prune.go).
 	autoPrune(say)
-	finish, err := beginCreateReaping(func() (func(), error) {
-		return utmvm.BeginCreate(name, v.caller, osName, !v.Bool("golden"), v.Bool("overcommit"), say)
-	}, say)
+	finish, err := utmvm.BeginCreate(name, v.caller, osName, !v.Bool("golden"), v.Bool("overcommit"), say)
 	if err != nil {
 		return err
 	}
 	defer finish()
-	defer reportCapacityChange()
 
 	res, err := utmvm.VMCreate(utmvm.VMCreateOptions{
 		VMName:   name,
@@ -173,7 +169,6 @@ func runVMDelete(v values, _ []string) error {
 		return err
 	}
 	say("removed %s — %s reclaimed", utmvm.Home(out.Path), utmvm.HumanBytes(out.TotalBytes))
-	defer reportCapacityChange()
 	return utmvm.ForgetVM(e.Name)
 }
 
@@ -197,59 +192,6 @@ func findForUndo(name string) (e utmvm.Entry, found bool, err error) {
 	return utmvm.Entry{}, false, fmt.Errorf("cannot tell whether VM %q exists, so nothing was deleted: %w", name, err)
 }
 
-func vmReapFlags() *flag.FlagSet {
-	fs := flag.NewFlagSet("vm-reap", flag.ContinueOnError)
-	fs.Duration("stale", 24*time.Hour, "the lease: a clone nobody has used for longer than this is removed")
-	fs.Bool("force", false, "actually delete; without this it only lists")
-	return fs
-}
-
-// runVMReap removes the clones callers made and left: every VM with an owner
-// record whose lease has run out and that no command is using. windows-test,
-// the golden image and any VM without a record are never touched. Without
-// -force it lists what would go and refuses, like every destructive command.
-func runVMReap(v values, _ []string) error {
-	lease, force := v.Duration("stale"), v.Bool("force")
-	if lease <= 0 {
-		return fmt.Errorf("%w: -stale must be positive, got %s", errUsage, lease)
-	}
-	say := utmvm.Printer("vm-reap")
-	say("records: %s", utmvm.Home(utmvm.RecordsDir()))
-	say("lease:   %s", lease)
-	decisions, bad, err := utmvm.Reap(lease, force, func(f string, a ...any) { say("          "+f, a...) })
-	for _, b := range bad {
-		say("  unreadable record, kept: %s", b)
-	}
-	var acting int
-	for _, d := range decisions {
-		verb := "keep  "
-		switch d.Action {
-		case utmvm.ReapDelete:
-			verb, acting = "delete", acting+1
-		case utmvm.ReapForget:
-			verb, acting = "forget", acting+1
-		}
-		say("  %s %-20s owner %s — %s", verb, d.Record.Name, d.Record.Owner, d.Why)
-	}
-	if err != nil {
-		return err
-	}
-	if len(decisions) == 0 {
-		say("no VM records; nothing to reap")
-		return nil
-	}
-	if acting == 0 {
-		say("nothing to reap")
-		return nil
-	}
-	if !force {
-		return fmt.Errorf("%d to delete or forget. Pass -force to do it (%w)", acting, errRefused)
-	}
-	say("reaped %d", acting)
-	reportCapacityChange()
-	return nil
-}
-
 func vmRepairFlags() *flag.FlagSet {
 	fs := flag.NewFlagSet("vm-repair", flag.ContinueOnError)
 	fs.String("vm", utmvm.DefaultVMName, "VM name")
@@ -257,7 +199,6 @@ func vmRepairFlags() *flag.FlagSet {
 	fs.String("user", "dev", "the AutoLogon user whose password must never expire")
 	fs.Bool("reboot", false, "restart the VM afterwards so AutoLogon runs again")
 	fs.Bool("share", true, "open the guest's SMB share that pushes go through at network speed; -share=false removes it")
-	fs.Bool("check", false, "run the VM conformance suite before and after, and say which checks the repair fixed (needs the source checkout; not with -reboot)")
 	return fs
 }
 
@@ -276,49 +217,7 @@ func runVMRepair(v values, _ []string) error {
 		return err
 	}
 	say("vm:     %s", e.Name)
-	if !v.Bool("check") {
-		return utmvm.VMRepair(e.UUID, user, share, reboot, say)
-	}
-	if reboot {
-		return fmt.Errorf("%w: -check runs the suite straight after the repair, and with -reboot the VM is restarting then; "+
-			"repair with -reboot, then run utm-vm vm-check -vm %s once it is back", errUsage, e.Name)
-	}
-	root, err := repo()
-	if err != nil {
-		return err
-	}
-	if err := glazecheck.NeedGo(); err != nil {
-		return err
-	}
-	return repairChecked(root, e, func() error { return utmvm.VMRepair(e.UUID, user, share, false, say) }, checkVM, say)
-}
-
-// repairChecked runs the VM suite, the repair, and the suite again, and says
-// what the repair fixed and what it broke. The second run is the one
-// recorded in docs/VM-STATUS.md. A repair that failed is still followed by
-// the check, so the record says where the VM was left.
-func repairChecked(root string, e utmvm.Entry, repair func() error,
-	check func(string, utmvm.Entry, func(string, ...any)) (glazecheck.Section, error), say func(string, ...any)) error {
-	say("checking %s before the repair", e.Name)
-	before, _ := check(root, e, say) // its verdict is only the baseline
-	rErr := repair()
-	say("checking %s after the repair", e.Name)
-	after, cErr := check(root, e, say)
-	fixed, broke := glazecheck.Changed(before, after)
-	say("fixed by the repair: %s", orNone(fixed))
-	say("broken since the repair: %s", orNone(broke))
-	say("now: %s", after.Verdict())
-	if rErr != nil {
-		return rErr
-	}
-	return cErr
-}
-
-func orNone(names []string) string {
-	if len(names) == 0 {
-		return "none"
-	}
-	return strings.Join(names, ", ")
+	return utmvm.VMRepair(e.UUID, user, share, reboot, say)
 }
 
 func vmSSHCreateFlags() *flag.FlagSet {
@@ -418,32 +317,14 @@ func vmScreenFlags() *flag.FlagSet {
 	fs.String("vm", utmvm.DefaultVMName, "VM name")
 	ownerFlag(fs)
 	fs.String("o", "", "where to write the PNG (default: the shots directory)")
-	fs.String("promote", "", "copy the newest shot of each stage into this directory, named for the stage")
 	return fs
 }
 
 // runVMScreen photographs the guest's display: the only way to see a boot stuck
 // at a UEFI prompt, or tell a stalled install from a working one.
-//
-// With -promote it takes no picture, and instead copies the newest shot of each
-// stage to a stable name that docs can reference.
 func runVMScreen(v values, _ []string) error {
-	name, out, promote := v.String("vm"), v.String("o"), v.String("promote")
+	name, out := v.String("vm"), v.String("o")
 	say := utmvm.Printer("vm-screen")
-
-	if promote != "" {
-		stages, err := utmvm.Promote(promote)
-		if err != nil {
-			return err
-		}
-		say("from:   %s", utmvm.Home(utmvm.ShotDir()))
-		say("into:   %s", utmvm.Home(promote))
-		for _, s := range stages {
-			say("  · %s.png", s)
-		}
-		say("%d stage(s) published", len(stages))
-		return nil
-	}
 
 	// Resolved first so a missing VM exits 3 like every other command, rather
 	// than failing as "no UTM window titled ...".
@@ -452,8 +333,7 @@ func runVMScreen(v values, _ []string) error {
 	}
 	say("vm:     %s", name)
 
-	// By default into shots/, timestamped and outside the repository, never
-	// over the committed evidence in docs/screens.
+	// By default into shots/, timestamped.
 	if out == "" {
 		p, err := utmvm.Shot(name, "vm-screen")
 		if err != nil {
@@ -469,4 +349,20 @@ func runVMScreen(v values, _ []string) error {
 	}
 	say("written")
 	return nil
+}
+
+// autoPrune tidies up on vm-create's way in: everything it removes is
+// past its bound already, so it needs no -force, and it never fails the
+// create. One line, and only when it removed something.
+func autoPrune(say func(string, ...any)) {
+	items, freed := utmvm.Prune(utmvm.DefaultPrunePolicy, true, time.Now())
+	n := 0
+	for _, it := range items {
+		if it.Done {
+			n++
+		}
+	}
+	if n > 0 {
+		say("pruned: %d file(s) past their bounds, %s", n, utmvm.HumanBytes(freed))
+	}
 }

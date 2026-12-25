@@ -160,38 +160,8 @@ func VMCreate(opts VMCreateOptions, log func(string)) (VMCreateResult, error) {
 			_ = stage("clone the golden image", false, "cloned, booted, agent answering", nil)
 			return res, nil
 		} else {
-			switch r, cached, cErr := GoldenCacheFromEnv(); {
-			case cErr != nil:
-				return res, stage("the golden image", false, "", fmt.Errorf(
-					"%w\n  vm-create -golden=false installs from the ISO instead", cErr))
-			case cached && opts.Install:
-				steps = 3
-				begin("the golden image, from your private cache")
-				say("          no golden image here; pulling it from %s instead of installing Windows", r.Where())
-				if pErr := importer.pullGolden(context.Background(), r, say); pErr != nil {
-					return res, stage("pull the golden image", false, "", pErr)
-				}
-				_ = stage("pull the golden image", false, "pulled and imported as "+GoldenVMName, nil)
-				begin("a clone of the golden image, " + GoldenVMName)
-				if _, cErr := CloneFromGolden(opts.VMName, GuestWindows, say); cErr != nil {
-					return res, stage("clone the golden image", false, "", cErr)
-				}
-				res.Ready = true
-				_ = stage("clone the golden image", false, "cloned, booted, agent answering", nil)
-				return res, nil
-			case cached:
-				// Stopped here rather than going on to write a bundle: a VM
-				// that exists is never cloned, so the next -install would
-				// install after all.
-				say("          no golden image here, and your private cache is configured (%s).", r.Where())
-				say("          re-run with -install to pull it (minutes) and clone it, instead of installing Windows")
-				return res, nil
-			default:
-				say("          no golden image (%s) — falling back to a full install from the ISO.", GoldenVMName)
-				say("          To make every later VM take seconds instead: install one under a throwaway")
-				say("          name (vm-create -vm g1 -install), then vm-golden-create -vm g1. Or set")
-				say("          UTM_VM_GOLDEN_URL and UTM_VM_GOLDEN_TOKEN to pull one from your private cache.")
-			}
+			say("          no golden image (%s): installing from the ISO.", GoldenVMName)
+			say("          To make every later VM take seconds: vm-golden-create -vm <an installed VM>")
 		}
 	}
 
